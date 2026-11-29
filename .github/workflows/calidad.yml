@@ -3,8 +3,12 @@
 # o de las variables del repositorio con ese nombre. Sin ellos la compilación funciona, pero la app no tendrá servidor.
 name: Calidad AquaPath 2
 on:
+  # Solo cuando cambia la app o este flujo: cada ejecución gasta minutos de Actions (el APK tarda ≈10 min).
   push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/calidad.yml']
   pull_request:
+    paths: ['app/**', '.github/workflows/calidad.yml']
   workflow_dispatch:
 
 permissions:
