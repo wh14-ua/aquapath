@@ -66,6 +66,22 @@ describe('D-13 · escalones y bordillos sin rebaje', () => {
     expect(veredicto(analisis([], true), perfil(['silla_ruedas'])).detalle).toMatch(/igualmente si hay escalón o bordillo/)
     expect(veredicto(analisis([], true), perfil(['audicion'])).detalle).toMatch(/la IA puede equivocarse/)
   })
+  it('si la propia IA dice que no ve si hay rebaje, a quien va en silla le dice que no se puede saber', () => {
+    // Salida real de gemini-3.8-flash con bordillo-sin-rebaje.jpg (29/11, 19:57).
+    const moto = barrera({ categoria: 'obstaculo_en_itinerario', necesidades: ['silla_ruedas', 'paso_ancho', 'vision'] })
+    const a = { ...analisis([moto], true, 'El vado peatonal está enrasado con la calzada.'), desconocido: ['No se aprecia con total claridad si la acera contraria cuenta con rebaje completamente a cota cero en todo el ancho del paso.'] }
+    const v = veredicto(a, perfil(['silla_ruedas']))
+    expect(v.clase).toBe('duda')
+    expect(v.titulo).toBe('No se puede saber si puedes pasar')
+    expect(v.detalle).toMatch(/acera contraria cuenta con rebaje.*Además, para ti puede ser difícil: obstáculo en el paso/)
+    // A quien no necesita rebajes, esa duda no le cambia el veredicto.
+    expect(veredicto(a, perfil(['vision'])).titulo).toBe('Puede ser difícil: ve con cuidado')
+  })
+  it('lo que queda fuera de la foto no cuenta (si no, nunca diría «no vemos barreras» a quien va en silla)', () => {
+    // Salida real de gemini-3-flash-preview con normal-rambla-alicante.jpg (calle normal, apta para silla).
+    const a = { ...analisis([], true, 'La acera derecha es ancha.'), desconocido: ['Pendiente longitudinal de la acera', 'Existencia de rebajes en los pasos de peatones próximos fuera de plano'] }
+    expect(veredicto(a, perfil(['silla_ruedas'])).clase).toBe('bien')
+  })
   it('lo que bloquea según la IA sigue bloqueando aunque sea deducido', () => {
     const v = veredicto(analisis([barrera({ gravedad: 'bloquea', evidencia: 'inferido' })], null), perfil(['silla_ruedas']))
     expect(v.titulo).toBe('No pases por aquí')

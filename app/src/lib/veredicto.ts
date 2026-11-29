@@ -32,12 +32,18 @@ export function veredicto(analisis: AnalisisFoto, perfil: Perfil): Veredicto {
   const escalones = necesita('silla_ruedas') || necesita('sin_escaleras')
   const mira = (igualmente = '') =>
     escalones ? `Mira${igualmente} si hay escalón o bordillo sin rebaje: la IA puede no verlo.` : `Mira${igualmente} antes de pasar: la IA puede equivocarse.`
+  // Si la propia IA dice que no ve si hay rebaje o escalón en lo que tiene delante (no fuera de la foto),
+  // a quien no puede salvarlos no se le dice que pase.
+  const fueraDeLaFoto = /fuera (de|del) (plano|encuadre|cuadro|campo|la foto|la imagen)/i
+  const noSeVe = escalones ? analisis.desconocido.find((d) => /rebaje|bordillo|escal[oó]n|desnivel|vado/i.test(d) && !fueraDeLaFoto.test(d)) : undefined
   // La IA ve barreras que cortan el paso original, pero también un paso alternativo: no se dice «no pases».
   if (bloquea.length && paso.existe === true)
     return { clase: 'duda', titulo: 'Hay un paso alternativo: síguelo con cuidado', detalle: `${paso.comentario} Para ti hay barreras cerca: ${nombres(bloquea)}.`.trim() }
   if (bloquea.length) return { clase: 'alerta', titulo: 'No pases por aquí', detalle: `Para ti hay algo que impide el paso: ${nombres(bloquea)}.` }
   if (paso.existe === false) return { clase: 'alerta', titulo: 'No parece haber paso', detalle: paso.comentario }
   if (sospecha.length) return { clase: 'duda', titulo: 'No se puede saber si puedes pasar', detalle: `Puede haber ${nombres(sospecha)} y la foto no lo deja ver bien. Acércate, haz otra foto o pide ayuda.` }
+  if (noSeVe)
+    return { clase: 'duda', titulo: 'No se puede saber si puedes pasar', detalle: `${noSeVe.replace(/\.?$/, '.')}${dificulta.length ? ` Además, para ti puede ser difícil: ${nombres(dificulta)}.` : ''} Acércate, haz otra foto o pide ayuda.` }
   if (dificulta.length) return { clase: 'duda', titulo: 'Puede ser difícil: ve con cuidado', detalle: `Para ti puede ser difícil: ${nombres(dificulta)}. ${mira()}` }
   if (paso.existe === null) return { clase: 'duda', titulo: 'No se puede saber con esta foto', detalle: paso.comentario || 'Haz otra foto más de cerca o pide ayuda.' }
   return { clase: 'bien', titulo: 'No vemos barreras para ti', detalle: mira(' igualmente') }
