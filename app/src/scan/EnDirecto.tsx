@@ -6,7 +6,7 @@ import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
 import { analizarFoto, control, reportarOGuardar } from '../lib/datos'
 import { decir, seguirBrujula, vibrar } from '../lib/dispositivo'
-import { consolidar, costeMinuto, decidirEnvio, faltan, listoParaEnviar, SECTORES, sectorDe, type Hallazgo } from '../lib/escaneo'
+import { consolidar, costeMinuto, decidirEnvio, faltan, listoParaEnviar, SECTORES, sectorDe, textoAfecta, type Hallazgo } from '../lib/escaneo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoConfianza } from '../lib/obstaculos'
 import type { AnalisisFoto, Gravedad, LonLat } from '../lib/tipos'
@@ -175,6 +175,7 @@ export function EnDirecto() {
   const visionLista = useRef(false)
   const metricas = useRef<Metricas | null>(null)
   const rumbo = useRef<number | null>(null)
+  const giro = useRef(0)
   const posicion = useRef<{ punto: LonLat; precisionM: number } | null>(null)
   const lista = useRef<Hallazgo[]>([])
   const ultimoRef = useRef<ResultadoIA | null>(null)
@@ -392,10 +393,19 @@ export function EnDirecto() {
     [],
   )
 
-  // Brújula sin repintar la pantalla en cada lectura.
+  // Brújula y giroscopio sin repintar la pantalla en cada lectura.
   useEffect(() => {
     if (fase !== 'activo') return
-    return seguirBrujula((g) => (rumbo.current = g))
+    const dejarBrujula = seguirBrujula((g) => (rumbo.current = g))
+    const alMoverse = (e: DeviceMotionEvent) => {
+      const r = e.rotationRate
+      if (r) giro.current = Math.hypot(r.alpha ?? 0, r.beta ?? 0, r.gamma ?? 0)
+    }
+    window.addEventListener('devicemotion', alMoverse)
+    return () => {
+      dejarBrujula()
+      window.removeEventListener('devicemotion', alMoverse)
+    }
   }, [fase])
 
   // Bucle de cada fotograma: detección local (~10 por segundo), métricas de imagen (4 por segundo), decisión de envío y dibujo.
@@ -540,6 +550,7 @@ export function EnDirecto() {
               rumboUltimo: mu.rumboUltimo,
               posicion: posicion.current?.punto ?? null,
               posicionUltima: mu.posicionUltima,
+              giroGradosS: giro.current,
             })
             est.current.ultimoMotivo = d.motivo
             if (d.enviar) void enviar(d.motivo)
@@ -639,6 +650,7 @@ export function EnDirecto() {
               {h.evidencia.fotoUrl && <Cajas url={h.evidencia.fotoUrl} barreras={[{ caja: h.evidencia.caja, gravedad: h.gravedad, categoria: h.categoria }]} alt={`${NOMBRE_CATEGORIA[h.categoria]}: ${h.descripcion}`} />}
               <h3 style={{ marginTop: '0.6rem' }}>{i + 1}. {NOMBRE_CATEGORIA[h.categoria]} · {TEXTO_GRAVEDAD[h.gravedad]}</h3>
               <p>{h.descripcion}</p>
+              <p><strong>Afecta a:</strong> {textoAfecta(h.necesidades)}</p>
               {h.recomendacion && <p className="nota">Qué hacer: {h.recomendacion}</p>}
               <p className="nota">Visto {h.vistas} {h.vistas === 1 ? 'vez' : 'veces'} · confianza de la IA {textoConfianza(h.confianza)} · {TEXTO_SYNC[h.sync]}</p>
               {codigo && h.backendId && h.backendId !== 'en_cola' && h.backendId !== 'enviado' && !confirmados.has(h.id) && (
@@ -726,6 +738,8 @@ export function EnDirecto() {
                 {hallazgos.map((h) => (
                   <li key={h.id} style={{ borderLeftColor: COLOR[h.gravedad] }}>
                     <strong>{NOMBRE_CATEGORIA[h.categoria]}</strong> · {TEXTO_GRAVEDAD[h.gravedad]}
+                    <br />
+                    <span>Afecta a: {textoAfecta(h.necesidades)}</span>
                     <br />
                     <span>{h.vistas}× · confianza {textoConfianza(h.confianza)} · {TEXTO_SYNC[h.sync]}</span>
                   </li>

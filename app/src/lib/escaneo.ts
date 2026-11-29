@@ -28,6 +28,8 @@ export interface EstadoMuestreo {
   rumboUltimo: number | null
   posicion: LonLat | null
   posicionUltima: LonLat | null
+  /** Giro del móvil (giroscopio, °/s): girando deprisa la foto sale movida aunque la escena parezca nítida. */
+  giroGradosS?: number
 }
 
 export const MUESTREO = {
@@ -40,6 +42,7 @@ export const MUESTREO = {
   novedadMin: 22,
   colorObraMin: 0.035,
   repasoMs: 20000,
+  giroMax: 120,
 }
 
 export const difAngulo = (a: number, b: number) => {
@@ -53,6 +56,7 @@ export function decidirEnvio(e: EstadoMuestreo, m = MUESTREO): { enviar: boolean
   if (e.enviosMinuto >= m.maxPorMinuto) return { enviar: false, motivo: 'límite de coste por minuto' }
   if (e.ultimoEnvio && e.ahora - e.ultimoEnvio < m.intervaloMinMs) return { enviar: false, motivo: 'demasiado pronto' }
   if (e.brillo < m.brilloMin) return { enviar: false, motivo: 'poca luz' }
+  if ((e.giroGradosS ?? 0) > m.giroMax) return { enviar: false, motivo: 'girando deprisa' }
   const limiteMovimiento = Math.max(m.movimientoMax, 1.25 * (e.movimientoMediana ?? 0))
   if (e.movimiento > limiteMovimiento || (e.nitidezMediana > 0 && e.nitidez < 0.6 * e.nitidezMediana)) return { enviar: false, motivo: 'imagen movida' }
   if (!e.ultimoEnvio) return { enviar: true, motivo: 'primer fotograma' }
@@ -165,3 +169,20 @@ export function faltan(cubiertos: Set<number>): string[] {
 export const COSTE_POR_FOTOGRAMA_USD = 0.0034
 
 export const costeMinuto = (enviados: number, duracionMs: number) => (duracionMs > 0 ? (enviados * COSTE_POR_FOTOGRAMA_USD) / (duracionMs / 60000) : 0)
+
+// ---------- a quién afecta ----------
+
+const AFECTA: Record<Necesidad, string> = {
+  silla_ruedas: 'silla de ruedas',
+  sin_escaleras: 'quien evita escalones',
+  paso_lento: 'paso lento',
+  paso_ancho: 'paso ancho o acompañado',
+  vision: 'visión',
+  audicion: 'audición',
+  lectura_facil: 'lectura fácil',
+  evitar_ruido: 'sensibilidad al ruido',
+  distancia_corta: 'distancias cortas',
+}
+
+/** «silla de ruedas, visión» o «todo el mundo» si la IA no limita a quién afecta. */
+export const textoAfecta = (n: Necesidad[]) => (n.length ? n.map((x) => AFECTA[x] ?? x).join(', ') : 'todo el mundo')

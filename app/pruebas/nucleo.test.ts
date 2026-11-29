@@ -261,6 +261,13 @@ describe('escáner en directo: cuándo gastar una llamada a la IA', () => {
     expect(decidirEnvio({ ...base, rumbo: 90, movimiento: 40, movimientoMediana: 45 })).toEqual({ enviar: true, motivo: 'nueva dirección' })
     expect(decidirEnvio({ ...base, rumbo: 90, movimiento: 70, movimientoMediana: 45 }).motivo).toBe('imagen movida')
   })
+  it('no envía mientras el móvil gira deprisa (giroscopio) y dice a quién afecta cada barrera', async () => {
+    const { decidirEnvio, textoAfecta } = await import('../src/lib/escaneo')
+    expect(decidirEnvio({ ...base, rumbo: 90, giroGradosS: 200 }).motivo).toBe('girando deprisa')
+    expect(decidirEnvio({ ...base, rumbo: 90, giroGradosS: 40 }).enviar).toBe(true)
+    expect(textoAfecta(['silla_ruedas', 'vision'])).toBe('silla de ruedas, visión')
+    expect(textoAfecta([])).toBe('todo el mundo')
+  })
   it('una sola llamada en vuelo y un mínimo de 3,5 s entre envíos', async () => {
     const { decidirEnvio } = await import('../src/lib/escaneo')
     expect(decidirEnvio({ ...base, rumbo: 90, enVuelo: 1 }).enviar).toBe(false)
