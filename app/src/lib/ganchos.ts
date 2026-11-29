@@ -1,7 +1,7 @@
 // Estado compartido de la app: datos en tiempo real, perfil guardado y GPS.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hayNube } from './config'
-import { alCambiar, leerObras, leerObstaculos } from './datos'
+import { alCambiar, enviarPendientes, leerObras, leerObstaculos } from './datos'
 import { guardarPreferencia, leerPreferencia, seguirPosicion, type EstadoGps, type Posicion } from './dispositivo'
 import { PERFIL_INICIAL } from './perfil'
 import type { Obra, Obstaculo, Perfil } from './tipos'
@@ -55,12 +55,21 @@ export function useDatos(incluirResueltos = false): Datos {
       if (pendiente.current) window.clearTimeout(pendiente.current)
       pendiente.current = window.setTimeout(() => void recargar(), 300)
     })
-    const alVolver = () => document.visibilityState === 'visible' && void recargar()
+    // Al volver la conexión o la app al primer plano: se envían los avisos guardados y se recarga.
+    const reenviar = () => void enviarPendientes().then((n) => n && setNovedad('obstaculos'))
+    reenviar()
+    addEventListener('online', reenviar)
+    const alVolver = () => {
+      if (document.visibilityState !== 'visible') return
+      reenviar()
+      void recargar()
+    }
     document.addEventListener('visibilitychange', alVolver)
     const cada = window.setInterval(() => void recargar(), 60_000)
     return () => {
       quitar()
       document.removeEventListener('visibilitychange', alVolver)
+      removeEventListener('online', reenviar)
       window.clearInterval(cada)
     }
   }, [recargar])

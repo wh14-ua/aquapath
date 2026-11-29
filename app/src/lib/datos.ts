@@ -143,8 +143,66 @@ export const analizarFoto = (p: { imagen: string; posicion?: LonLat | null; rumb
     senal,
   )
 
-export const reportar = (p: { posicion: LonLat; barreras: Partial<BarreraDetectada>[]; inspeccionId?: string | null; origen?: 'ciudadano' | 'inspeccion'; radioM?: number }) =>
-  invocar<{ ids: string[] }>('ia', { accion: 'reportar', lon: p.posicion[0], lat: p.posicion[1], barreras: p.barreras, inspeccionId: p.inspeccionId, origen: p.origen, radioM: p.radioM })
+export interface Reporte {
+  posicion: LonLat
+  barreras: Partial<BarreraDetectada>[]
+  inspeccionId?: string | null
+  origen?: 'ciudadano' | 'inspeccion'
+  radioM?: number
+}
+
+const cuerpoReporte = (p: Reporte) => ({ accion: 'reportar', lon: p.posicion[0], lat: p.posicion[1], barreras: p.barreras, inspeccionId: p.inspeccionId, origen: p.origen, radioM: p.radioM })
+
+export const reportar = (p: Reporte) => invocar<{ ids: string[] }>('ia', cuerpoReporte(p))
+
+// ---------- Avisos sin conexión: se guardan en el móvil y se envían al volver la cobertura ----------
+
+const COLA = 'aquapath.pendientes'
+const leerCola = (): Reporte[] => {
+  try {
+    return JSON.parse(localStorage.getItem(COLA) ?? '[]')
+  } catch {
+    return []
+  }
+}
+const escribirCola = (c: Reporte[]) => {
+  try {
+    localStorage.setItem(COLA, JSON.stringify(c.slice(-30)))
+  } catch {
+    // sin almacenamiento: el aviso se pierde y se dice al usuario
+  }
+}
+export const pendientes = () => leerCola().length
+
+/** Envía el aviso; sin conexión lo guarda y devuelve 'en_cola'. */
+export async function reportarOGuardar(p: Reporte): Promise<{ ids: string[] } | 'en_cola'> {
+  try {
+    return await reportar(p)
+  } catch (e) {
+    if (!/Sin conexión/.test((e as Error).message)) throw e
+    escribirCola([...leerCola(), p])
+    return 'en_cola'
+  }
+}
+
+/** Reintenta los avisos guardados. Devuelve cuántos se han enviado. */
+export async function enviarPendientes(): Promise<number> {
+  const cola = leerCola()
+  if (!cola.length) return 0
+  const quedan: Reporte[] = []
+  let enviados = 0
+  for (const r of cola) {
+    try {
+      await reportar(r)
+      enviados++
+    } catch (e) {
+      if (/Sin conexión/.test((e as Error).message)) quedan.push(r)
+      // un aviso rechazado por el servidor (datos no válidos) no se reintenta
+    }
+  }
+  escribirCola(quedan)
+  return enviados
+}
 
 // ---------- Gestión (código de acceso) ----------
 

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Cajas, Desconocido, ListaBarreras } from '../comun/FotoAnalizada'
 import { IconoAtras, IconoCamara, IconoCerrar } from '../comun/iconos'
-import { analizarFoto, reportar, type ResultadoAnalisis } from '../lib/datos'
+import { analizarFoto, reportarOGuardar, type ResultadoAnalisis } from '../lib/datos'
 import { decir, prepararFoto, seguirBrujula, vibrar, type Posicion } from '../lib/dispositivo'
 import { AFECTA_POR_DEFECTO, NOMBRE_CATEGORIA } from '../lib/obstaculos'
 import type { BarreraDetectada, CategoriaBarrera, Gravedad, LonLat, Perfil } from '../lib/tipos'
@@ -87,9 +87,14 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
     setEnviando(true)
     setError(null)
     try {
-      const r = await reportar({ posicion: donde, barreras, inspeccionId: resultado?.inspeccionId ?? null, origen: 'ciudadano' })
-      setEnviado(r.ids.length)
+      const r = await reportarOGuardar({ posicion: donde, barreras, inspeccionId: resultado?.inspeccionId ?? null, origen: 'ciudadano' })
       void vibrar('toque')
+      if (r === 'en_cola') {
+        setEnviado(-1)
+        if (p.perfil.voz) void decir('Sin conexión. Guardamos el aviso y lo enviaremos en cuanto haya cobertura.')
+        return
+      }
+      setEnviado(r.ids.length)
       if (p.perfil.voz) void decir('Aviso enviado. El personal de la obra lo revisará.')
     } catch (e) {
       setError((e as Error).message)
@@ -170,8 +175,10 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
                   </button>
                 </div>
               ) : (
-                <p className="bien" role="status">
-                  Aviso enviado ({enviado}). Ya aparece como «sin confirmar» para quien pase por aquí. El personal de la obra lo revisará.
+                <p className={enviado < 0 ? 'duda' : 'bien'} role="status">
+                  {enviado < 0
+                    ? 'Sin conexión: el aviso queda guardado en tu móvil y se enviará solo cuando vuelva la cobertura.'
+                    : `Aviso enviado (${enviado}). Ya aparece como «sin confirmar» para quien pase por aquí. El personal de la obra lo revisará.`}
                 </p>
               )}
             </>
@@ -196,8 +203,8 @@ function SinFoto(p: { enviar: (b: Partial<BarreraDetectada>[]) => void; enviando
   const [nota, setNota] = useState('')
   if (p.enviado != null)
     return (
-      <p className="bien" role="status">
-        Aviso enviado. El personal de la obra lo revisará.
+      <p className={p.enviado < 0 ? 'duda' : 'bien'} role="status">
+        {p.enviado < 0 ? 'Sin conexión: el aviso queda guardado y se enviará al volver la cobertura.' : 'Aviso enviado. El personal de la obra lo revisará.'}
       </p>
     )
   return (

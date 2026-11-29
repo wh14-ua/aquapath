@@ -2,8 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { IconoAltavoz, IconoAviso, IconoBuscar, IconoCamara, IconoCerrar, IconoManiobra, IconoMicro, IconoObra, IconoPerfil, IconoRuta, IconoUbicacion } from '../comun/iconos'
 import { Mapa } from '../comun/Mapa'
+import { preguntarAsistente, type PasoAsistente } from '../lib/asistente'
 import { buscarLugares } from '../lib/buscar'
-import { config } from '../lib/config'
+import { config, hayNube } from '../lib/config'
+import { reportarOGuardar } from '../lib/datos'
 import { callar, decir, escuchar, hayEscucha, vibrar } from '../lib/dispositivo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoEstado, textoGravedad } from '../lib/obstaculos'
@@ -12,7 +14,7 @@ import { calcularRutas, distanciaCorta, distanciaHablada, duracionHablada, Error
 import type { LonLat, Lugar, Perfil, Ruta } from '../lib/tipos'
 import { Avisar } from './Avisar'
 
-type Estado = 'inicio' | 'resultados' | 'ruta' | 'navegando' | 'avisar' | 'pasar'
+type Estado = 'inicio' | 'resultados' | 'ruta' | 'navegando' | 'avisar' | 'pasar' | 'asistente'
 
 /** Interpreta lo que se dice al micrófono. Sin IA: reglas claras y previsibles. */
 export function interpretar(texto: string): { tipo: 'ir'; destino: string } | { tipo: 'pasar' } | { tipo: 'avisar' } | { tipo: 'buscar'; texto: string } {
@@ -42,6 +44,8 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const [mensaje, setMensaje] = useState<{ texto: string; tipo: 'info' | 'alerta' } | null>(null)
   const [pasoActual, setPasoActual] = useState(0)
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
+  const [asistente, setAsistente] = useState<{ pregunta: string; pensando: boolean; pasos: PasoAsistente[]; respuesta: string | null; error: string | null } | null>(null)
+  const ultimaBusqueda = useRef<Lugar[]>([])
   const ultimoRecalculo = useRef(0)
   const avisados = useRef(new Set<string>())
   const tituloHoja = useRef<HTMLHeadingElement>(null)
@@ -92,14 +96,16 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     }
   }, [consulta, estado])
 
-  async function irA(lugar: Lugar, desde: LonLat | null = origen) {
+  async function irA(lugar: Lugar, desde: LonLat | null = origen, opciones: { mostrar?: boolean; hablar?: boolean } = {}): Promise<{ r?: ResultadoRutas; error?: string }> {
+    const { mostrar = true, hablar = true } = opciones
     setDestino(lugar)
-    setEstado('ruta')
+    if (mostrar) setEstado('ruta')
     setErrorRuta(null)
     setResultado(null)
     if (!desde) {
-      setErrorRuta('Necesitamos tu punto de salida. Activa la ubicación o toca en el mapa desde dónde sales.')
-      return
+      const error = 'Necesitamos tu punto de salida. Activa la ubicación o toca en el mapa desde dónde sales.'
+      setErrorRuta(error)
+      return { error }
     }
     setCalculando(true)
     try {
@@ -107,19 +113,92 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       setResultado(r)
       setElegida(0)
       const primera = r.rutas[0]
-      if (perfil.voz && primera) void decir(`${duracionHablada(primera.duracionS)} hasta ${lugar.nombre}, ${distanciaHablada(primera.distanciaM)}.${r.relajada ? ' No hemos podido evitar todo lo que te dificulta.' : ''}`)
+      if (hablar && perfil.voz && primera) void decir(`${duracionHablada(primera.duracionS)} hasta ${lugar.nombre}, ${distanciaHablada(primera.distanciaM)}.${r.relajada ? ' No hemos podido evitar todo lo que te dificulta.' : ''}`)
+      return { r }
     } catch (e) {
       const tipo = e instanceof ErrorDeRuta ? e.tipo : 'servicio'
-      setErrorRuta(
+      const error =
         tipo === 'sin_ruta'
           ? 'No encontramos un camino que puedas hacer evitando las obras y obstáculos confirmados.'
           : tipo === 'sin_conexion'
             ? 'Sin conexión con el servicio de rutas. Revisa los datos móviles.'
-            : 'El servicio de rutas no responde ahora mismo. Inténtalo en un momento.',
-      )
-      if (perfil.voz) void decir('No encontramos un camino seguro hasta allí.')
+            : 'El servicio de rutas no responde ahora mismo. Inténtalo en un momento.'
+      setErrorRuta(error)
+      if (hablar && perfil.voz) void decir('No encontramos un camino seguro hasta allí.')
+      return { error }
     } finally {
       setCalculando(false)
+    }
+  }
+
+  /** Pregunta al asistente con IA: decide qué herramienta usar y la app la ejecuta con datos reales. */
+  async function preguntar(texto: string, porVoz: boolean) {
+    setEstado('asistente')
+    setAsistente({ pregunta: texto, pensando: true, pasos: [], respuesta: null, error: null })
+    let accionFinal: 'ruta' | 'pasar' | 'avisar' | null = null
+    try {
+      const { respuesta } = await preguntarAsistente(
+        texto,
+        { necesidades: perfil.necesidades, posicion: origen },
+        {
+          buscar_lugar: async (a) => {
+            const ls = await buscarLugares(String(a.texto ?? ''), origen ?? undefined)
+            ultimaBusqueda.current = ls
+            setLugares(ls)
+            return { lugares: ls.slice(0, 5).map((l, i) => ({ indice: i, nombre: l.nombre, detalle: l.detalle, distancia_m: origen ? Math.round(distanciaM(origen, l.posicion)) : null })) }
+          },
+          calcular_ruta: async (a) => {
+            const lugar = ultimaBusqueda.current[Number(a.indice_lugar ?? 0)]
+            if (!lugar) return { error: 'No hay ese lugar en la última búsqueda.' }
+            const { r, error } = await irA(lugar, origen, { mostrar: false, hablar: false })
+            if (!r) return { error }
+            accionFinal = 'ruta'
+            const x = r.rutas[0]
+            const ev = resumenEvidencia(x)
+            const total = ev.inspeccionada + ev.cartografia + ev.incierta || 1
+            return {
+              destino: lugar.nombre,
+              minutos: Math.round(x.duracionS / 60),
+              metros: x.distanciaM,
+              evitados: r.evitados.map((o) => NOMBRE_CATEGORIA[o.categoria]),
+              avisos_en_ruta: x.avisos.filter((v) => v.tipo !== 'evitado').map((v) => v.texto),
+              no_se_pudo_evitar_todo: r.relajada,
+              comprobado_en_persona_pct: Math.round((ev.inspeccionada / total) * 100),
+              fiabilidad: ev.inspeccionada / total > 0.99 ? 'Recorrido comprobado en persona en las últimas 48 horas.' : 'Calculada con datos de OpenStreetMap y los obstáculos registrados. No comprobada en persona: no se puede garantizar que sea accesible.',
+              primeros_pasos: x.pasos.slice(0, 3).map((pp) => pp.facil),
+            }
+          },
+          obstaculos_cerca: async (a) => {
+            const radio = Number(a.radio_m ?? 300)
+            const ref = origen ?? config.centro
+            return {
+              obras: datos.obras.filter((o) => distanciaALineaM(ref, o.zona) < radio).map((o) => ({ nombre: o.nombre, entidad: o.entidad, hasta: o.fin })),
+              obstaculos: datos.obstaculos
+                .filter((o) => distanciaM(ref, o.posicion) < radio)
+                .map((o) => ({ tipo: NOMBRE_CATEGORIA[o.categoria], gravedad: textoGravedad(o), estado: o.estado === 'confirmado' ? 'confirmado' : 'sin confirmar', metros: Math.round(distanciaM(ref, o.posicion)) })),
+            }
+          },
+          abrir_camara: async (a) => {
+            accionFinal = a.modo === 'avisar' ? 'avisar' : 'pasar'
+            return { abierta: true }
+          },
+          avisar_obstaculo: async (a) => {
+            if (!origen) return { error: 'No sabemos dónde estás: activa la ubicación.' }
+            const cat = String(a.categoria ?? 'otro') as keyof typeof NOMBRE_CATEGORIA
+            const r = await reportarOGuardar({ posicion: origen, barreras: [{ categoria: cat, gravedad: (a.gravedad as any) ?? 'bloquea', descripcion: String(a.descripcion ?? NOMBRE_CATEGORIA[cat]), necesidades: [] }], origen: 'ciudadano' })
+            return r === 'en_cola' ? { guardado_sin_conexion: true } : { registrado: true, estado: 'sin confirmar' }
+          },
+        },
+        (paso) => setAsistente((x) => (x ? { ...x, pasos: [...x.pasos, paso] } : x)),
+      )
+      setAsistente((x) => (x ? { ...x, pensando: false, respuesta } : x))
+      if (porVoz || perfil.voz) void decir(respuesta)
+      if (accionFinal === 'pasar' || accionFinal === 'avisar') setEstado(accionFinal)
+    } catch (e) {
+      setAsistente((x) => (x ? { ...x, pensando: false, error: (e as Error).message } : x))
+      // Sin asistente, se interpreta con reglas sencillas.
+      const i = interpretar(texto)
+      if (i.tipo === 'pasar' || i.tipo === 'avisar') setEstado(i.tipo)
     }
   }
 
@@ -130,6 +209,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     const texto = await escuchar()
     setEscuchando(false)
     if (!texto) return setMensaje({ texto: 'No te he entendido. Prueba otra vez o escribe.', tipo: 'alerta' })
+    if (hayNube() && navigator.onLine) return void preguntar(texto, true)
     const i = interpretar(texto)
     if (i.tipo === 'pasar') return setEstado('pasar')
     if (i.tipo === 'avisar') return setEstado('avisar')
@@ -384,6 +464,13 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 <IconoCerrar />
               </button>
             </div>
+            {hayNube() && consulta.trim().split(/\s+/).length >= 3 && (
+              <button className="accion" style={{ marginBottom: '0.6rem' }} onClick={() => void preguntar(consulta.trim(), false)}>
+                <span className="icono"><IconoMicro /></span>
+                <strong>Preguntar al asistente</strong>
+                <span className="sub">«{consulta.trim()}»</span>
+              </button>
+            )}
             <ul className="lista" aria-live="polite">
               {lugares.map((l, i) => (
                 <li key={i}>
@@ -509,6 +596,51 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 Terminar
               </button>
             </div>
+          </section>
+        )}
+
+        {estado === 'asistente' && asistente && (
+          <section aria-labelledby="titulo-asistente">
+            <div className="hoja-cabecera">
+              <div>
+                <p className="nota" style={{ margin: 0 }}>Has dicho</p>
+                <h2 id="titulo-asistente" ref={tituloHoja} tabIndex={-1}>
+                  «{asistente.pregunta}»
+                </h2>
+              </div>
+              <button className="redondo" onClick={cancelarTodo} aria-label="Cerrar asistente">
+                <IconoCerrar />
+              </button>
+            </div>
+            <ul className="nota" aria-live="polite" style={{ paddingLeft: '1.2rem' }}>
+              {asistente.pasos.map((x, i) => (
+                <li key={i}>
+                  {x.herramienta === 'buscar_lugar' ? `Busco «${String(x.args.texto)}» en Alicante` : x.herramienta === 'calcular_ruta' ? 'Calculo la ruta con tus necesidades' : x.herramienta === 'obstaculos_cerca' ? 'Miro las obras y obstáculos cercanos' : x.herramienta === 'avisar_obstaculo' ? 'Registro tu aviso' : 'Abro la cámara'}
+                  {x.resultado.error ? ` · ${String(x.resultado.error)}` : ' ✓'}
+                </li>
+              ))}
+              {asistente.pensando && <li>Pensando…</li>}
+            </ul>
+            {asistente.respuesta && (
+              <p role="status" style={{ fontSize: '1.15em', fontWeight: 700 }}>
+                {asistente.respuesta}
+              </p>
+            )}
+            {asistente.error && <p className="alerta" role="alert">{asistente.error}</p>}
+            {!asistente.pensando && (
+              <div className="columna">
+                {resultado && <button className="boton principal ancho centrado" onClick={() => setEstado('ruta')}>Ver la ruta</button>}
+                {asistente.respuesta && (
+                  <button className="boton ancho centrado" onClick={() => void decir(asistente.respuesta!)}>
+                    <IconoAltavoz /> Repetir
+                  </button>
+                )}
+                <button className="boton ancho centrado" onClick={() => void usarMicro()}>
+                  <IconoMicro /> Preguntar otra cosa
+                </button>
+              </div>
+            )}
+            <p className="nota" style={{ marginTop: '0.6rem' }}>El asistente usa IA para entenderte; las rutas y los obstáculos salen de datos reales, nunca de la IA.</p>
           </section>
         )}
 
