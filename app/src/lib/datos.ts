@@ -66,6 +66,13 @@ export async function leerObras(): Promise<Obra[]> {
   return (data ?? []).map(aObra)
 }
 
+/** Obras finalizadas (ya no cuentan en las rutas), las más recientes primero: el panel las enseña para poder reabrirlas. */
+export async function leerObrasFinalizadas(limite = 50): Promise<Obra[]> {
+  const { data, error } = await supabase().from('obras_mapa').select('*').eq('estado', 'finalizada').order('actualizado', { ascending: false }).limit(limite)
+  if (error) throw error
+  return (data ?? []).map(aObra)
+}
+
 /** Obstáculos vigentes (y resueltos recientes para el panel). */
 export async function leerObstaculos(incluirResueltos = false): Promise<Obstaculo[]> {
   let q = supabase().from('obstaculos_mapa').select('*').order('creado', { ascending: false }).limit(500)
@@ -87,6 +94,12 @@ export async function leerInspecciones(limite = 30) {
 
 export async function leerHistorial(obstaculoId: string) {
   const { data, error } = await supabase().from('historial').select('*').eq('obstaculo_id', obstaculoId).order('creado')
+  if (error) throw error
+  return data ?? []
+}
+
+export async function leerHistorialObra(obraId: string) {
+  const { data, error } = await supabase().from('historial').select('*').eq('obra_id', obraId).order('creado')
   if (error) throw error
   return data ?? []
 }
@@ -124,6 +137,17 @@ async function invocar<T>(funcion: string, cuerpo: unknown, senal?: AbortSignal)
   const datos = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(datos.error ?? `Error ${r.status}`)
   return datos as T
+}
+
+/**
+ * Qué decir mientras la IA analiza la foto (D-2), según los segundos que lleva. Medido en producción (29/11):
+ * con el modelo principal disponible, 6–15 s en total; si está saturado, los de reserva lo alargan a 15–35 s;
+ * la cadena de modelos nunca pasa de 50 s en el servidor y la app corta a los 70 s.
+ */
+export function faseEspera(segundos: number): { texto: string; lenta: boolean } {
+  if (segundos < 15) return { texto: 'Suele tardar entre 5 y 20 segundos.', lenta: false }
+  if (segundos < 40) return { texto: 'La IA va lenta; seguimos intentándolo.', lenta: true }
+  return { texto: 'Está tardando mucho. Si no puedes esperar, avisa sin foto o cancela.', lenta: true }
 }
 
 export interface ResultadoAnalisis {
@@ -171,9 +195,31 @@ export interface Reporte {
   radioM?: number
 }
 
-const cuerpoReporte = (p: Reporte) => ({ accion: 'reportar', lon: p.posicion[0], lat: p.posicion[1], barreras: p.barreras, inspeccionId: p.inspeccionId, origen: p.origen, radioM: p.radioM })
+export interface ResultadoReporte {
+  /** Un id por barrera enviada: el nuevo o el del obstáculo que ya existía. */
+  ids: string[]
+  /** Ya había uno activo del mismo tipo a 10 m o menos: no se ha creado otro, se ha anotado «visto de nuevo». */
+  reutilizados?: string[]
+  nuevos?: number
+  /** El servidor ha aceptado el código de gestión de esta sesión (si no, el aviso cuenta como ciudadano). */
+  gestion?: boolean
+}
 
-export const reportar = (p: Reporte) => invocar<{ ids: string[] }>('ia', cuerpoReporte(p))
+/** Clave del código de gestión en sessionStorage: la pone el panel al entrar y se borra al salir o al cerrar la pestaña. */
+export const CLAVE_CODIGO = 'aquapath.codigo'
+const codigoDeSesion = () => {
+  try {
+    return sessionStorage.getItem(CLAVE_CODIGO) || undefined
+  } catch {
+    return undefined
+  }
+}
+
+// El código se añade al enviar, nunca se guarda con el aviso: la cola sin conexión vive en localStorage.
+const cuerpoReporte = (p: Reporte) => ({ accion: 'reportar', lon: p.posicion[0], lat: p.posicion[1], barreras: p.barreras, inspeccionId: p.inspeccionId, origen: p.origen, radioM: p.radioM, codigo: codigoDeSesion() })
+
+/** Sin código de gestión válido, el servidor lo guarda como aviso ciudadano: ni «inspección» ni «medido con cinta». */
+export const reportar = (p: Reporte) => invocar<ResultadoReporte>('ia', cuerpoReporte(p))
 
 // ---------- Avisos sin conexión: se guardan en el móvil y se envían al volver la cobertura ----------
 
@@ -195,7 +241,7 @@ const escribirCola = (c: Reporte[]) => {
 export const pendientes = () => leerCola().length
 
 /** Envía el aviso; sin conexión lo guarda y devuelve 'en_cola'. */
-export async function reportarOGuardar(p: Reporte): Promise<{ ids: string[] } | 'en_cola'> {
+export async function reportarOGuardar(p: Reporte): Promise<ResultadoReporte | 'en_cola'> {
   try {
     return await reportar(p)
   } catch (e) {

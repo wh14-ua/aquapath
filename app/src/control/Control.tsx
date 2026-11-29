@@ -1,21 +1,76 @@
 // AquaPath Control: el panel de Aguas de Alicante y del personal de obra. Detectar → validar → actuar → comprobar.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
 import { Mapa } from '../comun/Mapa'
 import { comparar, visitas } from '../lib/cambios'
-import { control, leerHistorial, leerInspecciones } from '../lib/datos'
+import { CLAVE_CODIGO, control, leerHistorial, leerHistorialObra, leerInspecciones, leerObrasFinalizadas } from '../lib/datos'
 import { cortesDeAgua, type CorteAgua } from '../lib/fuentes'
 import { useDatos } from '../lib/ganchos'
 import { deLaObra, NOMBRE_CATEGORIA, prioridad, textoEstado, textoGravedad } from '../lib/obstaculos'
 import { NECESIDADES } from '../lib/perfil'
 import type { CategoriaBarrera, Gravedad, LonLat, Necesidad, Obra, Obstaculo } from '../lib/tipos'
 
-const CLAVE = 'aquapath.codigo'
+const CLAVE = CLAVE_CODIGO
 type Pestana = 'revisar' | 'confirmados' | 'obras' | 'resueltos'
 type Modo = null | 'obra' | 'obstaculo' | 'itinerario'
 
 const fecha = (s?: string | null) => (s ? new Date(s).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—')
+
+/** Lo que se ve en el historial, en palabras. */
+const ACCIONES: Record<string, string> = {
+  detectado: 'avisado',
+  visto_de_nuevo: 'visto de nuevo',
+  confirmado: 'confirmado',
+  rechazado: 'descartado',
+  resuelto: 'resuelto',
+  editado: 'editado',
+  obra_creada: 'obra registrada',
+  obra_editada: 'obra editada',
+  obra_finalizada: 'obra finalizada',
+  obra_reabierta: 'obra reabierta',
+  obra_inspeccionada: 'itinerario comprobado',
+}
+const textoAccion = (a: string) => ACCIONES[a] ?? a.replace(/_/g, ' ')
+
+/**
+ * Confirmación accesible (D-17): diálogo modal nativo, sin window.confirm. El foco empieza en «Cancelar»
+ * (lo que no rompe nada), Escape cancela y, al cerrarse, el foco vuelve al botón que lo abrió.
+ */
+function Confirmacion(p: { titulo: string; texto: string; si: string; alAceptar: () => void; alCancelar: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  // Se abre al montarse y se cierra antes de salir del DOM: así el navegador devuelve el foco a donde estaba.
+  useLayoutEffect(() => {
+    const d = ref.current
+    if (d && !d.open) d.showModal()
+    return () => {
+      if (d?.open) d.close()
+    }
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      className="confirmacion"
+      aria-labelledby="confirmacion-titulo"
+      aria-describedby="confirmacion-texto"
+      onCancel={(e) => {
+        e.preventDefault()
+        p.alCancelar()
+      }}
+    >
+      <h2 id="confirmacion-titulo">{p.titulo}</h2>
+      <p id="confirmacion-texto">{p.texto}</p>
+      <div className="fila">
+        <button type="button" className="boton" autoFocus onClick={p.alCancelar}>
+          Cancelar
+        </button>
+        <button type="button" className="boton peligro" onClick={p.alAceptar}>
+          {p.si}
+        </button>
+      </div>
+    </dialog>
+  )
+}
 
 function Acceso({ entrar }: { entrar: (c: string) => void }) {
   const [codigo, setCodigo] = useState('')
@@ -90,9 +145,18 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const [autor, setAutor] = useState(() => localStorage.getItem('aquapath.autor') ?? '')
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
   const [cortes, setCortes] = useState<CorteAgua[]>([])
+  // Las finalizadas no cuentan en las rutas, pero se pueden consultar y reabrir (D-17).
+  const [finalizadas, setFinalizadas] = useState<Obra[]>([])
+  const [verFinalizadas, setVerFinalizadas] = useState(false)
   useEffect(() => {
     void cortesDeAgua().then(setCortes).catch(() => {})
   }, [])
+  useEffect(() => {
+    void leerObrasFinalizadas().then(setFinalizadas).catch(() => {})
+  }, [datos.recibido])
+  // Una obra recién finalizada aquí manda sobre la lista de activas hasta que esta se recarga.
+  const buscarObra = (id: string) =>
+    finalizadas.find((x) => x.id === id && x.estado === 'finalizada') ?? datos.obras.find((x) => x.id === id) ?? finalizadas.find((x) => x.id === id)
 
   // Al elegir algo en la lista, el mapa va a ello.
   useEffect(() => {
@@ -101,7 +165,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
       const o = datos.obstaculos.find((x) => x.id === sel.id)
       if (o) setCentrarEn({ punto: o.posicion, zoom: 18.5, clave: Date.now() })
     } else {
-      const b = datos.obras.find((x) => x.id === sel.id)
+      const b = buscarObra(sel.id)
       if (b?.zona.length) {
         const lon = b.zona.reduce((a, p) => a + p[0], 0) / b.zona.length
         const lat = b.zona.reduce((a, p) => a + p[1], 0) / b.zona.length
@@ -126,7 +190,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const confirmados = datos.obstaculos.filter((o) => o.estado === 'confirmado').sort((a, b) => prioridad(b) - prioridad(a))
   const resueltos = datos.obstaculos.filter((o) => o.estado === 'resuelto')
   const obstaculo = sel?.tipo === 'obstaculo' ? datos.obstaculos.find((o) => o.id === sel.id) : undefined
-  const obra = sel?.tipo === 'obra' ? datos.obras.find((o) => o.id === sel.id) : undefined
+  const obra = sel?.tipo === 'obra' ? buscarObra(sel.id) : undefined
   const visibles = datos.obstaculos.filter((o) => o.estado === 'detectado' || o.estado === 'confirmado' || o.id === sel?.id)
 
   async function accion(nombre: string, extra: Record<string, unknown>, ok: string) {
@@ -141,6 +205,17 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
       if (/incorrecto/i.test((e as Error).message)) salir()
       return null
     }
+  }
+
+  /** Finalizar o reabrir una obra. Mientras llegan los datos nuevos, la obra sigue en el detalle con su estado nuevo. */
+  async function cambiarObra(o: Obra, que: 'finalizar_obra' | 'reabrir_obra') {
+    const finalizar = que === 'finalizar_obra'
+    const r = await accion(que, { id: o.id }, finalizar ? 'Obra finalizada: ya no cuenta en las rutas. Puedes reabrirla en «Obras finalizadas».' : 'Obra reabierta: vuelve a contar en las rutas')
+    if (!r) return false
+    const nueva: Obra = { ...o, estado: r.estado ?? (finalizar ? 'finalizada' : 'activa') }
+    setFinalizadas((f) => [nueva, ...f.filter((x) => x.id !== o.id)])
+    if (finalizar) setVerFinalizadas(true)
+    return true
   }
 
   function exportar() {
@@ -222,7 +297,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
               <ul className="lista" style={{ marginTop: '0.6rem' }}>
                 {datos.obras.map((o) => (
                   <li key={o.id}>
-                    <button className="lista-boton" onClick={() => setSel({ tipo: 'obra', id: o.id })}>
+                    <button className="lista-boton" onClick={() => setSel({ tipo: 'obra', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
                       <strong>{o.nombre}</strong>
                       <span className="sub">
                         {o.entidad} · {o.estado} · {deLaObra(o, datos.obstaculos.filter((x) => x.estado !== 'rechazado')).length} obstáculos · {o.inspeccionadaEn ? `inspeccionada ${fecha(o.inspeccionadaEn)}` : 'sin inspeccionar'}
@@ -230,7 +305,25 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
                     </button>
                   </li>
                 ))}
+                {!datos.cargando && !datos.obras.length && <li className="nota">Ninguna obra activa ni planificada.</li>}
               </ul>
+              <details className="desplegable" open={verFinalizadas} onToggle={(e) => setVerFinalizadas(e.currentTarget.open)}>
+                <summary>Obras finalizadas ({finalizadas.filter((o) => o.estado === 'finalizada').length})</summary>
+                <p className="nota">Ya no cuentan en las rutas. Abre una para ver su historial o reabrirla.</p>
+                <ul className="lista">
+                  {finalizadas
+                    .filter((o) => o.estado === 'finalizada')
+                    .map((o) => (
+                      <li key={o.id}>
+                        <button className="lista-boton" onClick={() => setSel({ tipo: 'obra', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
+                          <strong>{o.nombre}</strong>
+                          <span className="sub">{o.entidad} · finalizada</span>
+                        </button>
+                      </li>
+                    ))}
+                  {!finalizadas.some((o) => o.estado === 'finalizada') && <li className="nota">Ninguna.</li>}
+                </ul>
+              </details>
             </>
           )}
           <h3 style={{ marginTop: '1.2rem' }}>Cortes de agua programados</h3>
@@ -296,7 +389,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
             </div>
           )}
           {!modo && obstaculo && <DetalleObstaculo key={obstaculo.id} o={obstaculo} obras={datos.obras} accion={accion} />}
-          {!modo && obra && <DetalleObra o={obra} obstaculos={datos.obstaculos} accion={accion} inspecciones={inspecciones} inspeccionar={() => { setModo('itinerario'); setDibujo([]) }} />}
+          {!modo && obra && <DetalleObra key={obra.id} o={obra} obstaculos={datos.obstaculos} inspecciones={inspecciones} inspeccionar={() => { setModo('itinerario'); setDibujo([]) }} cambiar={(que) => cambiarObra(obra, que)} />}
           {!modo && !sel && (
             <div className="columna">
               <h2>Qué hacer ahora</h2>
@@ -395,7 +488,7 @@ function DetalleObstaculo({ o, obras, accion }: { o: Obstaculo; obras: Obra[]; a
       <ol className="nota">
         {historial.map((h) => (
           <li key={h.id}>
-            {fecha(h.creado)} · {h.accion} · {h.autor}
+            {fecha(h.creado)} · {textoAccion(h.accion)} · {h.autor}
           </li>
         ))}
       </ol>
@@ -424,14 +517,37 @@ function CambiosObra({ obraId, inspecciones }: { obraId: string; inspecciones: a
   )
 }
 
-function DetalleObra({ o, obstaculos, accion, inspeccionar, inspecciones }: { o: Obra; obstaculos: Obstaculo[]; accion: Accion; inspeccionar: () => void; inspecciones: any[] }) {
+function DetalleObra({ o, obstaculos, inspeccionar, inspecciones, cambiar }: { o: Obra; obstaculos: Obstaculo[]; inspeccionar: () => void; inspecciones: any[]; cambiar: (que: 'finalizar_obra' | 'reabrir_obra') => Promise<boolean> }) {
   const suyos = useMemo(() => deLaObra(o, obstaculos.filter((x) => x.estado === 'detectado' || x.estado === 'confirmado')).sort((a, b) => prioridad(b) - prioridad(a)), [o, obstaculos])
+  const finalizada = o.estado === 'finalizada'
+  const [confirmando, setConfirmando] = useState(false)
+  const [historial, setHistorial] = useState<any[]>([])
+  useEffect(() => {
+    void leerHistorialObra(o.id).then(setHistorial).catch(() => {})
+  }, [o.id, o.estado])
+  // Tras finalizar o reabrir, el botón cambia: el foco pasa al nuevo para no perderse.
+  const botonEstado = useRef<HTMLButtonElement>(null)
+  const enfocar = useRef(false)
+  useEffect(() => {
+    if (!enfocar.current) return
+    enfocar.current = false
+    botonEstado.current?.focus()
+  }, [finalizada])
+  async function hacer(que: 'finalizar_obra' | 'reabrir_obra') {
+    enfocar.current = true
+    if (!(await cambiar(que))) enfocar.current = false
+  }
   const afectados = new Map<string, number>()
   for (const x of suyos) for (const n of x.necesidades.length ? x.necesidades : (['todo el mundo'] as string[])) afectados.set(n, (afectados.get(n) ?? 0) + 1)
   const nombre = (n: string) => NECESIDADES.find((x) => x.id === n)?.texto ?? n
   return (
     <div className="columna">
       <h2>{o.nombre}</h2>
+      {finalizada && (
+        <p>
+          <span className="etiqueta resuelto">Finalizada: ya no cuenta en las rutas</span>
+        </p>
+      )}
       <p>{o.descripcion}</p>
       <p className="nota">
         {o.entidad} · {o.estado} · del {o.inicio ?? '—'} al {o.fin ?? '—'} · {o.inspeccionadaEn ? `inspeccionada ${fecha(o.inspeccionadaEn)}` : 'sin inspección en persona'}
@@ -455,9 +571,39 @@ function DetalleObra({ o, obstaculos, accion, inspeccionar, inspecciones }: { o:
       <h3>Cambios entre inspecciones</h3>
       <CambiosObra obraId={o.id} inspecciones={inspecciones} />
       <div className="fila">
-        <button className="boton verde" onClick={inspeccionar}>Registrar itinerario comprobado</button>
-        {o.estado !== 'finalizada' && <button className="boton" onClick={() => void accion('editar_obra', { id: o.id, cambios: { estado: 'finalizada' } }, 'Obra finalizada: deja de afectar a las rutas')}>Finalizar obra</button>}
+        {!finalizada && <button className="boton verde" onClick={inspeccionar}>Registrar itinerario comprobado</button>}
+        {finalizada ? (
+          <button ref={botonEstado} className="boton principal" onClick={() => void hacer('reabrir_obra')}>
+            Reabrir obra
+          </button>
+        ) : (
+          <button ref={botonEstado} className="boton" aria-haspopup="dialog" onClick={() => setConfirmando(true)}>
+            Finalizar obra
+          </button>
+        )}
       </div>
+      {finalizada && <p className="nota">Al reabrirla vuelve a evitarse en las rutas de todo el mundo.</p>}
+      <h3>Historial de la obra</h3>
+      <ol className="nota">
+        {historial.map((h) => (
+          <li key={h.id}>
+            {fecha(h.creado)} · {textoAccion(h.accion)} · {h.autor}
+          </li>
+        ))}
+        {!historial.length && <li>Sin cambios registrados.</li>}
+      </ol>
+      {confirmando && (
+        <Confirmacion
+          titulo="¿Finalizar esta obra?"
+          texto={`«${o.nombre}» dejará de evitarse en las rutas de todo el mundo al momento. Hazlo solo si la calle ya está libre. Podrás reabrirla desde «Obras finalizadas».`}
+          si="Sí, finalizar obra"
+          alCancelar={() => setConfirmando(false)}
+          alAceptar={() => {
+            setConfirmando(false)
+            void hacer('finalizar_obra')
+          }}
+        />
+      )}
     </div>
   )
 }
