@@ -1,0 +1,44 @@
+{
+  "name": "aquapath",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "AquaPath: navegación accesible ante obras con mapas, rutas e IA reales.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host --port 4173",
+    "test": "vitest run",
+    "comprobar": "tsc --noEmit && vitest run",
+    "android:sync": "vite build && cap sync android",
+    "android:apk": "vite build && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "7.0.1",
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/camera": "8.2.7",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/geolocation": "8.2.6",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/status-bar": "8.0.4",
+    "@fontsource/atkinson-hyperlegible-next": "5.3.0",
+    "@supabase/supabase-js": "2.119.2",
+    "@turf/turf": "7.4.0",
+    "maplibre-gl": "6.20.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "~5.9.0",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

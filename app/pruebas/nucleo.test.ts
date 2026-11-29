@@ -1,0 +1,164 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { aEvitar, afectaA, anillo } from '../src/lib/obstaculos'
+import { conNecesidades, costePeatonal, PERFIL_INICIAL } from '../src/lib/perfil'
+import { calcularRutas, clasificar, decodificar, ErrorDeRuta, instruccionFacil } from '../src/lib/rutas'
+import type { Obra, Obstaculo, Perfil, Ruta } from '../src/lib/tipos'
+
+const perfil = (ns: Perfil['necesidades']): Perfil => conNecesidades({ ...PERFIL_INICIAL, configurado: true }, ns)
+
+const obstaculo = (o: Partial<Obstaculo>): Obstaculo => ({
+  id: 'o1',
+  categoria: 'escalon',
+  descripcion: '',
+  posicion: [-0.49, 38.344],
+  radioM: 5,
+  gravedad: 'bloquea',
+  estado: 'confirmado',
+  necesidades: ['silla_ruedas'],
+  confianza: null,
+  origen: 'gestion',
+  creado: '2026-11-29T10:00:00Z',
+  ...o,
+})
+
+describe('perfil → coste de Valhalla', () => {
+  it('silla de ruedas usa el tipo wheelchair y castiga las escaleras', () => {
+    const c = costePeatonal(perfil(['silla_ruedas']))
+    expect(c.type).toBe('wheelchair')
+    expect(c.step_penalty).toBe(3600)
+  })
+  it('quien ve poco recibe voz y el tipo blind', () => {
+    const p = perfil(['vision'])
+    expect(p.voz).toBe(true)
+    expect(costePeatonal(p).type).toBe('blind')
+  })
+  it('caminar despacio baja la velocidad para estimar el tiempo real', () => {
+    expect(costePeatonal(perfil(['paso_lento'])).walking_speed).toBeLessThan(4)
+  })
+})
+
+describe('obstáculos', () => {
+  it('un escalón afecta a quien va en silla y no a quien no lo necesita', () => {
+    const o = obstaculo({})
+    expect(afectaA(o, perfil(['silla_ruedas']))).toBe(true)
+    expect(afectaA(o, perfil([]))).toBe(false)
+  })
+  it('sin necesidades declaradas en el obstáculo, afecta a todo el mundo', () => {
+    expect(afectaA(obstaculo({ necesidades: [] }), perfil([]))).toBe(true)
+  })
+  it('lo no confirmado no se evita salvo que la persona lo pida', () => {
+    const o = obstaculo({ estado: 'detectado' })
+    expect(aEvitar([o], perfil(['silla_ruedas']), true)).toHaveLength(0)
+    expect(aEvitar([o], { ...perfil(['silla_ruedas']), evitarSinConfirmar: true }, true)).toHaveLength(1)
+  })
+  it('lo que solo dificulta se evita en modo estricto y no en el relajado', () => {
+    const o = obstaculo({ gravedad: 'dificulta' })
+    expect(aEvitar([o], perfil(['silla_ruedas']), true)).toHaveLength(1)
+    expect(aEvitar([o], perfil(['silla_ruedas']), false)).toHaveLength(0)
+  })
+  it('resueltos y rechazados nunca se evitan', () => {
+    expect(aEvitar([obstaculo({ estado: 'resuelto' }), obstaculo({ estado: 'rechazado' })], perfil(['silla_ruedas']), true)).toHaveLength(0)
+  })
+  it('el anillo de exclusión es cerrado y rodea el punto', () => {
+    const a = anillo(obstaculo({}))
+    expect(a[0]).toEqual(a[a.length - 1])
+    expect(a.length).toBeGreaterThan(8)
+  })
+})
+
+describe('rutas', () => {
+  it('decodifica la polilínea de 6 decimales de Valhalla', () => {
+    // Codificada con precisión 6: (38.5, -120.2), (40.7, -120.95)
+    expect(decodificar('_izlhA~rlgdF_{geC~ywl@')).toEqual([
+      [-120.2, 38.5],
+      [-120.95, 40.7],
+    ])
+  })
+  it('la lectura fácil da una acción y una distancia redonda', () => {
+    expect(instruccionFacil(10, 47, 'Calle Mayor')).toBe('Gira a la derecha por Calle Mayor. Luego sigue unos 50 metros.')
+    expect(instruccionFacil(4, 0)).toBe('Has llegado.')
+  })
+  it('un tramo junto a un aviso sin confirmar se marca como incierto', () => {
+    const ruta: Ruta = {
+      id: 'r', distanciaM: 100, duracionS: 60, pasos: [], avisos: [], motor: 'x',
+      geometria: [[-0.4900, 38.3440], [-0.4895, 38.3440], [-0.4890, 38.3440]],
+      tramos: [{ desde: 0, hasta: 2, evidencia: 'cartografia' }],
+    }
+    const dudoso = obstaculo({ estado: 'detectado', posicion: [-0.48925, 38.3440], radioM: 3 })
+    const t = clasificar(ruta, { obstaculos: [dudoso], obras: [] })
+    expect(t.map((x) => x.evidencia)).toEqual(['cartografia', 'incierta'])
+  })
+  it('un itinerario inspeccionado hace menos de 48 h cuenta como inspeccionado', () => {
+    const ruta: Ruta = {
+      id: 'r', distanciaM: 100, duracionS: 60, pasos: [], avisos: [], motor: 'x',
+      geometria: [[-0.4900, 38.3440], [-0.4895, 38.3440]],
+      tramos: [{ desde: 0, hasta: 1, evidencia: 'cartografia' }],
+    }
+    const obra: Obra = {
+      id: 'b', nombre: 'Obra', descripcion: '', entidad: 'x', estado: 'activa', fuente: 'x', creado: '',
+      zona: [[-0.4, 38], [-0.41, 38], [-0.41, 38.01], [-0.4, 38]],
+      pasosVerificados: [[[-0.4901, 38.3440], [-0.4894, 38.3440]]],
+      inspeccionadaEn: new Date().toISOString(),
+    }
+    expect(clasificar(ruta, { obstaculos: [], obras: [obra] })[0].evidencia).toBe('inspeccionada')
+  })
+})
+
+describe('calcularRutas con Valhalla simulado', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const viaje = { summary: { length: 0.2, time: 180 }, legs: [{ shape: '_izlhA~rlgdF_{geC~ywl@', maneuvers: [{ type: 1, instruction: 'Camine', length: 0.2, time: 180, begin_shape_index: 0, street_names: ['Calle'] }] }] }
+
+  it('si evitando todo no hay camino, reintenta evitando solo lo que bloquea y lo dice', async () => {
+    const llamadas: any[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      const cuerpo = JSON.parse(decodeURIComponent(url.split('json=')[1]))
+      llamadas.push(cuerpo)
+      if (llamadas.length === 1) return new Response(JSON.stringify({ error_code: 442, error: 'No path could be found' }), { status: 400 })
+      return new Response(JSON.stringify({ trip: viaje }))
+    })
+    const dificulta = obstaculo({ id: 'd', gravedad: 'dificulta' })
+    const r = await calcularRutas([-0.49, 38.34], [-0.48, 38.35], perfil(['silla_ruedas']), { obstaculos: [dificulta], obras: [] })
+    expect(llamadas[0].exclude_polygons).toHaveLength(1)
+    expect(llamadas[1].exclude_polygons).toHaveLength(0)
+    expect(r.relajada).toBe(true)
+    expect(r.rutas[0].distanciaM).toBe(200)
+  })
+
+  it('sin conexión, el error lo dice claramente', async () => {
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Failed to fetch')
+    })
+    await expect(calcularRutas([-0.49, 38.34], [-0.48, 38.35], perfil([]), { obstaculos: [], obras: [] })).rejects.toBeInstanceOf(ErrorDeRuta)
+  })
+})
+
+describe('instrucciones de Valhalla en castellano claro', () => {
+  it('la acera no es la calzada y no quedan restos en inglés', async () => {
+    const { limpiarInstruccion } = await import('../src/lib/rutas')
+    expect(limpiarInstruccion('Camine hacia el este por la calzada.')).toBe('Camine hacia el este por la acera.')
+    expect(limpiarInstruccion('Gire a la izquierda hacia the crosswalk.')).toBe('Gire a la izquierda hacia el paso de peatones.')
+  })
+  it('el nombre bilingüe de la calle se dice una vez, en castellano', async () => {
+    const { limpiarInstruccion, nombreCalle } = await import('../src/lib/rutas')
+    expect(nombreCalle('Carrer dels Reis Catòlics/Calle Reyes Católicos/Carrer dels Reis Catòlics / Calle Reyes Católicos')).toBe('Calle Reyes Católicos')
+    expect(limpiarInstruccion('Gire a la derecha hacia Carrer de Portugal/Calle Portugal/Carrer de Portugal / Calle Portugal.')).toBe('Gire a la derecha hacia Calle Portugal.')
+  })
+})
+
+describe('prioridad de actuación', () => {
+  it('lo que bloquea a todo el mundo y está confirmado va antes que un aviso dudoso', async () => {
+    const { prioridad } = await import('../src/lib/obstaculos')
+    const grave = prioridad(obstaculo({ gravedad: 'bloquea', necesidades: [], estado: 'confirmado' }))
+    const leve = prioridad(obstaculo({ gravedad: 'aviso', necesidades: ['vision'], estado: 'detectado', confianza: 0.4 }))
+    expect(grave).toBeGreaterThan(leve)
+  })
+})
+
+describe('búsqueda bilingüe', () => {
+  it('«Mercado Central» también se busca como «mercat Central»', async () => {
+    const { variantes } = await import('../src/lib/buscar')
+    expect(variantes('Mercado Central')).toEqual(['Mercado Central', 'mercat Central'])
+    expect(variantes('Plaza de los Luceros')).toEqual(['Plaza de los Luceros', 'plaça dels estels'])
+    expect(variantes('farmacia')).toEqual(['farmacia'])
+  })
+})
