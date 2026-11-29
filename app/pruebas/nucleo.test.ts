@@ -205,3 +205,20 @@ describe('orden de los resultados de búsqueda', () => {
     expect(r[0].nombre).toBe("Mercat Central d'Alacant")
   })
 })
+
+describe('cambios entre inspecciones', () => {
+  it('agrupa fotos en visitas y dice qué aparece y qué desaparece', async () => {
+    const { visitas, comparar } = await import('../src/lib/cambios')
+    const v = visitas([
+      { creado: '2026-11-28T09:00:00Z', barreras: ['valla', 'zanja'] },
+      { creado: '2026-11-28T09:20:00Z', barreras: ['estrechamiento'] },
+      { creado: '2026-11-30T09:00:00Z', barreras: ['valla', 'bordillo_sin_rebaje'] },
+    ])
+    expect(v).toHaveLength(2)
+    expect(v[0].fotos).toBe(2)
+    const c = comparar(v[0], v[1])
+    expect(c.aparecen).toEqual(['bordillo_sin_rebaje'])
+    expect(c.desaparecen.sort()).toEqual(['estrechamiento', 'zanja'])
+    expect(c.siguen).toEqual(['valla'])
+  })
+})

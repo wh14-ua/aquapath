@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
 import { Mapa } from '../comun/Mapa'
+import { comparar, visitas } from '../lib/cambios'
 import { control, leerHistorial, leerInspecciones } from '../lib/datos'
 import { useDatos } from '../lib/ganchos'
 import { deLaObra, NOMBRE_CATEGORIA, prioridad, textoEstado, textoGravedad } from '../lib/obstaculos'
@@ -105,7 +106,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   }, [sel?.id])
 
   useEffect(() => {
-    void leerInspecciones(20).then(setInspecciones).catch(() => {})
+    void leerInspecciones(200).then(setInspecciones).catch(() => {})
   }, [datos.recibido])
   useEffect(() => {
     if (datos.novedad === 'obstaculos') setAviso('Nuevo cambio en los avisos (otro aparato)')
@@ -275,7 +276,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
             </div>
           )}
           {!modo && obstaculo && <DetalleObstaculo key={obstaculo.id} o={obstaculo} obras={datos.obras} accion={accion} />}
-          {!modo && obra && <DetalleObra o={obra} obstaculos={datos.obstaculos} accion={accion} inspeccionar={() => { setModo('itinerario'); setDibujo([]) }} />}
+          {!modo && obra && <DetalleObra o={obra} obstaculos={datos.obstaculos} accion={accion} inspecciones={inspecciones} inspeccionar={() => { setModo('itinerario'); setDibujo([]) }} />}
           {!modo && !sel && (
             <div className="columna">
               <h2>Qué hacer ahora</h2>
@@ -382,7 +383,28 @@ function DetalleObstaculo({ o, obras, accion }: { o: Obstaculo; obras: Obra[]; a
   )
 }
 
-function DetalleObra({ o, obstaculos, accion, inspeccionar }: { o: Obra; obstaculos: Obstaculo[]; accion: Accion; inspeccionar: () => void }) {
+function CambiosObra({ obraId, inspecciones }: { obraId: string; inspecciones: any[] }) {
+  const vs = visitas(
+    inspecciones
+      .filter((i) => i.obra_id === obraId && i.estado === 'lista')
+      .map((i) => ({ creado: i.creado, barreras: (i.resultado?.barreras ?? []).map((b: any) => b.categoria) })),
+  )
+  if (vs.length < 2)
+    return <p className="nota">{vs.length === 1 ? `Una inspección con IA (${vs[0].fotos} fotos, ${fecha(vs[0].desde)}). Con la siguiente verás qué ha cambiado.` : 'Sin inspecciones con IA todavía.'}</p>
+  const [anterior, actual] = vs.slice(-2)
+  const c = comparar(anterior, actual)
+  const nombres = (xs: string[]) => xs.map((x) => NOMBRE_CATEGORIA[x as CategoriaBarrera].toLowerCase()).join(', ') || 'nada'
+  return (
+    <div className="tarjeta">
+      <p style={{ fontWeight: 700 }}>Desde la inspección del {fecha(anterior.desde)} ({anterior.fotos} fotos) a la del {fecha(actual.desde)} ({actual.fotos} fotos):</p>
+      <p className={c.aparecen.length ? 'alerta' : ''} style={{ fontWeight: 400 }}>Aparece: {nombres(c.aparecen)}</p>
+      <p>Ya no se ve: {nombres(c.desaparecen)}</p>
+      <p className="nota">Sigue: {nombres(c.siguen)}. Comparación por tipo de barrera en las fotos: confírmala en la calle.</p>
+    </div>
+  )
+}
+
+function DetalleObra({ o, obstaculos, accion, inspeccionar, inspecciones }: { o: Obra; obstaculos: Obstaculo[]; accion: Accion; inspeccionar: () => void; inspecciones: any[] }) {
   const suyos = useMemo(() => deLaObra(o, obstaculos.filter((x) => x.estado === 'detectado' || x.estado === 'confirmado')).sort((a, b) => prioridad(b) - prioridad(a)), [o, obstaculos])
   const afectados = new Map<string, number>()
   for (const x of suyos) for (const n of x.necesidades.length ? x.necesidades : (['todo el mundo'] as string[])) afectados.set(n, (afectados.get(n) ?? 0) + 1)
@@ -410,6 +432,8 @@ function DetalleObra({ o, obstaculos, accion, inspeccionar }: { o: Obra; obstacu
           </li>
         ))}
       </ol>
+      <h3>Cambios entre inspecciones</h3>
+      <CambiosObra obraId={o.id} inspecciones={inspecciones} />
       <div className="fila">
         <button className="boton verde" onClick={inspeccionar}>Registrar itinerario comprobado</button>
         {o.estado !== 'finalizada' && <button className="boton" onClick={() => void accion('editar_obra', { id: o.id, cambios: { estado: 'finalizada' } }, 'Obra finalizada: deja de afectar a las rutas')}>Finalizar obra</button>}

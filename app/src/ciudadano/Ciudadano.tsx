@@ -1,4 +1,5 @@
 // AquaPath Ciudadano: ¿a dónde vas?, ¿puedo pasar por aquí?, avisar de un obstáculo. Mapa real, rutas reales.
+import { App as AppNativa } from '@capacitor/app'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { IconoAltavoz, IconoAviso, IconoBuscar, IconoCamara, IconoCerrar, IconoManiobra, IconoMicro, IconoObra, IconoPerfil, IconoRuta, IconoUbicacion } from '../comun/iconos'
 import { Mapa } from '../comun/Mapa'
@@ -6,7 +7,7 @@ import { preguntarAsistente, type PasoAsistente } from '../lib/asistente'
 import { buscarLugares } from '../lib/buscar'
 import { config, hayNube } from '../lib/config'
 import { reportarOGuardar } from '../lib/datos'
-import { callar, decir, escuchar, hayEscucha, vibrar } from '../lib/dispositivo'
+import { callar, decir, escuchar, esNativo, hayEscucha, vibrar } from '../lib/dispositivo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoEstado, textoGravedad } from '../lib/obstaculos'
 import { resumenPerfil, tiene } from '../lib/perfil'
@@ -57,6 +58,23 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   useEffect(() => {
     if (estado !== 'navegando') tituloHoja.current?.focus()
   }, [estado])
+
+  // Botón «atrás» de Android: vuelve un paso en lugar de cerrar la app de golpe.
+  const estadoActual = useRef(estado)
+  estadoActual.current = estado
+  useEffect(() => {
+    if (!esNativo()) return
+    const escucha = AppNativa.addListener('backButton', () => {
+      const e = estadoActual.current
+      if (e === 'navegando') return setEstado('ruta')
+      if (e === 'avisar' || e === 'pasar' || e === 'asistente' || e === 'resultados') return setEstado(resultado ? 'ruta' : 'inicio')
+      if (e === 'ruta') return cancelarTodo()
+      void AppNativa.minimizeApp()
+    })
+    return () => {
+      void escucha.then((x) => x.remove())
+    }
+  }, [resultado])
 
   // Centra el mapa en la persona la primera vez que hay ubicación.
   const centrado = useRef(false)
