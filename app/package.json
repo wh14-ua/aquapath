@@ -8,13 +8,15 @@
     "node": ">=22"
   },
   "scripts": {
+    "predev": "node scripts/copiar-mediapipe.mjs",
+    "prebuild": "node scripts/copiar-mediapipe.mjs",
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host --port 4173",
     "test": "vitest run",
     "comprobar": "tsc --noEmit && vitest run",
-    "android:sync": "vite build && cap sync android",
-    "android:apk": "vite build && cap sync android && cd android && ./gradlew assembleDebug",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
     "evaluar": "npm --prefix ../evaluacion run e2e",
     "evaluar:ia": "npm --prefix ../evaluacion run ia"
   },
@@ -32,6 +34,7 @@
     "@capacitor/status-bar": "8.0.4",
     "@fontsource/atkinson-hyperlegible-next": "5.3.0",
     "@huggingface/transformers": "^4.3.2",
+    "@mediapipe/tasks-vision": "^1.2.3",
     "@supabase/supabase-js": "2.119.2",
     "@turf/turf": "7.4.0",
     "maplibre-gl": "6.20.0",

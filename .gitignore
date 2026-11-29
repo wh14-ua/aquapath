@@ -24,5 +24,6 @@ experimentos/3d/.venv/
 experimentos/3d/datos/
 experimentos/3d/trabajo/
 experimentos/3d/resultados/*.ply
+app/public/mediapipe/wasm/
 .claude/worktrees/
 evaluacion/videos/*.y4m

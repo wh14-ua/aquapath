@@ -4,6 +4,7 @@ import { Ciudadano } from './ciudadano/Ciudadano'
 import { Perfil } from './ciudadano/Perfil'
 import { Control } from './control/Control'
 import { usePerfil } from './lib/ganchos'
+import { EnDirecto } from './scan/EnDirecto'
 import { Scan } from './scan/Scan'
 
 const rutaActual = () => location.hash.replace(/^#/, '') || '/'
@@ -23,6 +24,7 @@ export function App() {
   }, [ruta])
 
   if (ruta.startsWith('/control')) return <Control />
+  if (ruta.startsWith('/scan/directo')) return <EnDirecto />
   if (ruta.startsWith('/scan')) return <Scan />
   if (!listo) return null
   return (
