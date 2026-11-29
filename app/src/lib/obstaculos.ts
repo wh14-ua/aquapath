@@ -84,12 +84,15 @@ export function textoGravedad(o: Pick<Obstaculo, 'gravedad'>): string {
   return o.gravedad === 'bloquea' ? 'No se puede pasar' : o.gravedad === 'dificulta' ? 'Se pasa con dificultad' : 'Conviene saberlo'
 }
 
+/** La confianza que da un modelo de lenguaje no está calibrada: se dice en palabras, no en porcentaje exacto. */
+export const textoConfianza = (c: number) => (c >= 0.8 ? 'alta' : c >= 0.5 ? 'media' : 'baja')
+
 export function textoEstado(o: Pick<Obstaculo, 'estado' | 'origen' | 'confianza'>): string {
   switch (o.estado) {
     case 'confirmado':
       return 'Confirmado por el personal de la obra'
     case 'detectado':
-      return o.confianza != null ? `Sin confirmar · la IA lo ve con un ${Math.round(o.confianza * 100)} % de confianza` : 'Sin confirmar · avisado por un vecino'
+      return o.confianza != null ? `Sin confirmar · detectado por la IA (confianza ${textoConfianza(o.confianza)})` : 'Sin confirmar · avisado por un vecino'
     case 'resuelto':
       return 'Resuelto'
     default:

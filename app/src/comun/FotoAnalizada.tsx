@@ -1,5 +1,5 @@
 // Foto con las barreras que ve la IA: cajas numeradas sobre la imagen y la misma información en texto.
-import { NOMBRE_CATEGORIA, textoGravedad } from '../lib/obstaculos'
+import { NOMBRE_CATEGORIA, textoConfianza, textoGravedad } from '../lib/obstaculos'
 import { NECESIDADES } from '../lib/perfil'
 import type { AnalisisFoto, BarreraDetectada, Necesidad } from '../lib/tipos'
 
@@ -47,7 +47,7 @@ export function ListaBarreras(p: { analisis: AnalisisFoto; elegidas?: Set<number
             </h3>
             <p>{b.descripcion}</p>
             <p className="nota">
-              Afecta a: {quien(b.necesidades)}. {b.evidencia === 'inferido' ? 'Deducido, no se ve directamente.' : 'Se ve en la foto.'} Confianza de la IA: {Math.round(b.confianza * 100)} %.
+              Afecta a: {quien(b.necesidades)}. {b.evidencia === 'inferido' ? 'Deducido, no se ve directamente.' : 'Se ve en la foto.'} Confianza de la IA: {textoConfianza(b.confianza)}.
               {b.anchuraLibreCm != null ? ` Paso libre estimado: unos ${b.anchuraLibreCm} cm (estimación visual, sin medir).` : ''}
             </p>
             {p.alCambiar && (

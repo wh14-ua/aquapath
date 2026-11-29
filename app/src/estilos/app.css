@@ -251,3 +251,9 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .campo textarea { min-height: 84px; }
 .prioridad { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; padding: 0.8rem 0; border-top: 1px solid var(--borde); }
 .prioridad .orden { font-size: 1.4em; font-weight: 800; color: var(--mar); min-width: 1.6em; }
+
+/* Pasos con pictograma: la flecha dice lo mismo que el texto. */
+.pasos { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.5rem; counter-reset: paso; }
+.pasos li { display: grid; grid-template-columns: 52px 1fr; gap: 0.8rem; align-items: center; min-height: 56px; }
+.pictograma { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--mar-claro); color: var(--mar); }
+.pictograma svg { width: 32px; height: 32px; }

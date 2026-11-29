@@ -4,7 +4,9 @@
   "version": "2.0.0",
   "type": "module",
   "description": "AquaPath: navegación accesible ante obras con mapas, rutas e IA reales.",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
@@ -26,6 +28,7 @@
     "@capacitor/preferences": "8.0.1",
     "@capacitor/status-bar": "8.0.4",
     "@fontsource/atkinson-hyperlegible-next": "5.3.0",
+    "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "2.119.2",
     "@turf/turf": "7.4.0",
     "maplibre-gl": "6.20.0",

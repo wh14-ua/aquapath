@@ -5,6 +5,7 @@ import { IconoCamara, IconoLogo } from '../comun/iconos'
 import { analizarFoto, control, reportar, type ResultadoAnalisis } from '../lib/datos'
 import { prepararFoto, seguirBrujula } from '../lib/dispositivo'
 import { useDatos, useGps } from '../lib/ganchos'
+import { estimarProfundidad, textoCercania, type Profundidad } from '../lib/profundidad'
 import { distanciaALineaM, NOMBRE_CATEGORIA } from '../lib/obstaculos'
 import type { LonLat } from '../lib/tipos'
 
@@ -17,6 +18,37 @@ interface Captura {
   resultado?: ResultadoAnalisis
   error?: string
   elegidas: Set<number>
+}
+
+/** Vista 2.5D experimental: profundidad relativa calculada en el propio móvil. */
+function Vista25D({ url, barreras }: { url: string; barreras: { caja: [number, number, number, number] | null; categoria: string }[] }) {
+  const [p, setP] = useState<Profundidad | null>(null)
+  const [estado, setEstado] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  if (!p && !estado)
+    return (
+      <button className="boton ancho" onClick={async () => {
+        setError(null)
+        try {
+          setP(await estimarProfundidad(url, setEstado))
+        } catch (e) {
+          setError(`No se pudo calcular la profundidad en este móvil: ${(e as Error).message}`)
+        } finally {
+          setEstado(null)
+        }
+      }}>Ver en 2.5D (experimental, en el móvil)</button>
+    )
+  if (estado) return <p role="status">{estado}</p>
+  if (error) return <p className="alerta">{error}</p>
+  return (
+    <div className="columna">
+      <img src={p!.url} alt="Mapa de profundidad relativa: colores cálidos cerca, fríos lejos" style={{ borderRadius: 14 }} />
+      <ul className="nota">
+        {barreras.map((b, i) => (b.caja ? <li key={i}>Barrera {i + 1}: {textoCercania(p!.cercania(b.caja))}</li> : null))}
+      </ul>
+      <p className="nota">Depth Anything V2 calculado en el móvil en {(p!.duracionMs / 1000).toFixed(1)} s. Profundidad relativa: no da medidas en centímetros.</p>
+    </div>
+  )
 }
 
 export function Scan() {
@@ -138,6 +170,7 @@ export function Scan() {
                     <ListaBarreras analisis={c.resultado.analisis} elegidas={c.elegidas} alCambiar={(i) => setCapturas((cs) => cs.map((x) => { if (x.id !== c.id) return x; const n = new Set(x.elegidas); n.has(i) ? n.delete(i) : n.add(i); return { ...x, elegidas: n } }))} />
                     <Desconocido analisis={c.resultado.analisis} />
                     <p className="nota">{c.resultado.analisis.modelo} · {(c.resultado.analisis.duracionMs / 1000).toFixed(1)} s</p>
+                    <Vista25D url={c.url} barreras={c.resultado.analisis.barreras} />
                   </>
                 )}
               </article>

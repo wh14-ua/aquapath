@@ -587,9 +587,17 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 {ruta && (
                   <details className="tarjeta">
                     <summary style={{ fontWeight: 700, cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>Ver todos los pasos ({ruta.pasos.length})</summary>
-                    <ol>
+                    <ol className="pasos">
                       {ruta.pasos.map((x, k) => (
-                        <li key={k}>{tiene(perfil, 'lectura_facil') ? x.facil : x.instruccion}</li>
+                        <li key={k}>
+                          <span className="pictograma" aria-hidden="true">
+                            <IconoManiobra tipo={x.tipo} />
+                          </span>
+                          <span>
+                            {tiene(perfil, 'lectura_facil') ? x.facil : x.instruccion}
+                            {x.distanciaM >= 15 && !tiene(perfil, 'lectura_facil') && <span className="nota"> · {distanciaCorta(x.distanciaM)}</span>}
+                          </span>
+                        </li>
                       ))}
                     </ol>
                   </details>
