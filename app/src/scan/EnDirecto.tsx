@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
-import { analizarFoto, control, reportarOGuardar } from '../lib/datos'
+import { analizarFotograma, control, reportarOGuardar } from '../lib/datos'
 import { decir, seguirBrujula, vibrar } from '../lib/dispositivo'
 import { consolidar, costeMinuto, decidirEnvio, faltan, listoParaEnviar, SECTORES, sectorDe, textoAfecta, type Hallazgo } from '../lib/escaneo'
 import { useDatos, useGps } from '../lib/ganchos'
@@ -283,14 +283,8 @@ export function EnDirecto() {
       const rum = rumbo.current
       try {
         const foto = await capturar(v)
-        const r = await analizarFoto({
-          imagen: foto.base64,
-          posicion: pos,
-          rumbo: rum,
-          obraId: obraRef.current || null,
-          inspector: true,
-          nota: 'Fotograma de un escaneo en directo de la obra: la cámara se mueve. Informa solo de barreras claras.',
-        })
+        // 25 s como mucho: un fotograma colgado no puede bloquear los siguientes.
+        const r = await analizarFotograma({ imagen: foto.base64, posicion: pos, rumbo: rum, obraId: obraRef.current || null }, AbortSignal.timeout(25_000))
         const latencia = Date.now() - t0
         est.current.respuestas++
         est.current.latencias.push(latencia)
@@ -322,7 +316,9 @@ export function EnDirecto() {
         // Espera creciente si la IA falla o está saturada: el escáner local sigue funcionando.
         m.pausaHasta = Date.now() + m.espera
         m.espera = Math.min(m.espera * 2, 60000)
-        setHud((h) => ({ ...h, ia: `IA no disponible: ${(e as Error).message.slice(0, 80)}. Reintento en ${Math.round((m.pausaHasta - Date.now()) / 1000)} s`, iaEstado: 'error' }))
+        const nombre = (e as Error).name
+        const motivoFallo = nombre === 'TimeoutError' || nombre === 'AbortError' ? 'ha tardado más de 25 s' : (e as Error).message.slice(0, 80)
+        setHud((h) => ({ ...h, ia: `IA no disponible: ${motivoFallo}. Reintento en ${Math.round((m.pausaHasta - Date.now()) / 1000)} s`, iaEstado: 'error' }))
       } finally {
         m.enVuelo--
       }

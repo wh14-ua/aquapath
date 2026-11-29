@@ -163,6 +163,23 @@ export const analizarFoto = (p: { imagen: string; posicion?: LonLat | null; rumb
     senal,
   )
 
+/**
+ * Escáner en directo: un fotograma clave (límite propio; el servidor solo lo guarda si tiene barreras, así que
+ * `inspeccionId` puede ser null). Si el servidor aún no tiene la acción «escanear», se analiza como una foto.
+ */
+export async function analizarFotograma(
+  p: { imagen: string; posicion?: LonLat | null; rumbo?: number | null; obraId?: string | null },
+  senal?: AbortSignal,
+): Promise<{ inspeccionId: string | null; fotoUrl: string | null; analisis: AnalisisFoto }> {
+  const cuerpo = { imagen: p.imagen, lon: p.posicion?.[0], lat: p.posicion?.[1], rumbo: p.rumbo ?? undefined, obraId: p.obraId ?? undefined }
+  try {
+    return await invocar('ia', { accion: 'escanear', ...cuerpo }, senal)
+  } catch (e) {
+    if (!/Acción desconocida/i.test((e as Error).message)) throw e
+    return invocar('ia', { accion: 'analizar', ...cuerpo, nota: 'Fotograma de un escaneo en directo de la obra: la cámara se mueve. Informa solo de barreras claras.' }, senal)
+  }
+}
+
 export interface Reporte {
   posicion: LonLat
   barreras: Partial<BarreraDetectada>[]
