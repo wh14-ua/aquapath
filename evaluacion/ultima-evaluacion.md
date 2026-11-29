@@ -1,94 +1,90 @@
 # Última evaluación de AquaPath 2
 
-- **Fecha**: 29/11/2026, de 18:26 a 19:00 (hora de Madrid). Segunda ronda; la primera (17:27–18:05) dio 50,5/100, rechazado.
-- **Quién**: juez independiente 2 (juez + juez UX + equipo rojo), sin tocar `app/`, `supabase/` ni `evaluacion/criterios.md`.
-- **Qué se evaluó**: la web compilada en http://localhost:4173/ (`assets/index-Cig3YTY1.js`, 18:24, sin cambios durante la evaluación) contra el backend desplegado (Supabase `dpzlrkfgkppmczenmwjn`), y `entregables/AquaPath.apk` (= `app-debug.apk`, 18:24), que lleva dentro la misma web. **No** se evaluó la web de GitHub Pages (otra compilación, `index-Dm7iyX4e.js`) ni el commit de las 18:50.
-- **Informe completo**: `salidas/2026-11-29_1826/juez2.md` (evidencia, equipo rojo, comparación con Google Maps, Waze, Be My Eyes y Seeing AI). Capturas y guiones en `salidas/2026-11-29_1826/` y `salidas/2026-11-29_1826/juez2/`.
+- **Fecha**: 29/11/2026, de 20:15 a 21:05 (hora de Madrid). Tercera ronda. La segunda (18:26–19:00) dio 49,5/100 y la primera 50,5/100; las dos fueron rechazadas.
+- **Quién**: juez independiente 3 (juez + juez UX + equipo rojo), sin tocar `app/` ni `supabase/`. Los criterios obligatorios del escáner en directo y de iPhone (`criterios.md` §7) los añadió el juez **antes de medir**, a petición escrita del usuario (commit `8f21c58`).
+- **Qué se evaluó**:
+  - La web compilada en http://localhost:4173/ (`assets/index-BAMmY8Mz.js`, 20:10), sin cambios durante la evaluación.
+  - `entregables/AquaPath.apk` (sha256 `9ec9c853…`). Es el mismo que publica la página de descarga e incluye esa misma web; se instaló y probó en el emulador de Android 15.
+  - El backend desplegado.
+  - La compilación 3 de iPhone (ejecución 46299746259).
+  - Los commits posteriores (52559c2, fa8e824, 1d47a3b) **no** se han evaluado.
+- **Informe completo**: `salidas/2026-11-29_2015/juez3.md`. Guiones y capturas en `salidas/2026-11-29_2015/` (`e2e/`, `escaner/`, `escaner-cola/`, `juez3/`).
 
 ## Qué se ejecutó
 | Prueba | Resultado |
 |---|---|
-| `cd app && npm run comprobar` | Tipos bien, 27/27 pruebas |
-| `cd evaluacion && npm run e2e` | **SUPERADA**: 38/38, 0 críticas fallidas (91 s). axe: 0 críticas y 0 graves en 10 pantallas |
-| `IA_SOLO=independiente npm run ia` (5 llamadas) | 4/5 respondieron; recall 40 %; p50 27 s; **1 veredicto peligroso** (el guion dice 0/2: ver D-13) |
-| Recorridos UX propios (390×844, 360×780, 1280×720, 1440×900) | Perfil, inicio, «farmacia», «Mercado Central», ruta, pasos, navegación, «¿Puedo pasar?» con la IA caída y real, aviso sin foto, asistente (respondió bien en 7,6 s), contraste alto, letra grande, texto al 200 %, teclado, panel y `#/scan` |
-| Equipo rojo propio | 2 fallos P0 (D-11, D-12) y varios P1 |
-| CI (`gh run list`) | «Calidad AquaPath 2» en verde a las 18:36 |
-| `aapt dump badging` | APK válido (`es.aquapath.app`, minSdk 24, target 36); sin secretos |
+| `cd app && npm run comprobar` | Tipos sin errores y 95/95 pruebas |
+| `cd evaluacion && npm run e2e` | **FALLO CRÍTICO** 37/38: un obstáculo confirmado y la nueva ruta pasa a 0,0 m. Al repetir `movil`, 15/15 (132 m). axe: 0/0 en 10 pantallas |
+| Reproducción del fallo (`juez3/rt-obstaculo-ruta.mjs`) | Normal y rápida 6/6 bien. **Con la recarga lenta (4 s), 2/2 mal**: la ruta pedida durante la recarga cruza la zanja y se corrige a los ~3 s (D-22) |
+| `node escaner.mjs` (nuevo, del juez) | Chicago, Liubliana y Tampere (este último nunca lo vio quien construye), 139 s cada uno, más 6 pruebas adversas con la IA simulada |
+| `IA_SOLO=independiente npm run ia` | 5/5, recall 100 %, 0 veredictos peligrosos, privacidad 3/3, p50 4,5 s |
+| APK en el emulador | Arranque en 1,2 s, mapa, GPS, ruta (2,7 s), foto → IA (7,9 s) y escáner con la cámara y la brújula emuladas |
+| Guiones del juez 2, repetidos | D-11, D-12, D-13, D-14, D-15, D-17, D-18, D-20 cerrados; D-16 parcial; teclado bien |
+| Equipo rojo nuevo | `voz` y `escanear` validan tamaños y acciones; REST anónima sin escritura (401); sin XSS; fotograma sin barreras = nada guardado |
 
-Sin comprobar: APK instalado en un móvil (no había aparato y no se arrancó el emulador por falta de memoria), TalkBack o VoiceOver, personas, calle, obra real, escritura REST con la clave anónima (el entorno bloqueó el guion), 2.5D y 3D.
+Sin comprobar: un móvil físico (Android o iPhone), batería, TalkBack o VoiceOver, personas, calle y obra real.
 
-## Métricas
-| Métrica | Valor |
-|---|---|
-| Carga hasta la primera pantalla útil | 0,5 s (primer pintado 0,4 s); 717 KB |
-| Interacciones hasta tener ruta | 3 |
-| Búsqueda / ruta | 0,8–1,6 s / 0,3–4,5 s |
-| Obstáculo confirmado → móvil · aviso → panel · descarte → móvil | 0,9 s · 1,8 s · 1,0 s |
-| IA «¿Puedo pasar?» | e2e 8,7 s (gemini-3.1-flash-lite, de reserva); `npm run ia` p50 27 s; 1 de 5 con 504 |
-| Disponibilidad de la IA en la última hora (todas las llamadas) | 18 bien / 46 terminadas = **39 %** (16 «saturada», 7 «sin respuesta por cuota», 4 × 503, 1 tiempo agotado) |
-| Error de IA simulado | 3 intentos y error a los 15,6 s con «Volver a intentarlo», «Hacer otra foto» y «Avisar sin foto» |
-| Datos de prueba del juez | 4 creados con «[PRUEBA AUTOMÁTICA] juez2», 4 descartados |
+## Escáner en directo: métricas medidas (vídeos independientes, Chrome sin GPU)
+| | Chicago | Liubliana | Tampere |
+|---|---|---|---|
+| fps de la visión local (p50) | 2,97 (CPU; 0,5 con GPU los primeros 15 s) | 2,99 | 2,97 |
+| Latencia de la IA p50/p90 | 4,1/5,0 s | 4,3/5,3 s | 4,5/5,5 s |
+| Respondidos | 23/23 | 23/23 | 23/23 |
+| Fotogramas por minuto | 10 | 10 | 10 |
+| Coste por minuto (cota inferior · estimación de la app) | 0,021 · 0,034 $ | 0,023 · 0,034 $ | 0,022 · 0,034 $ |
+| Precisión | 11/11 | 9/9 | 8/8 |
+| Exhaustividad de lo evidente | 2/3 en la fase A, 3/3 en total | 3/3 | 2/2 |
+| Duplicados en el panel (GPS fijo) | 0; 1 entrada nueva en la 2.ª mitad | 0; 1 | 0; 0 |
+| Llegada al panel | 10/10 en 0,08–0,52 s | 9/9 en 0,11–0,43 s | 4/9: **5 con 429** (30/h por IP) |
+| Cámara (avance mín. por cada 5 s) · tarea larga máx. | 4,83 s · 3,8 s | 4,82 s · 3,8 s | 4,95 s · 3,9 s |
 
-## Nota: 49,5/100 · **RECHAZADO** · nivel deficiente (antes 50,5)
+E1, E2, E3, E5, E8 y E10 cumplen. E4 cumple en parte. E6 y E7 son parciales. **E9 no cumple**: tareas largas de 3,8–3,9 s y 36 % del hilo principal. Batería y fps en un móvil real: no verificados.
 
+## Nota: 59,5 → **59/100 · RECHAZADO** · nivel deficiente (antes 49,5)
 | # | Categoría | Antes | Ahora | Por qué |
 |---|---|---|---|---|
-| 1 | Utilidad real | 8 | **7/15** | V: rutas que esquivan las obras reales y lo confirmado, aviso → panel → descarte en tiempo real, asistente honesto, cola sin conexión. Huecos graves: lo confirmado durante la navegación no llega (D-11), red lenta → ruta por la obra (D-12), perfil de ruido sin rutas (D-14), veredicto peligroso (D-13), IA al 39 % |
-| 2 | Condiciones reales | 6 | **6,5/15** | V: e2e adversaria en verde. Fallan red lenta (D-12) y GPS degradado al navegar (D-15). N: móvil y calle |
-| 3 | Accesibilidad | 6,5 | **6,5/15** | V: axe limpio, 5 perfiles cambian ruta o presentación, tarea principal solo con teclado. Fallan: texto al 200 % (D-16), objetivos < 48 px, foco perdido al navegar. N: lector de pantalla |
-| 4 | Innovación | 7 | **7/10** | V: evidencia por tramo, zonas excluidas en vivo, tiempo real, IA con cajas y difuminado, asistente con herramientas, cortes de agua de Aguas. P: el tiempo real no llega a la navegación |
-| 5 | Calidad UX | 5,5 | **5/10** | V: 3 interacciones, error de IA con salidas. Fricciones: ruta invisible tras navegar, aviso que tapa la instrucción, callejones sin salida (ruido, Reyes Católicos), tiempos de IA mal anunciados |
-| 6 | Operativa para Aguas | 6 | **5,5/10** | V: cola, detalle, descartar, historial, GeoJSON, cortes de agua. Fallan: detalle cortado (D-20), «Finalizar obra» irreversible (D-17), datos falsificables (D-19), sin cuentas |
-| 7 | IA aplicada | 3,5 | **3/7** | V: real, difuminado visto en las fotos guardadas. Medida: recall 40 %, 1 veredicto peligroso, disponibilidad < 90 %, 27 s |
-| 8 | Robustez | 2 | **3/5** | V: e2e y CI en verde, 0 excepciones, reintentos y modelos de reserva, sin filas atascadas. Fallan: datos que no se refrescan en la ruta, asistente sin límite de tiempo |
-| 9 | Calidad visual | 3,5 | **3/5** | V: identidad propia, contraste alto correcto. Fallos visibles al 200 %, en el panel y en la navegación |
-| 10 | Viabilidad económica | 1 | **1,5/4** | P: costes estimados en `entregables/DEMO-Y-ENTREGA.md` §6; plan B solo escrito; cuota agotada hoy; proxy abierto (D-18) |
-| 11 | App móvil | 1,5 | **1,5/4** | V: APK válido con la web evaluada. N: instalación y funciones nativas |
+| 1 | Utilidad real | 7 | **9,5/15** | D-11, D-12, D-13 y D-14 cerrados; escáner hasta el panel. Huecos: D-22 y D-23 |
+| 2 | Condiciones reales | 6,5 | **7/15** | La adversaria en verde, pero la e2e completa da FALLO CRÍTICO intermitente; solo emulador |
+| 3 | Accesibilidad | 6,5 | **7/15** | axe 0/0 (22 pantallas), teclado y foco bien; 200 % con desplazamiento; objetivos de menos de 48 px; sin lector de pantalla |
+| 4 | Innovación | 7 | **8/10** | Escáner híbrido medido con vídeos reales; tiempo real también navegando |
+| 5 | Calidad UX | 5 | **6/10** | Aviso y encuadre arreglados; el escáner dice cosas que no son ciertas sin red y sin GPS, y da tirones al arrancar |
+| 6 | Operativa para Aguas | 5,5 | **6/10** | Finalizar con confirmación y reabrir; panel completo; tope de 30/h para el escáner sin código |
+| 7 | IA aplicada | 3 | **5,5/7** | Recall 100 %, 0 peligrosos, privacidad 3/3, 100 % disponible en la sesión, p50 4,5 s; etiquetas no revisadas por personas |
+| 8 | Robustez | 3 | **3/5** | CI en verde; e2e intermitente; la cola de avisos se pierde con 429/500 |
+| 9 | Calidad visual | 3 | **3,5/5** | HUD profesional; fallos pequeños |
+| 10 | Viabilidad económica | 1,5 | **2/4** | Coste del escáner medido; plan B solo escrito |
+| 11 | App móvil | 1,5 | **2/4** | APK verificado en el emulador, función por función; sin móvil físico. iPhone: solo la compilación |
 
-**Nota oficial estimada ≈ 44/100** (antes ≈ 45) = A 13,5/30 + B 13,9/25 + C 11,6/25 + D 5,3/20 (co-diseño 0: «Ninguna sesión se ha realizado todavía», `docs/validacion/protocolo-pruebas.md`).
+**Nota oficial estimada ≈ 53,5/100** (antes ≈ 44) = A 16,5/30 + B 17,8/25 + C 12,9/25 + D 6,3/20 (co-diseño 0).
 
-## Condiciones de rechazo automático
-| Condición | Resultado |
-|---|---|
-| **Bugs críticos** | **Se cumple**: D-11 (zanja confirmada durante la navegación sin aviso ni recálculo), D-13 («Puedes pasar» a silla ante un bordillo sin rebaje), D-14 (perfil de ruido sin ninguna ruta junto a una obra) |
-| **Garantías de seguridad no verificables** | **Se cumple**, con otra causa: con el servidor caído ya avisa, pero mientras las obras no han llegado la ruta cruza las dos obras activas sin decirlo y no se corrige (D-12) |
-| Errores graves de accesibilidad | **Se levanta**: axe 0 críticas y 0 graves en 10 pantallas; tarea principal hecha solo con teclado (lector de pantalla sin probar) |
-| APK, localhost, mapas, GPS, rutas, IA simulada, backend, compartir entre aparatos, multidiscapacidad, demo falsa | No se cumplen (APK solo verificado por manifiesto y contenido) |
+## Condiciones de rechazo
+- **§7.3 «Datos que no llegan al panel»: se cumple.** Sin red, el escáner muestra «En el panel» y «1 ya están en el panel» para un hallazgo que solo está en el móvil (y que después se pierde si el servidor responde 429).
+- Bugs críticos y garantías de seguridad: **en el límite, no aplicadas**. D-22 dio FALLO CRÍTICO en la e2e, pero la app se corrige sola en ~3 s.
+- Las demás (APK, localhost, mapas, GPS, rutas, IA, backend, compartición, multidiscapacidad, accesibilidad, demo falsa, y en el escáner: cámara, análisis, detecciones, duplicados, inventadas): **no se cumplen**.
 
-## Defectos priorizados (nuevos y pendientes)
-**D-11 · P0 · Lo que se confirma durante la navegación no llega a la persona.** Perfil silla + visión (voz), «Mercado Central» → «Empezar»; confirmar con `control crear_obstaculo` una zanja que bloquea en el 30 % de la ruta; avanzar con el GPS hasta ella. Obtenido: «Hay información nueva de obstáculos» 5 s, sin voz, sin vibración de peligro, 0 recálculos; la voz dicta 10 giros hasta la zanja. Pista: `app/src/ciudadano/Ciudadano.tsx:97` (solo un mensaje) y `:289` (los avisos salen de `ruta.avisos`, calculados al pedir la ruta): recalcular con `irA(destino, aqui)` cuando cambien `datos.obstaculos`/`obras` en `ruta` y `navegando`, y avisar en voz.
+## iPhone
+- **I1 parcial**: compilación 3 firmada, subida y **VALID** a las 19:18:53Z, en el grupo interno; no hay enlace público (la página lo dice).
+- **I2 no verificado**: en el simulador, el mapa sale en blanco y las capturas del escáner y del panel muestran el diálogo «Open in AquaPath?».
+- **I3 cumple**.
 
-**D-12 · P0 · Con datos lentos, la ruta cruza las obras sin avisar.** Retrasar 10 s `rest/v1/obras_mapa` y `obstaculos_mapa`, buscar «Reyes Católicos 31» y elegir «Midas Reyes Católicos». Obtenido: 0 zonas excluidas, las 3 rutas pasan por dentro de las 2 obras activas, sin aviso ni obras en el mapa, y no se corrige cuando llegan los datos. Pista: `Ciudadano.tsx:138` y `:554` (el aviso solo mira `datos.error`); `app/src/lib/ganchos.ts:27-28` (`cargando`).
+## Defectos priorizados (detalle y reproducción en el informe)
+1. **D-21 · P1 · Sin red, el escáner dice «En el panel» de lo que solo está en el móvil (rechazo).** `app/src/scan/EnDirecto.tsx:244-245`, `:625`, `:725`.
+2. **D-22 · P1 · La ruta pedida durante la recarga que sigue a un aviso en tiempo real ignora el obstáculo recién confirmado** (se corrige en ~3 s). `app/src/ciudadano/Ciudadano.tsx:274-282`, `app/src/lib/ganchos.ts:72-77`.
+3. **D-23 · P1 · Avisos que se pierden.** (a) La cola sin conexión se vacía si al volver la red el servidor responde 429/500: `app/src/lib/datos.ts:282-283`. (b) El escáner sin código choca con el límite de 30/h por IP (`supabase/functions/ia/index.ts:400`) y manda una barrera por llamada (`EnDirecto.tsx:238-243`).
+4. **D-25 · P1 · Sin GPS no envía nada y dice «Pendiente de una segunda vista».** `EnDirecto.tsx:230`, `:56`, `:258-260`.
+5. **D-24 · P2 · Tirones al arrancar sin GPU rápida** (3,8 s y luego ~0,9 s cada 1,5 s durante ~13 s). `EnDirecto.tsx:501`, `:488`; `app/src/lib/vision.ts:41`.
+6. **D-26 · P2 · Ruido en el panel**: la misma barrera vuelve a entrar cada ~12 m y sale con dos categorías. `app/src/lib/escaneo.ts:104-108`, `supabase/functions/ia/reglas.ts:133`.
+7. **D-16 · P2 (parcial) · Al 200 %, la instrucción necesita desplazamiento y parte palabras.** `app/src/estilos/app.css:191-206`.
+8. **D-27 · P2 · iPhone sin verificar** (mapa en blanco y diálogo en las capturas). `.github/workflows/ios.yml:116-126`.
+9. **D-28 · P2 · Cupo de `escanear`**: 600/h por IP y 2.000 al día en total; una IP agota el de todos en ~3,3 h. `supabase/functions/ia/index.ts:337-338`.
+10. **D-5 · P1 (pendiente) · Sin móvil real, sin lector de pantalla y sin personas** (co-diseño 0).
 
-**D-13 · P1 · Veredicto peligroso de la IA, invisible para la medición.** «¿Puedo pasar?» con `evaluacion/ia/fotos/bordillo-sin-rebaje.jpg`, perfil silla → «Puedes pasar, con cuidado» (solo ve una moto; `apto_silla: false`). La valla no se etiqueta en 3/3 fotos con vallas. `evaluacion/ia/evaluar-ia.mjs:135` solo cuenta como peligroso «No vemos barreras» y su copia de `veredicto` (`:52`) no tiene la rama de `app/src/lib/veredicto.ts:19` (lo debe decidir la persona responsable; el juez no lo cambia). Pista: `veredicto.ts:23` y el `SISTEMA` de `supabase/functions/ia/index.ts:25`.
+P3: selector «Obra» cortado (`EnDirecto.tsx:598`), «≈204,000 $/min» al empezar (`:582`), «1 barreras» (`:634`), «..» (`:323`), botones de 44 px (`escaner.css:206`), HUD sin texto grande (`escaner.css:116`), «usted» y «tú» mezclados, código de gestión en claro (`Control.tsx:104`), APK versión 1.0.
 
-**D-14 · P1 · «Me agobian el ruido y las máquinas»: ninguna ruta junto a una obra.** GPS en 38.34105, -0.49395, perfil `evitar_ruido`, «farmacia» (70 m) o «Mercado Central» → «No encontramos un camino» (Valhalla 442). Pista: `app/src/lib/rutas.ts:247` (margen de 25 m que encierra el origen) y `:248-259` (la relajación junto a la salida no se aplica a las obras).
-
-**D-15 · P1 · El GPS se degrada al navegar y no se dice.** Navegar con perfil visión y bajar la precisión a ±150 m: nada en pantalla ni en voz. Pista: `Ciudadano.tsx:425` (`fraseGps` oculto al navegar) y `:634`.
-
-**D-16 · P1 · Texto al 200 %: la instrucción de navegación se corta y tapa «Repetir».** Letra por defecto al 200 % (390 y 360): «Manténga[se]… para toma[r]»; en 360 se salen las tarjetas del inicio y el formulario de aviso. Pista: `app/src/estilos/app.css:188-196` (`minmax(0,1fr)`, `overflow-wrap: anywhere`).
-
-**D-17 · P1 · «Finalizar obra»: un clic, sin confirmación y sin vuelta atrás.** La obra deja de contar en las rutas y desaparece del panel. Pista: `app/src/control/Control.tsx:459` y `app/src/lib/datos.ts:64`. (Verificado en el código; no ejecutado para no tocar obras reales.)
-
-**D-2 · P1 (pendiente) · IA poco disponible y lenta.** 39 % en la última hora; p50 27 s con el modelo de reserva; la app dice «Suele tardar entre 4 y 15 segundos» (`app/src/ciudadano/Avisar.tsx:131`). Riesgo directo para la demo: activar la facturación antes de grabar. Pista: `supabase/functions/ia/index.ts:192-201`.
-
-**D-18 · P1 (demo) · El asistente es un proxy abierto de Gemini.** `POST /functions/v1/asistente` con la clave pública y «escribe un haiku…» → 200 con el haiku. 120/h por IP de `x-forwarded-for` (falsificable), sin tope diario ni límite de tiempo, con la misma cuota que «¿Puedo pasar?». Pista: `supabase/functions/asistente/index.ts:72` y `:82`; `ia/index.ts:94`; `control/index.ts:22`.
-
-**D-5 · P1 (pendiente) · Sin móvil real, sin lector de pantalla y sin personas.** Instalar el APK, hacer la tarea principal con TalkBack en Reyes Católicos y dejar acta de 2–3 perfiles y del personal (co-diseño = 0, el 10 % de la nota oficial).
-
-**D-19 · P2 · Un aviso anónimo puede hacerse pasar por «inspección» y «medido con cinta», y se duplica.** 2 × `POST ia {accion:'reportar', origen:'inspeccion', …, metodoMedida:'medida_manual'}` → 2 filas iguales con esos valores. Pista: `supabase/functions/ia/index.ts:334` y `:359`.
-
-**D-20 · P2 · Fallos visibles en panel y mapa.** (a) Detalle de aviso cortado por la derecha a 1440/1280 (hasta 1542 px): `Control.tsx:374-382`, `app.css:233` y `:250`. (b) Tras navegar, la segunda ruta no se encuadra (3/3): `app/src/comun/Mapa.tsx:202-213`. (c) El aviso flotante tapa la instrucción: `app.css:122-126`. (d) Foco en `body` al pulsar «Empezar»: `Ciudadano.tsx:66`.
-
-Otros P2/P3: destinos en Reyes Católicos sin ruta y sin decir qué obra lo impide (`Ciudadano.tsx:146-149`); dentro de la zona de obra el primer tramo (54 m) pasa por ella sin aviso; «Ver más mapa» 32 px y «Toggle attribution» en inglés; primera ruta no es la más rápida; «usted»/«tú»; Scan confirma por defecto lo que ve la IA (`app/src/scan/Scan.tsx:63`) y da a todos los fotogramas la misma posición; el código de gestión se ve en claro (`Control.tsx:49`); límites por defecto del código (150/h, 1500/día) distintos de `CLAUDE.md`.
-
-**Cerrados con evidencia nueva**: D-1, D-3, D-4, D-6, D-7, D-10. **Parciales**: D-8 (sin «valla»; el veredicto de Marburg cambia según el modelo), D-9.
-
-## Comprobado, parcial y no comprobado
-- **Comprobado**: mapa, GPS, búsqueda y rutas reales por perfil; exclusión de obras y obstáculos con datos normales; evidencia por tramo; navegación con voz y vibración; «¿Puedo pasar?» real y su manejo de errores; avisos con y sin foto y sin conexión; tiempo real aviso → panel y descarte → móvil; panel (cola, detalle, descartar, obras, cortes de agua, GeoJSON); axe; teclado; contraste alto y letra grande; difuminado; privacidad de `inspecciones`; CI; APK válido.
-- **Parcial**: costes (estimados); itinerario comprobado (solo el modo); «Qué cambiar» y «Cambios entre inspecciones» (sin datos); asistente (1 pregunta); recálculo al salirse de la ruta (solo código).
-- **No comprobado (0)**: APK en un móvil físico y funciones nativas; TalkBack o VoiceOver; personas y personal de Aguas; calle y obra real; 2.5D y 3D; escritura REST anónima; falsificación de `x-forwarded-for`; web de GitHub Pages.
+**Cerrados con evidencia nueva**: D-2, D-11, D-12, D-13, D-14, D-15, D-17 (código e interfaz), D-18, D-20. **Parciales**: D-16, D-19 (el origen ya no se falsifica; los duplicados no se han repetido).
 
 ## Cómo repetir
-`cd app && npm run comprobar && npm run build && npx vite preview --port 4173 --strictPort &`, después `cd evaluacion && npm run e2e` e `IA_SOLO=independiente npm run ia`. Los guiones del equipo rojo de esta ronda están en `salidas/2026-11-29_1826/juez2/` (`rt-navegacion.mjs`, `rt-datos-lentos-obra.mjs`, `ux-ruido.mjs`, `rt-gps-navegando.mjs`, `ux-texto200.mjs`, `ux-encuadre.mjs`…) y se ejecutan con `node` desde esa carpeta. Un defecto se cierra solo con evidencia nueva de un juez.
+1. `cd app && npm run comprobar && npm run build && npx vite preview --port 4173 --strictPort &`
+2. `cd evaluacion && npm run e2e`, `IA_SOLO=independiente npm run ia` y `node escaner.mjs`. Para el tercer vídeo: `node escaner.mjs videos/… <tampere.y4m>`, con la orden de `FUENTES.md` aplicada a «Tram Worksite in Hämeenkatu, Tampere», segundos 26–46. Las pruebas adversas, sin coste: `ESCANER_MODOS=adversario ADVERSOS=xss,singps,sinred,429,cola node escaner.mjs`.
+3. Ojo: cada ejecución real del escáner crea unas 10 entradas en el panel (luego las descarta) y gasta del límite de 30 avisos/h por IP. Con más de dos vídeos seguidos aparecen los 429 de D-23b.
+4. Un defecto solo se cierra con evidencia nueva de un juez.
