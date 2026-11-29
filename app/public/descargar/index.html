@@ -52,9 +52,16 @@
       <section class="tarjeta" aria-labelledby="iphone">
         <h2 id="iphone">iPhone</h2>
         <div id="ios">
-          <p class="pendiente">La versión para iPhone se distribuye con TestFlight. El enlace aparecerá aquí en cuanto Apple procese la compilación.</p>
+          <p>AquaPath para iPhone está publicada en <strong>TestFlight</strong>, la app oficial de Apple para probar aplicaciones antes de la App Store. iOS 15 o posterior.</p>
+          <ol>
+            <li>Instala TestFlight desde la App Store.</li>
+            <li>Abre en el iPhone el correo de invitación «AquaPath Alicante» y pulsa «Ver en TestFlight», o abre TestFlight con el Apple ID invitado.</li>
+            <li>Pulsa «Instalar» y concede ubicación, cámara y micrófono cuando los pida.</li>
+          </ol>
+          <a class="boton secundario" href="https://apps.apple.com/app/testflight/id899247664">Instalar TestFlight</a>
+          <p class="nota" style="margin-top:.6rem">Por ahora la prueba es para el equipo (invitación por correo). El enlace público para cualquier iPhone aparecerá aquí cuando Apple apruebe la beta externa.</p>
         </div>
-        <p class="nota">Mientras tanto puedes usar la versión web en Safari (mapa, ubicación, cámara y rutas).</p>
+        <p class="nota">Sin invitación puedes usar la versión web en Safari (mapa, ubicación, cámara y rutas).</p>
       </section>
 
       <section class="tarjeta" aria-labelledby="web">
@@ -79,7 +86,7 @@
           }
           if (v.testflight) {
             document.getElementById('ios').innerHTML =
-              `<a class="boton" href="${v.testflight}">Instalar con TestFlight</a><p class="nota" style="margin-top:.6rem">Necesitas la app TestFlight de Apple. Si el enlace pide una invitación, pide acceso al equipo.</p>`
+              `<a class="boton" href="${v.testflight}">Instalar con TestFlight (enlace público)</a><p class="nota" style="margin-top:.6rem">Necesitas la app TestFlight de Apple (iOS 15 o posterior).</p>`
           }
         })
         .catch(() => {})
