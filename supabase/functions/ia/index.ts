@@ -2,6 +2,10 @@
 // La clave del modelo vive en los secretos de Supabase (GEMINI_API_KEY) o en Vault; nunca en la app.
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2'
 import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts'
+import {
+  cadenaModelos, cajaBusqueda, CATEGORIAS, confianzaPorCategoria, describirCabeceras, duplicadoDe, type Existente, filaObstaculo, GRAVEDADES,
+  ipDe as ipDeCabeceras, NECESIDADES, PLAZO_CADENA_MS, plazoIntento, RADIO_DUPLICADO_M, RESERVA,
+} from './reglas.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -9,15 +13,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
-const CATEGORIAS = [
-  'acera_cortada', 'valla', 'zanja', 'escalon', 'bordillo_sin_rebaje', 'rampa_pronunciada', 'pavimento_irregular',
-  'estrechamiento', 'obstaculo_en_itinerario', 'elemento_sobresaliente', 'senalizacion_insuficiente', 'maquinaria',
-  'sin_paso_alternativo', 'otro',
-] as const
-const NECESIDADES = ['silla_ruedas', 'sin_escaleras', 'paso_lento', 'paso_ancho', 'vision', 'audicion', 'lectura_facil', 'evitar_ruido'] as const
-const GRAVEDADES = ['bloquea', 'dificulta', 'aviso'] as const
-
-/** Modelos en orden de preferencia; GEMINI_MODEL manda si está definido. */
+/** Modelos principales en orden de preferencia (el ajuste «modelo_ia» o GEMINI_MODEL van antes); la reserva está en reglas.ts. */
 const MODELOS = ['gemini-3-flash-preview']
 /** Los únicos que se pueden pedir desde fuera (evaluación comparativa): nunca un modelo caro. */
 const PERMITIDOS = new Set(['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'])
@@ -32,7 +28,10 @@ Reglas:
 6. recomendacion: una actuación física concreta y realista para el responsable de la obra, con medidas de referencia cuando aplique (itinerario peatonal accesible: 1,80 m libres, mínimo 1,50 m en estrechamientos puntuales; vallas estables, continuas y detectables con bastón; rampas provisionales con pendiente máxima del 10 % en tramos cortos).
 7. privacidad: cajas de todas las caras de personas y matrículas legibles, para difuminarlas.
 8. desconocido: lo que la foto no permite saber (por ejemplo, la pendiente real o si el paso sigue más allá de la valla).
-9. Si no hay barreras, deja barreras vacío y dilo en escena. No exageres: una calle normal no es una barrera.
+9. Bordillos y escalones: mira siempre dónde se sube o se baja de la acera (pasos de peatones, esquinas, portales). Un bordillo sin rebaje o un escalón es "bordillo_sin_rebaje" o "escalon" y bloquea a silla_ruedas y sin_escaleras. Si no se ve bien si hay rebaje, dilo en desconocido.
+10. Las vallas de obra (metálicas, de rejilla o de plástico) son "valla", aunque además causen otra barrera.
+11. paso_libre: ¿puede pasar por aquí quien pregunta, con sus necesidades? "si" solo si se ve un paso sin barreras que le bloqueen (si las barreras cortan un camino pero hay otro, di cuál en comentario); "no" si no lo hay; "desconocido" si la foto no permite saberlo.
+12. Si no hay barreras, deja barreras vacío y dilo en escena. No exageres: una calle normal no es una barrera.
 Responde en español de España con frases cortas y claras.`
 
 const ESQUEMA = {
@@ -91,7 +90,15 @@ function json(datos: unknown, codigo = 200) {
   return new Response(JSON.stringify(datos), { status: codigo, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } })
 }
 
-const ipDe = (req: Request) => (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'desconocida'
+let cabecerasVistas = false
+/** IP de quien llama (ver reglas.ts). La primera petición de cada arranque anota qué cabeceras llegan, sin IPs. */
+const ipDe = (req: Request) => {
+  if (!cabecerasVistas) {
+    cabecerasVistas = true
+    console.log(describirCabeceras(req.headers))
+  }
+  return ipDeCabeceras(req.headers)
+}
 
 async function limitar(db: ReturnType<typeof admin>, quien: string, que: string, maximo: number, ventana: string) {
   const { data, error } = await db.rpc('anotar_uso', { quien, que, maximo, ventana })
@@ -166,30 +173,26 @@ function pensamiento(modelo: string, nivel: string | null) {
 interface OpcionesModelo {
   /** Solo este modelo (evaluación comparativa). */
   solo?: string | null
-  /** Primero este y, si no existe, los de MODELOS. */
+  /** Primero este y después los de MODELOS y la reserva. */
   preferido?: string | null
   nivel?: string | null
 }
 
 async function preguntarGemini(clave: string, imagenB64: string, contexto: string, op: OpcionesModelo = {}) {
   const preferido = op.preferido ?? Deno.env.get('GEMINI_MODEL') ?? null
-  const candidatos = op.solo ? [op.solo] : preferido ? [preferido, ...MODELOS.filter((m) => m !== preferido)] : [...MODELOS]
+  // Preferido → principales → reserva (gemini-2.5-flash, estable, la última). Toda la cadena cabe en PLAZO_CADENA_MS.
+  const candidatos = op.solo ? [op.solo] : cadenaModelos(preferido, MODELOS, RESERVA)
   const nivel = op.nivel ?? Deno.env.get('GEMINI_PENSAMIENTO') ?? null
-  /** Modelos de reserva si el principal agota su cuota por minuto. */
-  const reserva = ['gemini-3.5-flash', 'gemini-3.1-flash-lite'].filter((m) => !candidatos.includes(m))
-  let ultimo = ''
-  for (let i = 0; i < candidatos.length; i++) {
-    const modelo = candidatos[i]
-    /** ¿Queda otro modelo que probar (en la lista o en la reserva)? */
-    const otro = () => {
-      if (op.solo) return false
-      if (reserva.length) candidatos.push(reserva.shift()!)
-      return i < candidatos.length - 1
-    }
+  const inicio = Date.now()
+  const fallos: string[] = []
+  let saturada = false
+  for (const [i, modelo] of candidatos.entries()) {
+    // Evaluación de un solo modelo: sin reserva, se le da todo el plazo.
+    const plazo = op.solo ? PLAZO_CADENA_MS : plazoIntento(Date.now() - inicio, candidatos.length - 1 - i)
+    if (plazo == null) break
     const t0 = Date.now()
     let r: Response
     try {
-      // Cada intento tiene 20 s (tres modelos como mucho: 60 s, dentro de los 70 s que espera la app).
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
@@ -198,43 +201,37 @@ async function preguntarGemini(clave: string, imagenB64: string, contexto: strin
           contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: imagenB64 } }, { text: contexto }] }],
           generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA, temperature: 0.2, maxOutputTokens: 4096, thinkingConfig: pensamiento(modelo, nivel) },
         }),
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(plazo),
       })
     } catch {
-      console.warn(`Gemini ${modelo}: sin respuesta en 20 s`)
-      if (otro()) {
-        ultimo = `${modelo}: tiempo agotado`
-        continue
-      }
-      throw new Fallo(504, 'La IA no responde ahora mismo. Inténtalo en un minuto o avisa sin foto.')
+      console.warn(`Gemini ${modelo}: sin respuesta en ${Math.round(plazo / 1000)} s`)
+      fallos.push(`${modelo}: tiempo agotado`)
+      continue
     }
     if (!r.ok) {
       const detalle = (await r.text()).slice(0, 300)
-      // Modelo inexistente: se prueba el siguiente. Cualquier otro fallo se explica.
-      if (r.status === 404 || /not found|not supported|unsupported model/i.test(detalle)) {
-        ultimo = `${modelo}: ${r.status}`
-        continue
-      }
-      // Cuota agotada (429) o modelo saturado (503): cada modelo tiene su propia cuota, se prueba la reserva.
-      if ((r.status === 429 || r.status === 503) && otro()) {
-        console.warn(`Gemini ${modelo} ${r.status}: se pasa al siguiente modelo`)
-        ultimo = `${modelo}: ${r.status}`
-        continue
-      }
-      console.error(`Gemini ${modelo} ${r.status}: ${detalle}`)
-      throw new Fallo(502, r.status === 429 || r.status === 503 ? 'La IA está saturada ahora mismo. Inténtalo en un minuto.' : `El modelo de visión ha fallado (${r.status}).`)
+      // Cuota agotada (429) o modelo saturado (503): cada modelo tiene su propia cuota, se prueba el siguiente.
+      // Modelo inexistente (404) o cualquier otro fallo del proveedor: también se prueba el siguiente.
+      if (r.status === 429 || r.status === 503) saturada = true
+      console.warn(`Gemini ${modelo} ${r.status} en ${Date.now() - t0} ms: ${detalle.replace(/\s+/g, ' ').slice(0, 160)}`)
+      fallos.push(`${modelo}: ${r.status}`)
+      continue
     }
     const datos = await r.json()
     const texto = datos?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? '').join('') ?? ''
-    let bruto
     try {
-      bruto = JSON.parse(texto)
+      const bruto = JSON.parse(texto)
+      if (fallos.length) console.log(`Gemini: respondió ${modelo} en ${Date.now() - t0} ms tras ${fallos.join(', ')} (${Date.now() - inicio} ms en total)`)
+      return normalizar(bruto, modelo, Date.now() - t0)
     } catch {
-      throw new Fallo(502, 'El modelo no ha devuelto un análisis válido.')
+      console.warn(`Gemini ${modelo}: análisis no válido (${datos?.candidates?.[0]?.finishReason ?? 'sin motivo'})`)
+      fallos.push(`${modelo}: respuesta no válida`)
     }
-    return normalizar(bruto, modelo, Date.now() - t0)
   }
-  throw new Fallo(502, `Ningún modelo de visión disponible. ${ultimo}`)
+  console.error(`Gemini: ningún modelo respondió en ${Date.now() - inicio} ms (${fallos.join(', ')})`)
+  // Si la cadena se ha comido el plazo, no merece la pena que la app reintente: se ofrece avisar sin foto.
+  if (Date.now() - inicio >= PLAZO_CADENA_MS - 10_000) throw new Fallo(504, 'La IA no responde ahora mismo. Inténtalo en un minuto o avisa sin foto.')
+  throw new Fallo(502, saturada ? 'La IA está saturada ahora mismo. Inténtalo en un minuto.' : 'El modelo de visión ha fallado. Inténtalo en un minuto o avisa sin foto.')
 }
 
 /** Pixela caras y matrículas antes de guardar la foto. Si no se puede, la foto no se guarda. */
@@ -322,49 +319,88 @@ async function analizar(req: Request, cuerpo: any) {
   }
 }
 
-/** Crea obstáculos «detectados» a partir de un análisis (o de un aviso sin foto). Nunca los da por confirmados. */
+/**
+ * ¿Lleva un código de gestión válido? Mismas reglas que la función «control»: 8 códigos fallidos en 15 min
+ * bloquean la IP (entonces ni se comprueba). Un código incorrecto no impide el aviso: se guarda como ciudadano.
+ */
+async function esGestion(db: ReturnType<typeof admin>, ip: string, codigo: unknown) {
+  if (typeof codigo !== 'string' || !codigo.trim()) return false
+  const { data: fallidos } = await db.rpc('contar_uso', { quien: ip, que: 'codigo_fallido', ventana: '15 minutes' })
+  if (Number(fallidos ?? 0) >= 8) return false
+  const { data: ok } = await db.rpc('comprobar_pin', { pin: codigo.trim().toUpperCase() })
+  if (ok === true) return true
+  await db.rpc('anotar_uso', { quien: ip, que: 'codigo_fallido', maximo: 1000, ventana: '15 minutes' })
+  return false
+}
+
+/**
+ * Crea obstáculos «detectados» a partir de un análisis (o de un aviso sin foto). Nunca los da por confirmados.
+ * Sin código de gestión el aviso es ciudadano: ni «inspección» ni «medido con cinta», y la confianza sale del
+ * análisis guardado. Si ya hay uno activo igual a 10 m o menos, no se duplica: se anota «visto de nuevo» y se
+ * devuelve su id (en «ids» y en «reutilizados»).
+ */
 async function reportar(req: Request, cuerpo: any) {
   const db = admin()
-  await limitar(db, ipDe(req), 'reportar', 30, '1 hour')
+  const ip = ipDe(req)
   const lat = num(cuerpo?.lat, -90, 90)
   const lon = num(cuerpo?.lon, -180, 180)
   if (lat == null || lon == null) throw new Fallo(400, 'Falta la ubicación del obstáculo.')
   const lista = (Array.isArray(cuerpo?.barreras) ? cuerpo.barreras : []).slice(0, 12)
   if (!lista.length) throw new Fallo(400, 'No hay ningún obstáculo que registrar.')
-  const origen = cuerpo?.origen === 'inspeccion' ? 'inspeccion' : 'ciudadano'
+  const gestion = await esGestion(db, ip, cuerpo?.codigo)
+  // El personal recorre las obras y avisa de muchas cosas seguidas: tiene su propio límite, más alto.
+  await limitar(db, ip, gestion ? 'reportar_gestion' : 'reportar', gestion ? 300 : 30, '1 hour')
   let inspeccionId: string | null = null
   let fotoPath: string | null = null
+  let confianzaIa: Map<string, number> | null = null
   if (typeof cuerpo?.inspeccionId === 'string') {
-    const { data } = await db.from('inspecciones').select('id, foto_path').eq('id', cuerpo.inspeccionId).maybeSingle()
+    const { data } = await db.from('inspecciones').select('id, foto_path, resultado').eq('id', cuerpo.inspeccionId).maybeSingle()
     if (data) {
       inspeccionId = data.id
       fotoPath = data.foto_path
+      confianzaIa = confianzaPorCategoria(data.resultado)
     }
   }
-  const filas = lista
-    .filter((b: any) => CATEGORIAS.includes(b?.categoria))
-    .map((b: any) => ({
-      categoria: b.categoria,
-      descripcion: String(b.descripcion ?? '').slice(0, 600),
-      posicion: `SRID=4326;POINT(${lon} ${lat})`,
-      radio_m: num(cuerpo?.radioM ?? b.radioM, 1, 80) ?? 6,
-      gravedad: GRAVEDADES.includes(b.gravedad) ? b.gravedad : 'aviso',
-      estado: 'detectado',
-      necesidades: (Array.isArray(b.necesidades) ? b.necesidades : []).filter((n: string) => NECESIDADES.includes(n as any)),
-      confianza: b.confianza == null ? null : num(b.confianza, 0, 1),
-      origen,
-      foto_path: fotoPath,
-      analisis: b.caja ? { caja: b.caja, evidencia: b.evidencia ?? 'observado' } : null,
-      anchura_libre_cm: b.anchuraLibreCm == null ? null : num(b.anchuraLibreCm, 0, 2000),
-      metodo_medida: b.anchuraLibreCm == null ? 'desconocida' : b.metodoMedida === 'medida_manual' ? 'medida_manual' : 'estimacion_ia',
-      recomendacion: b.recomendacion ? String(b.recomendacion).slice(0, 600) : null,
-      inspeccion_id: inspeccionId,
-    }))
+  const contexto = { lon, lat, radioM: cuerpo?.radioM, gestion, origenPedido: cuerpo?.origen, inspeccionId, fotoPath, confianzaIa }
+  const filas = lista.map((b: any) => filaObstaculo(b, contexto)).filter((f: ReturnType<typeof filaObstaculo>) => f != null) as NonNullable<ReturnType<typeof filaObstaculo>>[]
   if (!filas.length) throw new Fallo(400, 'Ningún obstáculo tiene una categoría válida.')
-  const { data, error } = await db.from('obstaculos').insert(filas).select('id')
-  if (error) throw new Fallo(500, 'No se pudo guardar el aviso.')
-  await db.from('historial').insert(data.map((o: { id: string }) => ({ obstaculo_id: o.id, accion: 'detectado', autor: origen, detalle: { inspeccionId } })))
-  return { ids: data.map((o: { id: string }) => o.id) }
+  const origen = filas[0].origen
+
+  // Obstáculos activos de las mismas categorías alrededor del punto (si la consulta falla, se guarda igual).
+  const caja = cajaBusqueda(lon, lat)
+  const { data: cerca, error: e1 } = await db
+    .from('obstaculos_mapa')
+    .select('id, categoria, gravedad, necesidades, estado, descripcion, lon, lat')
+    .in('estado', ['detectado', 'confirmado'])
+    .in('categoria', [...new Set(filas.map((f) => f.categoria))])
+    .gte('lon', caja.lonMin)
+    .lte('lon', caja.lonMax)
+    .gte('lat', caja.latMin)
+    .lte('lat', caja.latMax)
+    .limit(100)
+  if (e1) console.warn(`reportar: no se pudo buscar duplicados (${e1.message})`)
+  const existentes = (cerca ?? []) as Existente[]
+  const repetidos = filas.map((f) => duplicadoDe(f, [lon, lat], existentes))
+  const nuevas = filas.filter((_, i) => !repetidos[i])
+
+  let creados: { id: string }[] = []
+  if (nuevas.length) {
+    const { data, error } = await db.from('obstaculos').insert(nuevas).select('id')
+    if (error || !data) throw new Fallo(500, 'No se pudo guardar el aviso.')
+    creados = data
+  }
+  const pendientes = [...creados]
+  const ids = filas.map((_, i) => repetidos[i]?.id ?? pendientes.shift()!.id)
+  const historial = [
+    ...creados.map((o) => ({ obstaculo_id: o.id, accion: 'detectado', autor: origen, detalle: { inspeccionId } })),
+    ...filas.flatMap((f, i) => {
+      const e = repetidos[i]
+      return e ? [{ obstaculo_id: e.id, accion: 'visto_de_nuevo', autor: origen, detalle: { inspeccionId, gravedad: f.gravedad, descripcion: f.descripcion.slice(0, 200), radioDuplicadoM: RADIO_DUPLICADO_M } }] : []
+    }),
+  ]
+  const { error: e2 } = await db.from('historial').insert(historial)
+  if (e2) console.warn(`reportar: no se pudo anotar el historial (${e2.message})`)
+  return { ids, reutilizados: [...new Set(repetidos.filter((e) => e).map((e) => e!.id))], nuevos: creados.length, gestion }
 }
 
 async function modelos() {
