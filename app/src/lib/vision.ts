@@ -56,6 +56,20 @@ export async function iniciarDetector(soloCpu = false): Promise<'GPU' | 'CPU'> {
   throw new Error(`No se pudo iniciar la visión local en este móvil (${(ultimo as Error)?.message ?? 'sin detalle'})`)
 }
 
+/** Una primera detección sobre una imagen vacía: compila el modelo antes de abrir la cámara (sin tirón al empezar). */
+export function calentarDetector() {
+  if (!detector) return
+  const lienzo = document.createElement('canvas')
+  lienzo.width = 320
+  lienzo.height = 240
+  lienzo.getContext('2d')?.fillRect(0, 0, 320, 240)
+  try {
+    detector.detectForVideo(lienzo, performance.now())
+  } catch {
+    // sin importancia: la primera detección real lo compilará
+  }
+}
+
 export function detectar(video: HTMLVideoElement, ahora: number): DeteccionLocal[] {
   if (!detector) return []
   const r = detector.detectForVideo(video, ahora)

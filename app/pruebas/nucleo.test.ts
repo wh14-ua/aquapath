@@ -316,6 +316,25 @@ describe('escáner en directo: hallazgos sin duplicados', () => {
     expect(listoParaEnviar({ ...dificulta, gravedad: 'bloquea', confianza: 0.85 })).toBe(true)
     expect(listoParaEnviar({ ...dificulta, gravedad: 'bloquea', confianza: 0.6 })).toBe(false)
   })
+  it('una valla larga recorrida a pie es un solo hallazgo, aunque la primera y la última vista disten más de 12 m', async () => {
+    const { consolidar } = await import('../src/lib/escaneo')
+    let r = { hallazgos: [] as any[] }
+    // Cada 8 m hacia el norte (≈0,000072° de latitud), mirando al este.
+    for (let i = 0; i < 6; i++) r = consolidar(r.hallazgos, av('valla', [-0.49, 38.34 + i * 0.000072], 90), () => `h${i}`)
+    expect(r.hallazgos).toHaveLength(1)
+    expect(r.hallazgos[0].vistas).toBe(6)
+  })
+  it('las barreras del mismo fotograma van juntas en un aviso; sin posición no se agrupan', async () => {
+    const { agruparParaEnviar, consolidar, centroDe } = await import('../src/lib/escaneo')
+    let n = 0
+    const id = () => `h${++n}`
+    let r = consolidar([], { ...av('valla', [-0.49, 38.34], 10, 0.9), barrera: { ...av('valla', [-0.49, 38.34], 10, 0.9).barrera, gravedad: 'bloquea' } }, id)
+    r = consolidar(r.hallazgos, { ...av('zanja', [-0.49, 38.34], 10, 0.9), barrera: { ...av('zanja', [-0.49, 38.34], 10, 0.9).barrera, gravedad: 'bloquea' } }, id)
+    expect(agruparParaEnviar(r.hallazgos)).toHaveLength(1)
+    expect(agruparParaEnviar(r.hallazgos)[0]).toHaveLength(2)
+    expect(agruparParaEnviar(r.hallazgos.map((h: any) => ({ ...h, posicion: null })))).toHaveLength(0)
+    expect(centroDe([[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]])).toEqual([1, 1])
+  })
   it('cobertura: dice qué direcciones faltan por mirar', async () => {
     const { faltan, sectorDe } = await import('../src/lib/escaneo')
     expect(sectorDe(359)).toBe(0)
@@ -345,5 +364,16 @@ describe('compatibilidad con iOS antiguos', () => {
     } finally {
       Object.assign(AbortSignal, original)
     }
+  })
+})
+
+describe('avisos sin conexión: no se pierden si el servidor está saturado o caído', () => {
+  it('se reintenta sin conexión, con 429 y con 5xx; no con un 400', async () => {
+    const { reintentable } = await import('../src/lib/datos')
+    expect(reintentable(new Error('Sin conexión. Comprueba los datos móviles e inténtalo de nuevo.'))).toBe(true)
+    expect(reintentable(Object.assign(new Error('Demasiadas peticiones'), { estado: 429 }))).toBe(true)
+    expect(reintentable(Object.assign(new Error('Error del servidor.'), { estado: 500 }))).toBe(true)
+    expect(reintentable(Object.assign(new Error('La IA no responde'), { estado: 504 }))).toBe(true)
+    expect(reintentable(Object.assign(new Error('Ningún obstáculo tiene una categoría válida.'), { estado: 400 }))).toBe(false)
   })
 })

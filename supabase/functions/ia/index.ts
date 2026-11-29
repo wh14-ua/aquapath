@@ -333,8 +333,10 @@ async function escanear(req: Request, cuerpo: any) {
   if (!imagen || imagen.length > 1_400_000) throw new Fallo(400, 'Falta el fotograma o pesa demasiado (máximo 1 MB).')
   const lat = num(cuerpo?.lat, -90, 90)
   const lon = num(cuerpo?.lon, -180, 180)
-  const [porIp, porDia] = await Promise.all([ajuste(db, 'limite_escaneo_ip_hora'), ajuste(db, 'limite_escaneo_dia')])
+  const [porIp, porIpDia, porDia] = await Promise.all([ajuste(db, 'limite_escaneo_ip_hora'), ajuste(db, 'limite_escaneo_ip_dia'), ajuste(db, 'limite_escaneo_dia')])
   await limitar(db, ip, 'escanear', Number(porIp) || 600, '1 hour')
+  // Una sola IP no puede gastar el cupo diario de todos (≈2,5 h de escaneo seguido como mucho).
+  await limitar(db, ip, 'escanear_dia', Number(porIpDia) || 900, '1 day')
   await limitar(db, 'global', 'escanear', Number(porDia) || 2000, '1 day')
   const clave = await claveGemini(db)
   const contexto = [
@@ -396,19 +398,24 @@ async function reportar(req: Request, cuerpo: any) {
   const lista = (Array.isArray(cuerpo?.barreras) ? cuerpo.barreras : []).slice(0, 12)
   if (!lista.length) throw new Fallo(400, 'No hay ningún obstáculo que registrar.')
   const gestion = await esGestion(db, ip, cuerpo?.codigo)
-  // El personal recorre las obras y avisa de muchas cosas seguidas: tiene su propio límite, más alto.
-  await limitar(db, ip, gestion ? 'reportar_gestion' : 'reportar', gestion ? 300 : 30, '1 hour')
   let inspeccionId: string | null = null
   let fotoPath: string | null = null
   let confianzaIa: Map<string, number> | null = null
+  let evidenciaReciente = false
   if (typeof cuerpo?.inspeccionId === 'string') {
-    const { data } = await db.from('inspecciones').select('id, foto_path, resultado').eq('id', cuerpo.inspeccionId).maybeSingle()
+    const { data } = await db.from('inspecciones').select('id, foto_path, resultado, creado').eq('id', cuerpo.inspeccionId).maybeSingle()
     if (data) {
       inspeccionId = data.id
       fotoPath = data.foto_path
       confianzaIa = confianzaPorCategoria(data.resultado)
+      evidenciaReciente = Date.now() - new Date(data.creado).getTime() < 3_600_000
     }
   }
+  // El personal recorre las obras y avisa de muchas cosas seguidas: tiene su propio límite, más alto. Los avisos que
+  // llevan la evidencia de un análisis del servidor de la última hora (el escáner en directo) también: crear esa
+  // evidencia ya gasta una llamada a la IA con su propio límite, y no deben agotar el cupo de los avisos ciudadanos.
+  const [bolsa, maximo] = gestion ? ['reportar_gestion', 300] : evidenciaReciente ? ['reportar_evidencia', 120] : ['reportar', 30]
+  await limitar(db, ip, bolsa as string, maximo as number, '1 hour')
   const contexto = { lon, lat, radioM: cuerpo?.radioM, gestion, origenPedido: cuerpo?.origen, inspeccionId, fotoPath, confianzaIa }
   const filas = lista.map((b: any) => filaObstaculo(b, contexto)).filter((f: ReturnType<typeof filaObstaculo>) => f != null) as NonNullable<ReturnType<typeof filaObstaculo>>[]
   if (!filas.length) throw new Fallo(400, 'Ningún obstáculo tiene una categoría válida.')

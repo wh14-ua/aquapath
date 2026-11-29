@@ -82,11 +82,17 @@ export interface Hallazgo {
   /** Posición del móvil cuando se vio (aproximada: no es la posición exacta del obstáculo). */
   posicion: LonLat | null
   rumbo: number | null
+  /** Última vez que se vio: al recorrer una valla larga, cada vista nueva se compara con la anterior. */
+  ultimaPosicion: LonLat | null
+  ultimoRumbo: number | null
+  /** Sin GPS, situado en el centro de la obra elegida (se envía con un radio mayor y se dice). */
+  aproximado?: boolean
   vistas: number
   primera: number
   ultima: number
   backendId: string | null
-  sync: 'local' | 'enviando' | 'enviado' | 'error'
+  /** en_cola: guardado en el móvil hasta que vuelva la conexión (no está en el panel). sin_ubicacion: no se puede situar. */
+  sync: 'local' | 'enviando' | 'enviado' | 'en_cola' | 'error' | 'sin_ubicacion'
 }
 
 export interface Avistamiento {
@@ -100,11 +106,20 @@ export interface Avistamiento {
 
 const ORDEN: Record<Gravedad, number> = { aviso: 0, dificulta: 1, bloquea: 2 }
 
-/** Misma barrera si es del mismo tipo, vista desde menos de 12 m y mirando más o menos hacia el mismo lado. */
+/**
+ * Misma barrera si es del mismo tipo, vista desde menos de 12 m y mirando más o menos hacia el mismo lado que la
+ * primera vez o que la última: así, al recorrer una valla o una zanja larga, no se parte en trozos cada 12 m.
+ */
 export function mismoHallazgo(h: Hallazgo, a: Avistamiento): boolean {
   if (h.categoria !== a.barrera.categoria) return false
-  if (h.posicion && a.posicion && distanciaM(h.posicion, a.posicion) > 12) return false
-  if (h.rumbo != null && a.rumbo != null && difAngulo(h.rumbo, a.rumbo) > 70) return false
+  if (a.posicion) {
+    const cerca = [h.posicion, h.ultimaPosicion].filter((p): p is LonLat => p != null)
+    if (cerca.length && cerca.every((p) => distanciaM(p, a.posicion!) > 12)) return false
+  }
+  if (a.rumbo != null) {
+    const rumbos = [h.rumbo, h.ultimoRumbo].filter((r): r is number => r != null)
+    if (rumbos.length && rumbos.every((r) => difAngulo(r, a.rumbo!) > 70)) return false
+  }
   return true
 }
 
@@ -123,6 +138,8 @@ export function consolidar(hallazgos: Hallazgo[], a: Avistamiento, nuevoId: () =
       evidencia: { inspeccionId: a.inspeccionId, fotoUrl: a.fotoUrl, caja: b.caja },
       posicion: a.posicion,
       rumbo: a.rumbo,
+      ultimaPosicion: a.posicion,
+      ultimoRumbo: a.rumbo,
       vistas: 1,
       primera: a.hora,
       ultima: a.hora,
@@ -143,6 +160,8 @@ export function consolidar(hallazgos: Hallazgo[], a: Avistamiento, nuevoId: () =
     evidencia: mejor ? { inspeccionId: a.inspeccionId, fotoUrl: a.fotoUrl, caja: b.caja } : viejo.evidencia,
     vistas: viejo.vistas + 1,
     ultima: a.hora,
+    ultimaPosicion: a.posicion ?? viejo.ultimaPosicion,
+    ultimoRumbo: a.rumbo ?? viejo.ultimoRumbo,
   }
   return { hallazgos: hallazgos.map((x, k) => (k === i ? h : x)), nuevo: false, hallazgo: h }
 }
@@ -152,6 +171,27 @@ export function consolidar(hallazgos: Hallazgo[], a: Avistamiento, nuevoId: () =
  * confianza alta (eso no puede esperar). Lo visto una sola vez que solo dificulta espera a una segunda vista.
  */
 export const listoParaEnviar = (h: Hallazgo) => !h.backendId && h.sync !== 'enviando' && (h.vistas >= 2 || (h.gravedad === 'bloquea' && h.confianza >= 0.8))
+
+/**
+ * Hallazgos listos que pueden ir juntos en un solo aviso: los del mismo fotograma comparten posición y evidencia.
+ * Un aviso por fotograma (y no uno por barrera) para no agotar el límite de avisos por hora.
+ */
+export function agruparParaEnviar(hallazgos: Hallazgo[]): Hallazgo[][] {
+  const grupos = new Map<string, Hallazgo[]>()
+  for (const h of hallazgos) {
+    if (!listoParaEnviar(h) || !h.posicion || h.sync === 'error' || h.sync === 'sin_ubicacion') continue
+    const clave = `${h.evidencia.inspeccionId ?? '-'}|${h.posicion.join(',')}`
+    grupos.set(clave, [...(grupos.get(clave) ?? []), h].slice(0, 12))
+  }
+  return [...grupos.values()]
+}
+
+/** Centro aproximado de la zona de una obra (media de sus vértices). */
+export function centroDe(zona: LonLat[]): LonLat | null {
+  const puntos = zona.length > 1 && zona[0][0] === zona[zona.length - 1][0] && zona[0][1] === zona[zona.length - 1][1] ? zona.slice(0, -1) : zona
+  if (!puntos.length) return null
+  return [puntos.reduce((a, p) => a + p[0], 0) / puntos.length, puntos.reduce((a, p) => a + p[1], 0) / puntos.length]
+}
 
 // ---------- cobertura: hacia dónde se ha mirado ----------
 

@@ -135,7 +135,7 @@ async function invocar<T>(funcion: string, cuerpo: unknown, senal?: AbortSignal)
     throw new Error('Sin conexión. Comprueba los datos móviles e inténtalo de nuevo.')
   })
   const datos = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(datos.error ?? `Error ${r.status}`)
+  if (!r.ok) throw Object.assign(new Error(datos.error ?? `Error ${r.status}`), { estado: r.status })
   return datos as T
 }
 
@@ -262,10 +262,20 @@ export async function reportarOGuardar(p: Reporte): Promise<ResultadoReporte | '
   try {
     return await reportar(p)
   } catch (e) {
-    if (!/Sin conexión/.test((e as Error).message)) throw e
+    if (!reintentable(e)) throw e
     escribirCola([...leerCola(), p])
     return 'en_cola'
   }
+}
+
+/**
+ * ¿Merece la pena guardarlo y volver a intentarlo? Sí sin conexión, con el servidor saturado (429) o caído (5xx).
+ * No con un aviso que el servidor rechaza por sus datos (400): reintentarlo daría lo mismo.
+ */
+export function reintentable(e: unknown): boolean {
+  const estado = (e as { estado?: number })?.estado
+  if (estado == null) return /Sin conexión|tardando demasiado|Failed to fetch|NetworkError/i.test((e as Error)?.message ?? '')
+  return estado === 408 || estado === 429 || estado >= 500
 }
 
 /** Reintenta los avisos guardados. Devuelve cuántos se han enviado. */
@@ -279,8 +289,8 @@ export async function enviarPendientes(): Promise<number> {
       await reportar(r)
       enviados++
     } catch (e) {
-      if (/Sin conexión/.test((e as Error).message)) quedan.push(r)
-      // un aviso rechazado por el servidor (datos no válidos) no se reintenta
+      // Sin conexión, saturado o caído: se queda para el próximo intento. Rechazado por sus datos: no se reintenta.
+      if (reintentable(e)) quedan.push(r)
     }
   }
   escribirCola(quedan)

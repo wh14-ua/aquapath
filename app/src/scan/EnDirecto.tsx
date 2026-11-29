@@ -4,13 +4,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
-import { analizarFotograma, control, reportarOGuardar } from '../lib/datos'
+import { analizarFotograma, control, pendientes, reportarOGuardar } from '../lib/datos'
 import { decir, seguirBrujula, vibrar } from '../lib/dispositivo'
-import { consolidar, costeMinuto, decidirEnvio, faltan, listoParaEnviar, SECTORES, sectorDe, textoAfecta, type Hallazgo } from '../lib/escaneo'
+import { agruparParaEnviar, centroDe, consolidar, costeMinuto, decidirEnvio, faltan, listoParaEnviar, SECTORES, sectorDe, textoAfecta, type Hallazgo } from '../lib/escaneo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoConfianza } from '../lib/obstaculos'
 import type { AnalisisFoto, Gravedad, LonLat } from '../lib/tipos'
-import { Analizador, CLASES, cerrarDetector, detectar, iniciarDetector, seguir, type Metricas, type Pista } from '../lib/vision'
+import { Analizador, calentarDetector, CLASES, cerrarDetector, detectar, iniciarDetector, seguir, type Metricas, type Pista } from '../lib/vision'
 import { Vista25D } from './Scan'
 import './escaner.css'
 
@@ -53,7 +53,14 @@ interface Estadisticas {
 
 const COLOR: Record<Gravedad, string> = { bloquea: '#ff5a4e', dificulta: '#ffc20e', aviso: '#7cc4ff' }
 const TEXTO_GRAVEDAD: Record<Gravedad, string> = { bloquea: 'Bloquea el paso', dificulta: 'Dificulta el paso', aviso: 'Aviso' }
-const TEXTO_SYNC: Record<Hallazgo['sync'], string> = { local: 'Pendiente de una segunda vista', enviando: 'Enviando al panel…', enviado: 'En el panel', error: 'No se pudo enviar: se reintentará' }
+const TEXTO_SYNC: Record<Hallazgo['sync'], string> = {
+  local: 'Pendiente de una segunda vista',
+  enviando: 'Enviando al panel…',
+  enviado: 'En el panel',
+  en_cola: 'Guardado en el móvil: se enviará al panel al volver la conexión',
+  error: 'No se pudo enviar: se reintentará',
+  sin_ubicacion: 'Sin ubicación: no se puede enviar al panel (activa el GPS o elige la obra al empezar)',
+}
 
 const segundos = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`
 const reloj = (ms: number) => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
@@ -183,6 +190,8 @@ export function EnDirecto() {
   const pausadoRef = useRef(false)
   const vozRef = useRef(false)
   const obraRef = useRef('')
+  const obrasRef = useRef(datos.obras)
+  obrasRef.current = datos.obras
   const muestreo = useRef({ ultimoEnvio: 0, enVuelo: 0, envios: [] as number[], rumboUltimo: null as number | null, posicionUltima: null as LonLat | null, pausaHasta: 0, espera: 10000 })
   const est = useRef<Estadisticas>({ inicio: 0, fotogramasLocales: 0, fpsLocal: 0, delegado: '', detectando: 0, enviados: 0, respuestas: 0, errores: 0, latencias: [], motivos: {}, hallazgos: 0, enPanel: 0, avistamientosAgrupados: 0, ultimoMotivo: '', idsPanel: [] })
   const enviando = useRef(false)
@@ -221,48 +230,89 @@ export function EnDirecto() {
     if (hablar && vozRef.current) void decir(texto, { rapido: true })
   }, [])
 
-  /** Envía al panel los hallazgos que ya tienen base suficiente, de uno en uno. */
+  /**
+   * Envía al panel los hallazgos que ya tienen base suficiente: un aviso por fotograma (todas sus barreras juntas).
+   * Sin GPS se sitúan en la obra elegida (aproximado, y se dice); sin obra, no se pueden enviar y se dice.
+   * Sin conexión quedan guardados en el móvil: nunca se dice «en el panel» hasta que el servidor lo confirma.
+   */
   const sincronizar = useCallback(async () => {
     if (enviando.current) return
     enviando.current = true
     try {
       for (;;) {
-        const h = lista.current.find((x) => listoParaEnviar(x) && x.posicion && x.sync !== 'error')
-        if (!h) break
-        const marcar = (cambios: Partial<Hallazgo>) => {
-          lista.current = lista.current.map((x) => (x.id === h.id ? { ...x, ...cambios } : x))
+        lista.current = lista.current.map((x) => {
+          if (x.posicion || !listoParaEnviar(x) || x.sync === 'sin_ubicacion' || x.sync === 'en_cola') return x
+          const obra = obrasRef.current.find((o) => o.id === obraRef.current)
+          const centro = obra ? centroDe(obra.zona) : null
+          return centro ? { ...x, posicion: centro, ultimaPosicion: centro, aproximado: true } : { ...x, sync: 'sin_ubicacion' }
+        })
+        setHallazgos(lista.current)
+        const grupo = agruparParaEnviar(lista.current)[0]
+        if (!grupo) break
+        const ids = grupo.map((h) => h.id)
+        const marcar = (cambios: (h: Hallazgo, i: number) => Partial<Hallazgo>) => {
+          lista.current = lista.current.map((x) => (ids.includes(x.id) ? { ...x, ...cambios(x, ids.indexOf(x.id)) } : x))
           setHallazgos(lista.current)
         }
-        marcar({ sync: 'enviando' })
+        marcar(() => ({ sync: 'enviando' }))
+        const h0 = grupo[0]
+        const nombres = grupo.map((h) => NOMBRE_CATEGORIA[h.categoria]).join(', ')
         try {
           const r = await reportarOGuardar({
-            posicion: h.posicion!,
-            inspeccionId: h.evidencia.inspeccionId,
+            posicion: h0.posicion!,
+            inspeccionId: h0.evidencia.inspeccionId,
             origen: 'inspeccion',
-            barreras: [{ categoria: h.categoria, descripcion: h.descripcion, caja: h.evidencia.caja, gravedad: h.gravedad, necesidades: h.necesidades, confianza: h.confianza, evidencia: 'observado', recomendacion: h.recomendacion }],
+            radioM: h0.aproximado ? 30 : undefined,
+            barreras: grupo.map((h) => ({
+              categoria: h.categoria,
+              descripcion: h.aproximado ? `${h.descripcion} (sin GPS: situado en la obra elegida, posición aproximada)` : h.descripcion,
+              caja: h.evidencia.caja,
+              gravedad: h.gravedad,
+              necesidades: h.necesidades,
+              confianza: h.confianza,
+              evidencia: 'observado',
+              recomendacion: h.recomendacion,
+            })),
           })
           if (r === 'en_cola') {
-            marcar({ sync: 'enviado', backendId: 'en_cola' })
-            avisar(`${NOMBRE_CATEGORIA[h.categoria]}: guardado en el móvil; se enviará al volver la conexión.`)
+            marcar(() => ({ sync: 'en_cola', backendId: 'en_cola' }))
+            avisar(`${nombres}: guardado en el móvil; se enviará al panel al volver la conexión.`)
           } else {
             const reutilizados = new Set(r.reutilizados ?? [])
-            marcar({ sync: 'enviado', backendId: r.ids[0] ?? 'enviado' })
-            est.current.enPanel++
+            marcar((_, i) => ({ sync: 'enviado', backendId: r.ids[i] ?? 'enviado' }))
+            est.current.enPanel += grupo.length
             // Solo los creados ahora: si el servidor lo juntó con uno que ya había, ese no es de esta sesión.
             est.current.idsPanel.push(...r.ids.filter((id) => !reutilizados.has(id)))
-            avisar(reutilizados.size ? `${NOMBRE_CATEGORIA[h.categoria]}: ya estaba en el panel; se ha anotado que se ha vuelto a ver.` : `${NOMBRE_CATEGORIA[h.categoria]} enviado al panel.`)
+            avisar(
+              reutilizados.size === r.ids.length
+                ? `${nombres}: ya estaba en el panel; se ha anotado que se ha vuelto a ver.`
+                : `${nombres}: enviado al panel${h0.aproximado ? ' (situado en la obra, sin GPS)' : ''}.`,
+            )
           }
         } catch {
-          marcar({ sync: 'error' })
+          marcar(() => ({ sync: 'error' }))
           // Se reintenta más tarde, con el siguiente análisis.
           window.setTimeout(() => {
-            lista.current = lista.current.map((x) => (x.id === h.id && x.sync === 'error' ? { ...x, sync: 'local' } : x))
+            lista.current = lista.current.map((x) => (ids.includes(x.id) && x.sync === 'error' ? { ...x, sync: 'local' } : x))
           }, 20000)
         }
       }
     } finally {
       enviando.current = false
     }
+  }, [avisar])
+
+  // Al volver la conexión, la app reenvía lo guardado; cuando la cola queda vacía, lo guardado ya está en el panel.
+  useEffect(() => {
+    const alVolver = () =>
+      window.setTimeout(() => {
+        if (pendientes() > 0 || !lista.current.some((h) => h.sync === 'en_cola')) return
+        lista.current = lista.current.map((h) => (h.sync === 'en_cola' ? { ...h, sync: 'enviado', backendId: 'enviado' } : h))
+        setHallazgos(lista.current)
+        avisar('Conexión recuperada: lo guardado en el móvil ya está en el panel.')
+      }, 6000)
+    addEventListener('online', alVolver)
+    return () => removeEventListener('online', alVolver)
   }, [avisar])
 
   /** Un fotograma a la IA en la nube: lo analiza, se consolida con lo ya visto y se envía lo que esté listo. */
@@ -382,6 +432,12 @@ export function EnDirecto() {
     void sincronizar()
   }
 
+  // Precarga de la visión local mientras se lee la pantalla de inicio: compilar el modelo no cae en mitad del escaneo.
+  useEffect(() => {
+    const t = window.setTimeout(() => void iniciarDetector().then(calentarDetector).catch(() => {}), 800)
+    return () => window.clearTimeout(t)
+  }, [])
+
   // Al salir de la pantalla: cámara y detector cerrados.
   useEffect(
     () => () => {
@@ -493,11 +549,11 @@ export function EnDirecto() {
           } catch {
             // Un fotograma fallido no para el escáner.
           }
-          // La detección no debe ocupar más de un tercio del tiempo: la pantalla y los envíos van primero.
+          // La detección no debe ocupar más de una cuarta parte del tiempo: la pantalla y los envíos van primero.
           const coste = performance.now() - ahora
           costeMedio = medidas ? costeMedio * 0.8 + coste * 0.2 : coste
           medidas++
-          intervalo = Math.min(1500, Math.max(95, costeMedio * 3))
+          intervalo = Math.min(1500, Math.max(95, costeMedio * 4))
           if (medidas >= 8 && costeMedio > 150 && !cpuProbada) {
             cpuProbada = true
             visionLista.current = false
@@ -580,6 +636,9 @@ export function EnDirecto() {
   const duracion = hud.duracion
   const pendientesDeMirar = faltan(cubiertos)
   const coste = costeMinuto(est.current.enviados, Math.max(duracion, 1))
+  const enPanelAhora = hallazgos.filter((h) => h.sync === 'enviado').length
+  const enMovil = hallazgos.filter((h) => h.sync === 'en_cola').length
+  const sinUbicacion = hallazgos.filter((h) => h.sync === 'sin_ubicacion').length
   const gravedades = { bloquea: hallazgos.filter((h) => h.gravedad === 'bloquea').length, dificulta: hallazgos.filter((h) => h.gravedad === 'dificulta').length, aviso: hallazgos.filter((h) => h.gravedad === 'aviso').length }
   const textoGps = !gps.posicion ? (gps.estado === 'denegado' ? 'Sin permiso de ubicación' : 'Buscando GPS…') : `GPS ±${Math.round(gps.posicion.precisionM)} m`
   const rumboTexto = rumbo.current != null ? `${rumbo.current}° ${SECTORES[sectorDe(rumbo.current)]}` : 'Sin brújula'
@@ -622,7 +681,6 @@ export function EnDirecto() {
   }
 
   if (fase === 'resumen') {
-    const enPanel = hallazgos.filter((h) => h.backendId).length
     return (
       <main className="pantalla">
         <div className="pantalla-interior">
@@ -631,7 +689,9 @@ export function EnDirecto() {
           </div>
           <h1>Resumen del escaneo</h1>
           <p className="bien" role="status">
-            {hallazgos.length ? `${hallazgos.length} barreras distintas (${gravedades.bloquea} bloquean, ${gravedades.dificulta} dificultan, ${gravedades.aviso} avisos); ${enPanel} ya están en el panel.` : 'La IA no ha encontrado barreras claras en este recorrido.'}
+            {hallazgos.length
+              ? `${hallazgos.length} barreras distintas (${gravedades.bloquea} bloquean, ${gravedades.dificulta} dificultan, ${gravedades.aviso} avisos); ${enPanelAhora} ya están en el panel${enMovil ? `, ${enMovil} guardadas en el móvil hasta que vuelva la conexión` : ''}${sinUbicacion ? `, ${sinUbicacion} sin ubicación (no se pueden enviar)` : ''}.`
+              : 'La IA no ha encontrado barreras claras en este recorrido.'}
           </p>
           <ul className="escaner-cifras">
             <li><strong>{reloj(duracion)}</strong> de escaneo</li>
@@ -722,7 +782,7 @@ export function EnDirecto() {
       <section className={`escaner-hoja ${hojaAbierta ? 'abierta' : ''}`} aria-label="Hallazgos">
         <button className="escaner-resumen" aria-expanded={hojaAbierta} onClick={() => setHojaAbierta((x) => !x)}>
           <strong>{hallazgos.length} {hallazgos.length === 1 ? 'barrera' : 'barreras'}</strong>
-          <span>{gravedades.bloquea} bloquean · {hallazgos.filter((h) => h.backendId).length} en el panel · {hud.enviados} a la IA · ≈{coste.toFixed(3).replace('.', ',')} $/min</span>
+          <span>{gravedades.bloquea} bloquean · {enPanelAhora} en el panel{enMovil ? ` · ${enMovil} en el móvil` : ''}{sinUbicacion ? ` · ${sinUbicacion} sin ubicación` : ''} · {hud.enviados} a la IA · ≈{coste.toFixed(3).replace('.', ',')} $/min</span>
         </button>
         {hojaAbierta && (
           <div className="escaner-hoja-cuerpo">
