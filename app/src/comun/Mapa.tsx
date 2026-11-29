@@ -5,7 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 // MapLibre 6 carga su worker desde un archivo aparte: Vite lo empaqueta y se le indica la dirección.
 import urlTrabajador from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { circle } from '@turf/turf'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { config } from '../lib/config'
 import type { Posicion } from '../lib/dispositivo'
 import type { CorteAgua } from '../lib/fuentes'
@@ -82,10 +82,14 @@ export function Mapa(p: PropsMapa) {
   const ultimaRuta = useRef<string>('')
   const props = useRef(p)
   props.current = p
+  /** Si el móvil no puede dibujar el mapa (sin WebGL, proceso gráfico caído), se dice: lo demás funciona igual. */
+  const [sinMapa, setSinMapa] = useState(false)
 
   useEffect(() => {
     if (!caja.current) return
-    const m = new maplibregl.Map({
+    let m: MapaML
+    try {
+      m = new maplibregl.Map({
       container: caja.current,
       style: config.estiloMapa,
       center: config.centro,
@@ -94,6 +98,20 @@ export function Mapa(p: PropsMapa) {
       dragRotate: false,
       pitchWithRotate: false,
       locale: { 'Map.Title': 'Mapa', 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar' },
+    })
+    } catch {
+      setSinMapa(true)
+      return
+    }
+    // Sin WebGL o con el proceso gráfico caído el mapa no llega a cargar: a los 15 s se avisa.
+    const vigia = window.setTimeout(() => !listo.current && setSinMapa(true), 15000)
+    const perdido = () => setSinMapa(true)
+    const recuperado = () => setSinMapa(false)
+    m.getCanvas().addEventListener('webglcontextlost', perdido)
+    m.getCanvas().addEventListener('webglcontextrestored', recuperado)
+    m.on('load', () => {
+      window.clearTimeout(vigia)
+      setSinMapa(false)
     })
     m.touchZoomRotate.disableRotation()
     mapa.current = m
@@ -149,6 +167,9 @@ export function Mapa(p: PropsMapa) {
       m.on('mouseleave', capa, () => (m.getCanvas().style.cursor = ''))
     }
     return () => {
+      window.clearTimeout(vigia)
+      m.getCanvas().removeEventListener('webglcontextlost', perdido)
+      m.getCanvas().removeEventListener('webglcontextrestored', recuperado)
       listo.current = false
       m.remove()
       mapa.current = null
@@ -232,6 +253,11 @@ export function Mapa(p: PropsMapa) {
   return (
     <div className="mapa" role="region" aria-label="Mapa">
       <div ref={caja} style={{ position: 'absolute', inset: 0 }} />
+      {sinMapa && !p.seguir && (
+        <p className="mapa-aviso" role="status">
+          Este móvil no puede dibujar el mapa ahora mismo. La búsqueda, las rutas con sus indicaciones paso a paso, la voz y los avisos funcionan igual.
+        </p>
+      )}
       <p className="solo-lector" aria-live="polite">
         {p.resumen}
       </p>
