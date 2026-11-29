@@ -1,0 +1,40 @@
+# Publica en GitHub Pages el modo autónomo (DF-44): Pages no ejecuta Node.
+name: Publicar demo autónoma en GitHub Pages
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:autonomo
+      - run: cp dist-autonomo/AquaPath.html dist-autonomo/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-autonomo
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

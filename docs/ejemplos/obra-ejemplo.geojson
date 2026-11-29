@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "obra": {
+    "id": "OB-EJEMPLO",
+    "nombre": "Obra de ejemplo (ficticia)",
+    "descripcion": "Segunda obra para probar la importación. Puntos, coordenadas y tramos inventados: no corresponden a ninguna calle real.",
+    "ordenTrabajo": "OT-EJEMPLO (ficticia)",
+    "telefono": "900 000 001 (ficticio)",
+    "horario": "Atención en horario de obra (demo)",
+    "avisoPrevio": "Hay obras de ejemplo en esta zona. Consulta el recorrido antes de salir.",
+    "datosFicticios": true
+  },
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-0.4840, 38.3450] },
+      "properties": { "id": "E-A", "nombre": "Esquina de ejemplo A", "tipo": "cruce", "referencia": "Junto al quiosco (ficticio)", "espacioGiro": true } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-0.4825, 38.3450] },
+      "properties": { "id": "E-B", "nombre": "Portal de ejemplo B", "tipo": "portal", "referencia": "Portal 7 (ficticio)", "espacioGiro": false } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-0.4825, 38.3445] },
+      "properties": { "id": "E-C", "nombre": "Acera de enfrente C", "tipo": "cruce", "referencia": "Frente al portal 7 (ficticio)", "espacioGiro": true } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-0.4810, 38.3445] },
+      "properties": { "id": "E-D", "nombre": "Destino de ejemplo D", "tipo": "portal", "referencia": "Centro de salud (ficticio)", "espacioGiro": true } },
+    { "type": "Feature", "geometry": { "type": "LineString", "coordinates": [[-0.4840, 38.3450], [-0.4825, 38.3450]] },
+      "properties": { "id": "TE-1", "nombre": "Acera norte hasta el portal B", "desde": "E-A", "hasta": "E-B" } },
+    { "type": "Feature", "geometry": { "type": "LineString", "coordinates": [[-0.4825, 38.3450], [-0.4825, 38.3445]] },
+      "properties": { "id": "TE-2", "nombre": "Cruce provisional frente al portal B", "desde": "E-B", "hasta": "E-C", "esCruce": true,
+        "instrucciones": { "ida": { "corta": "Cruza a la acera de enfrente.", "detallada": "Cruza por el paso provisional a la acera de enfrente.", "lecturaFacil": "Cruza la calle." },
+                           "vuelta": { "corta": "Cruza hacia el portal B.", "detallada": "Cruza por el paso provisional hacia el portal B.", "lecturaFacil": "Cruza la calle." } } } },
+    { "type": "Feature", "geometry": { "type": "LineString", "coordinates": [[-0.4825, 38.3445], [-0.4810, 38.3445]] },
+      "properties": { "id": "TE-3", "nombre": "Acera sur hasta el destino D", "desde": "E-C", "hasta": "E-D" } },
+    { "type": "Feature", "geometry": { "type": "LineString", "coordinates": [[-0.4840, 38.3450], [-0.4840, 38.3445], [-0.4825, 38.3445]] },
+      "properties": { "id": "TE-4", "nombre": "Cruce en la esquina A y acera sur", "desde": "E-A", "hasta": "E-C", "esCruce": true } }
+  ]
+}

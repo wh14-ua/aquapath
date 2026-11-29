@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-autonomo
+datos
+certificado
+.git
+.env*
+*.pem
+docs
+kit
+firmware

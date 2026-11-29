@@ -1,0 +1,285 @@
+/* Estética basada en la web de Aguas de Alicante. Ver docs/estetica.md antes de cambiar colores. */
+:root {
+  /* Identidad */
+  --marca: #002e67;
+  --sobre-marca: #ffffff;
+  --agua: #3da48a; /* solo adorno: no sirve para texto */
+  --titulo: #002e67;
+  --acento: #003f87;
+  --acento-suave: #e6eef8;
+  --sobre-acento: #ffffff;
+  --enlace: #00619e;
+  /* Base */
+  --fondo: #f1f1f1;
+  --superficie: #ffffff;
+  --texto: #14284a;
+  --borde: #5a6b85; /* contorno de campos y controles */
+  --linea: #d9dee7; /* contorno decorativo */
+  --sombra: 0 2px 12px rgb(0 46 103 / 0.1);
+  /* Significado: nunca se sustituyen por los colores de marca */
+  --mal: #8a1212;
+  --mal-fondo: #fdeaea;
+  --ojo-fondo: #fff2c2;
+  --bien: #0f5a2a;
+  --bien-fondo: #e5f4ea;
+  color-scheme: light;
+}
+:root.contraste {
+  --marca: #000000;
+  --sobre-marca: #ffffff;
+  --agua: #ffe45c;
+  --titulo: #ffffff;
+  --acento: #ffe45c;
+  --acento-suave: #2c2500;
+  --sobre-acento: #000000;
+  --enlace: #ffe45c;
+  --fondo: #000000;
+  --superficie: #101010;
+  --texto: #ffffff;
+  --borde: #ffffff;
+  --linea: #ffffff;
+  --sombra: none;
+  --mal: #ffb4b4;
+  --mal-fondo: #300000;
+  --ojo-fondo: #2c2500;
+  --bien: #a6f0bd;
+  --bien-fondo: #002a10;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: 'PT Sans', 'Segoe UI', system-ui, Arial, sans-serif; line-height: 1.5; }
+/* Fusión IT-11: todo el ancho del navegador, con márgenes (DF-62). */
+main { width: calc(100% - 4rem); margin: 0 auto; padding: 0.25rem 0 3rem; }
+h1, h2, h3, h4, summary, legend { color: var(--titulo); }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h1::after { content: ''; display: block; width: 3rem; height: 0.25rem; margin-top: 0.5rem; border-radius: 1rem; background: var(--agua); }
+h2 { font-size: 1.3rem; line-height: 1.3; }
+h3 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+a { color: var(--enlace); }
+:focus-visible { outline: 4px solid var(--acento); outline-offset: 3px; }
+.demo { margin: 0; padding: 0.35rem 1rem; background: var(--ojo-fondo); text-align: center; font-size: 0.85rem; }
+
+/* Cabecera: franja azul rematada por una ola, con la navegación de AquaPathAlex (fusión IT-11) */
+.cabecera { background: var(--marca); color: var(--sobre-marca); }
+.cabecera-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; width: calc(100% - 4rem); margin: 0 auto; padding: 0.75rem 0 0.25rem; }
+.cabecera .marca { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; min-height: 3rem; color: inherit; text-decoration: none; }
+.cabecera .marca:hover strong { text-decoration: underline; }
+.cabecera nav { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid rgb(255 255 255 / 0.25); border-radius: 0.75rem; background: rgb(255 255 255 / 0.1); }
+.cabecera nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 0.5rem; color: var(--sobre-marca); font-weight: 700; text-decoration: none; }
+.cabecera nav a:hover { background: rgb(255 255 255 / 0.15); }
+.cabecera nav a[aria-current='page'] { background: var(--superficie); color: var(--titulo); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+:root.contraste .cabecera nav a[aria-current='page'] { background: var(--acento); color: var(--sobre-acento); }
+.cabecera :focus-visible { outline-color: var(--sobre-marca); outline-offset: -4px; }
+.cabecera strong { font-size: 1.5rem; line-height: 1.2; letter-spacing: 0.01em; }
+.cabecera span { font-size: 0.9rem; }
+.cabecera .ola { display: block; width: 100%; height: 1.5rem; }
+.cabecera .ola-linea { fill: var(--agua); }
+.cabecera .ola-fondo { fill: var(--fondo); }
+
+.grande { font-size: 1.3rem; font-weight: 700; }
+.tarjeta, .resultado { border: 1px solid var(--linea); border-radius: 1.25rem; padding: 0.5rem 1.5rem 1.5rem; margin: 1rem 0; background: var(--superficie); box-shadow: var(--sombra); }
+.subformulario { border: 1px solid var(--linea); border-radius: 0.5rem; padding: 0.25rem 1rem 1rem; margin: 1rem 0; background: var(--fondo); }
+.tarjeta.urgente { border: 4px solid var(--mal); }
+summary { cursor: pointer; padding: 0.75rem 0 0; font-weight: 700; }
+.campo { display: block; margin: 0.75rem 0; font-weight: 700; }
+.campo input, .campo select, .campo textarea { display: block; width: 100%; min-height: 3rem; margin-top: 0.25rem; padding: 0.5rem; font: inherit; font-weight: 400; color: var(--texto); background: var(--superficie); border: 2px solid var(--borde); border-radius: 0.5rem; }
+.casilla { display: flex; gap: 0.75rem; align-items: center; min-height: 3rem; padding: 0.25rem 0; }
+.casilla input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--acento); }
+:root.contraste .casilla input:not(:checked, :focus-visible) { outline: 2px solid var(--borde); outline-offset: -1px; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0 1rem; align-items: end; }
+fieldset { border: 2px solid var(--borde); border-radius: 0.5rem; margin: 0.75rem 0; }
+.fila { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+button, .boton { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.5rem 1.25rem; font: inherit; font-weight: 700; text-decoration: none; color: var(--acento); background: var(--superficie); border: 2px solid var(--acento); border-radius: 0.5rem; cursor: pointer; }
+button:hover:not(:disabled), .boton:hover { background: var(--acento-suave); }
+button.principal, button[aria-pressed='true'] { background: var(--acento); color: var(--sobre-acento); }
+button.principal:hover:not(:disabled), button[aria-pressed='true']:hover:not(:disabled) { background: var(--acento); text-decoration: underline; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+.botones { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.botones .boton { width: 100%; }
+.alerta { padding: 0.75rem 1rem; border: 3px solid var(--mal); border-radius: 0.5rem; background: var(--mal-fondo); }
+.alerta.fija { position: sticky; top: 0; z-index: 2; }
+.bien { padding: 0.75rem 1rem; border: 3px solid var(--bien); border-radius: 0.5rem; background: var(--bien-fondo); }
+.resultado.parar { border: 4px solid var(--mal); background: var(--mal-fondo); }
+.resultado.cuidado { border: 4px solid var(--borde); background: var(--ojo-fondo); }
+.resultado.seguir { border: 4px solid var(--bien); background: var(--bien-fondo); }
+.pasos li { margin-bottom: 0.75rem; }
+.revision, .antes li span { display: block; }
+.pasos span, .pasos small, .opciones span, .opciones small, .opciones strong { display: block; }
+.opciones { list-style: none; padding: 0; }
+.opciones li { border: 2px solid var(--borde); border-left-width: 0.6rem; border-radius: 0.5rem; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; background: var(--superficie); }
+.opciones li.apto { border-left-color: var(--bien); }
+.opciones li.no-apto { border-color: var(--mal); border-style: dashed; }
+.opciones li.dudoso { border-style: dashed; }
+.estado { display: inline-block; padding: 0.1rem 0.6rem; margin-right: 0.5rem; border: 2px solid var(--borde); border-radius: 1rem; font-weight: 700; }
+.estado.validado { background: var(--bien-fondo); border-color: var(--bien); }
+.estado.cerrado, .estado.sin_verificar { background: var(--mal-fondo); border-color: var(--mal); }
+.estado.pendiente, .estado.caducado { background: var(--ojo-fondo); }
+.sonoro { text-align: center; }
+.sonoro h1::after { margin-inline: auto; }
+button.enorme { width: 100%; min-height: 45vh; font-size: 2rem; border-radius: 1rem; background: var(--acento); color: var(--sobre-acento); }
+button.enorme:hover:not(:disabled) { background: var(--acento); }
+/* En el móvil, un botón por línea. */
+@media (max-width: 30rem) {
+  .fila > button, .fila > .boton { flex: 1 1 100%; }
+}
+/* Paneles de obra: texto negro sobre amarillo (señalización de obra). No llevan colores de marca. */
+.panel { background: #ffd500; color: #000; border: 6px solid #000; border-radius: 0.5rem; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
+.panel h2 { font-size: 2.4rem; color: #000; }
+.panel .simbolo { font-size: 5rem; line-height: 1; margin: 0; }
+.panel .flecha { display: block; width: 7rem; height: 7rem; fill: #000; }
+.panel .direccion { margin: 0; font-size: 2rem; font-weight: 700; }
+.panel figure { margin: 0; }
+.panel .senal, .panel .pie { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1.5rem; }
+.panel .pie { margin-top: 1rem; }
+.panel .pie > p { flex: 1 1 14rem; }
+.panel img { width: 12rem; height: 12rem; background: #fff; }
+.panel figcaption { font-size: 0.8rem; word-break: break-all; }
+/*
+ * Impresión de los carteles en A3. Altura de letra según la distancia (Orden TMA/851/2021, art. 41.2.b),
+ * medida en mayúsculas, que en PT Sans son el 70 % del cuerpo:
+ * cuerpo de 4 cm = 2,8 cm (2 m) · 2 cm = 1,4 cm (1 m) · 1 cm = 0,7 cm (0,5 m).
+ */
+@media print {
+  body { background: #fff; }
+  .cabecera, .portada, .no-imprimir, body:has(.panel) .demo { display: none; }
+  main.ancho:has(.panel) { width: auto; padding: 0; }
+  .panel { break-after: page; break-inside: avoid; margin: 0; padding: 0.4cm 0.5cm; border-width: 0.3cm; line-height: 1.15; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .panel:last-child { break-after: auto; }
+  .panel h2 { font-size: 4cm; line-height: 1.05; margin: 0.3cm 0; }
+  .panel.previo h2 { font-size: 3cm; }
+  .panel .grande { font-size: 2cm; line-height: 1.1; margin: 0.3cm 0; }
+  .panel p { font-size: 1cm; margin: 0.2cm 0; }
+  .panel .simbolo { font-size: 3.5cm; line-height: 1; margin: 0; }
+  .panel .senal { gap: 1cm; }
+  .panel .flecha { width: 5cm; height: 5cm; }
+  .panel .direccion { font-size: 2cm; }
+  .panel .pie { gap: 0.8cm; margin-top: 0.3cm; }
+  .panel .pie > p { flex-basis: 10cm; }
+  .panel img { width: 8cm; height: 8cm; }
+  .panel figcaption { font-size: 0.5cm; }
+}
+
+/* Plano esquemático (fusión IT-04). El estado se distingue por trazo además de por color. */
+.plano { margin: 1rem 0; padding: 0.75rem; border: 1px solid var(--linea); border-radius: 0.75rem; background: var(--superficie); box-shadow: var(--sombra); }
+.plano > svg { display: block; width: 100%; height: auto; }
+.plano-fondo { fill: var(--superficie); }
+.plano-calle { fill: var(--fondo); stroke: var(--linea); }
+.plano-calle-nombre { fill: var(--texto); font-size: 15px; font-weight: 700; letter-spacing: 0.08em; paint-order: stroke; stroke: var(--fondo); stroke-width: 4px; }
+.plano-texto { fill: var(--texto); font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--superficie); stroke-width: 4px; }
+.plano-tramo { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.plano-tramo.disponible { stroke: var(--borde); }
+.plano-tramo.dudoso { stroke: var(--texto); stroke-dasharray: 3 7; stroke-width: 5; }
+.plano-tramo.cerrado { stroke: var(--mal); stroke-dasharray: 12 6; }
+.plano-ruta { fill: none; stroke: var(--bien); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.plano-aspa { fill: none; stroke: var(--mal); stroke-width: 5; stroke-linecap: round; }
+.plano-paso circle { fill: var(--bien); stroke: var(--superficie); stroke-width: 3; }
+.plano-paso text { fill: var(--bien-fondo); font-size: 15px; font-weight: 700; }
+.plano-nodo { fill: var(--superficie); stroke: var(--texto); stroke-width: 3; }
+.plano-nodo.marcado { fill: var(--acento); stroke: var(--superficie); }
+.plano-leyenda { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.25rem; }
+.plano-leyenda li { display: flex; align-items: center; gap: 0.5rem; }
+.plano-leyenda svg { width: 2.5rem; height: 0.75rem; flex: none; }
+.foto-aviso { max-width: 100%; max-height: 16rem; border: 1px solid var(--linea); border-radius: 0.5rem; }
+
+/* Portada de cada página (fusión IT-11): formato de AquaPathAlex con el azul de marca (DF-61). */
+.portada { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.5rem; min-height: 11rem; margin: 1.5rem 0 1.25rem; padding: clamp(1.25rem, 3.5vw, 2.75rem); border-radius: 1.5rem; color: var(--sobre-marca); background: linear-gradient(112deg, var(--marca) 15%, #0b4f8f 100%); }
+.portada::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-radial-gradient(ellipse at 92% 110%, transparent 0 28px, rgb(61 164 138 / 0.28) 29px 30px, transparent 31px 42px); mask-image: linear-gradient(90deg, transparent 35%, #000); }
+.portada h1 { margin: 0 0 0.5rem; color: var(--sobre-marca); font-size: clamp(1.8rem, 4.2vw, 3.6rem); line-height: 1.05; letter-spacing: -0.03em; max-width: 24ch; }
+.portada h1::after { margin-top: 0.75rem; }
+.portada .antetitulo { margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+.portada .subtitulo { margin: 0.25rem 0 0; }
+.portada a { color: var(--sobre-marca); }
+.portada .distintivo { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.4rem 0.9rem; border: 1px solid rgb(255 255 255 / 0.45); border-radius: 99rem; background: rgb(0 0 0 / 0.2); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.portada .distintivo::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--agua); }
+:root.contraste .portada { background: #000; border: 2px solid var(--borde); }
+:root.contraste .portada::after { display: none; }
+
+/* Rejilla de la página: dos columnas en pantallas anchas, una en el móvil (DF-62). */
+.columnas, .columna { display: grid; gap: 1.25rem; align-items: start; min-width: 0; }
+.columnas > *, .columna > * { margin-block: 0; min-width: 0; }
+.columnas h2:first-child { margin-top: 0.75rem; }
+.tarjeta.estrecha { max-width: 28rem; }
+@media (min-width: 60rem) {
+  .columnas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .columnas-punto { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+}
+@media (max-width: 40rem) {
+  main, .cabecera-fila { width: calc(100% - 2rem); }
+  .cabecera nav { width: 100%; }
+  .cabecera nav a { flex: 1 1 auto; justify-content: center; padding-inline: 0.5rem; }
+  .portada { min-height: 0; }
+}
+
+/* IT-15: saltar al contenido (C2-01), contraste en la cabecera (C2-02) */
+.saltar { position: absolute; left: 1rem; top: -10rem; z-index: 10; padding: 0.75rem 1.25rem; background: var(--superficie); color: var(--enlace); font-weight: 700; border: 3px solid var(--acento); border-radius: 0.5rem; }
+.saltar:focus { top: 0.5rem; }
+.contenido:focus { outline: none; }
+.cabecera .boton-contraste { min-height: 2.75rem; border-color: var(--sobre-marca); color: var(--sobre-marca); background: transparent; }
+.cabecera .boton-contraste:hover:not(:disabled) { background: rgb(255 255 255 / 0.15); }
+.cabecera .boton-contraste[aria-pressed='true'] { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+/* Contraste del sistema (Windows y otros): los estados y el plano no dependen del color (DF-95). */
+@media (forced-colors: active) {
+  .tarjeta, .resultado, .alerta, .bien, .estado, .opciones li, .portada, .plano, .cabecera nav { border: 2px solid CanvasText; }
+  .opciones li.no-apto, .plano-tramo.dudoso { border-style: dashed; }
+  .plano-tramo, .plano-aspa { stroke: CanvasText; }
+  .plano-ruta, .plano-paso circle { stroke: Highlight; fill: Highlight; }
+  .plano-ruta { fill: none; }
+  .plano-paso text { fill: HighlightText; }
+  .cabecera nav a[aria-current='page'], button[aria-pressed='true'] { outline: 3px solid Highlight; }
+}
+
+/* IT-16: accesibilidad, prioridad media */
+/* Solo para lectores de pantalla (C2-08). */
+.solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Reflujo (C2-05): nada obliga a desplazarse en horizontal. */
+p, li, dd, label, figcaption, summary, h1, h2, h3 { overflow-wrap: anywhere; }
+.rejilla { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
+/* Objetivos táctiles de 44 px y 8 px entre controles (C2-22). */
+button, .boton, .cabecera nav a, summary, select, input:not([type='checkbox']):not([type='radio']) { min-height: 2.75rem; }
+.casilla { min-height: 2.75rem; }
+.casilla input { min-width: 1.5rem; }
+.fila, .cabecera nav, .contactos ul { gap: 0.5rem; }
+/* Contacto (C2-24): emergencia separada de lo demás. */
+.contactos ul { list-style: none; padding: 0; display: grid; }
+.contacto { display: grid; gap: 0.35rem; padding: 0.75rem 1rem; border: 2px solid var(--borde); border-radius: 0.75rem; background: var(--superficie); }
+.contacto .boton { justify-self: start; }
+.contacto.emergencia { border: 4px solid var(--mal); background: var(--mal-fondo); }
+.contacto.emergencia .boton { background: var(--mal); color: var(--superficie); border-color: var(--mal); }
+.limites { padding: 0.5rem 1rem; border-left: 0.5rem solid var(--borde); background: var(--ojo-fondo); border-radius: 0.5rem; }
+/* Paso a paso (C2-28). */
+.paso-a-paso { margin: 0.75rem 0; }
+.paso-a-paso .grande { margin: 0; }
+/* Aviso sonoro: indicador fijo, sin parpadeo (C2-20). */
+.indicador-cierre { margin: 1rem 0; padding: 1rem; font-size: 2.5rem; font-weight: 700; text-align: center; color: #000; background: #ffd400; border: 0.6rem solid #000; border-radius: 1rem; }
+/* Carteles: sitio para NaviLens y zona NFC (C2-25). */
+.reserva-navilens { display: grid; place-items: center; width: 12rem; height: 12rem; padding: 0.5rem; border: 4px dashed #000; background: #fff; font-weight: 700; text-align: center; }
+.zona-nfc { display: inline-block; margin: 0.5rem 0; padding: 0.5rem 1rem; border: 4px solid #000; border-radius: 99rem; background: #fff; font-weight: 700; }
+@media print {
+  .panel .reserva-navilens { width: 8cm; height: 8cm; font-size: 0.6cm; }
+  .panel .zona-nfc { font-size: 0.8cm; border-width: 0.15cm; }
+}
+/* Menos estímulos (C2-11). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* IT-17: enlaces visitados iguales en los dos temas, foco visible sobre el amarillo de obra (C2-14) */
+a:visited { color: var(--enlace); }
+.panel :focus-visible, .indicador-cierre :focus-visible { outline-color: #000; }
+/* Puntos del plano que se pueden elegir (C2-27) */
+.plano-elegible { cursor: pointer; }
+.plano-elegible:focus { outline: none; }
+.plano-elegible:focus-visible .plano-nodo, .plano-elegible:hover .plano-nodo { stroke: var(--acento); stroke-width: 6; }
+.plano-elegible .plano-diana { fill: transparent; }
+/* Operación en curso en gestión (C2-15) */
+.ocupado { font-weight: 700; }
+.error-campo { display: block; margin-top: 0.25rem; color: var(--mal); font-weight: 700; }
+[aria-invalid='true'] { border-color: var(--mal) !important; border-width: 3px !important; }
+.placas { width: 100%; border-collapse: collapse; }
+.placas th, .placas td { border: 1px solid var(--linea); padding: 0.4rem; text-align: left; vertical-align: top; }
+.braille { font-size: 1.6rem; letter-spacing: 0.15em; overflow-wrap: anywhere; }
+.esfuerzo { font-weight: 700; }
+.nota { font-size: 0.9rem; font-style: italic; }
+.lse video { width: 100%; max-width: 32rem; }
+.lse-pendiente { font-size: 0.9rem; }

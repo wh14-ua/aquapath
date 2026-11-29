@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-autonomo/
+datos/
+certificado/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# v2
+app/node_modules/
+app/dist/
+app/android/app/build/
+app/android/.gradle/
+app/android/build/
+app/.env.local
+evaluacion/salidas/
+*.apk
+!entregables/AquaPath.apk
+*.pem
+kit/qr/
