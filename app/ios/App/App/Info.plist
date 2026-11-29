@@ -34,6 +34,10 @@
 	<string>AquaPath usa el micrófono para que puedas decir a dónde quieres ir.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>AquaPath usa la orientación del móvil para saber hacia dónde miras durante el escaneo de una obra.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>AquaPath puede guardar en tu galería las fotos que haces de un obstáculo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>AquaPath te deja elegir una foto de tu galería para analizar un obstáculo.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>AquaPath convierte tu voz en texto para entender a dónde quieres ir.</string>
 	<key>UIApplicationSceneManifest</key>
@@ -61,8 +65,10 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

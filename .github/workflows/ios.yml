@@ -1,25 +1,79 @@
-# AquaPath para iPhone: compila en macOS, lo prueba en el simulador (capturas para los jueces) y, con las claves de
-# App Store Connect en los secretos, lo firma automáticamente y lo sube a TestFlight.
-# Solo se lanza a mano: cada minuto de macOS cuenta 10 veces en la cuota de Actions de un repositorio privado.
+# AquaPath para iPhone. Se lanza a mano (cada minuto de macOS cuenta 10 veces en la cuota de un repositorio privado).
+# - comprobar (Ubuntu): la clave de App Store Connect funciona y existen el identificador y la ficha de la app.
+# - firmar (macOS): compila, crea un certificado de distribución TEMPORAL y su perfil con la API, firma a mano
+#   (no hace falta ningún dispositivo registrado ni un Mac), verifica el IPA y lo sube a App Store Connect.
+# - testflight (Ubuntu): espera a que Apple lo procese, lo da al grupo interno de TestFlight y revoca el certificado.
+# Secretos: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (clave de la API con rol Administrador).
 name: AquaPath iOS
 on:
   workflow_dispatch:
     inputs:
       testflight:
-        description: 'Firmar y subir a TestFlight (necesita APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID y ASC_KEY_P8)'
+        description: 'Firmar y subir a TestFlight'
         type: boolean
         default: true
+      simulador:
+        description: 'Probar también en el simulador (capturas)'
+        type: boolean
+        default: false
+      revocar_certificado:
+        description: 'Solo limpieza: id de un certificado temporal que haya quedado sin revocar'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
+concurrency:
+  group: ios
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
 env:
   VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
   VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+  APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+  ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
 
 jobs:
+  comprobar:
+    name: Comprobar credenciales y ficha de la app
+    if: ${{ inputs.testflight || inputs.revocar_certificado != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app_id: ${{ steps.asc.outputs.app_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Faltan secretos
+        run: |
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!v}" ]; then echo "Falta el secreto $v (Settings → Secrets and variables → Actions)."; exit 1; fi
+          done
+      - name: Revocar un certificado temporal anterior
+        if: ${{ inputs.revocar_certificado != '' }}
+        env:
+          CERT_ID: ${{ inputs.revocar_certificado }}
+        run: |
+          [[ "$CERT_ID" =~ ^[A-Z0-9]{6,20}$ ]] || { echo "Id de certificado no válido"; exit 1; }
+          node .github/scripts/asc.mjs limpiar
+      - id: asc
+        name: API de App Store Connect, identificador y ficha
+        run: node .github/scripts/asc.mjs comprobar
+
   simulador:
     name: Compilar y probar en el simulador
+    if: ${{ inputs.simulador }}
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -35,17 +89,16 @@ jobs:
           npm ci
           npm run build
           npx cap sync ios
-      - name: Xcode
-        run: xcodebuild -version && xcrun simctl list devicetypes | grep -E "iPhone 1[5-9]|iPhone 2" | head -5
       - name: Compilar para el simulador
         working-directory: app/ios/App
         run: |
+          xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO build | tail -20
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/simulador.log" 2>&1 || { tail -80 "$RUNNER_TEMP/simulador.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/simulador.log"
       - name: Abrir en el simulador, con ubicación en Reyes Católicos
         run: |
-          set -x
           MODELO=$(xcrun simctl list devicetypes | grep -oE "iPhone 1[6-9]( Pro)?|iPhone 2[0-9]( Pro)?" | head -1)
           RUNTIME=$(xcrun simctl list runtimes | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+" | tail -1)
           UDID=$(xcrun simctl create AquaPath "$MODELO" "$RUNTIME")
@@ -62,29 +115,22 @@ jobs:
           sleep 20
           xcrun simctl io "$UDID" screenshot capturas/2-tras-45s.png
           xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' --style compact > capturas/registro.txt || true
-          grep -iE "error|exception" capturas/registro.txt | head -20 || true
       - uses: actions/upload-artifact@v4
         with:
           name: ios-simulador
           path: capturas/
 
-  testflight:
-    name: Firmar y subir a TestFlight
-    needs: simulador
+  firmar:
+    name: Compilar, firmar y subir a App Store Connect
+    needs: comprobar
     if: ${{ inputs.testflight }}
     runs-on: macos-latest
-    timeout-minutes: 40
-    env:
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    timeout-minutes: 45
+    outputs:
+      cert_id: ${{ steps.cert.outputs.cert_id }}
+      perfil_id: ${{ steps.perfil.outputs.perfil_id }}
+      subido: ${{ steps.subir.outcome }}
     steps:
-      - name: Comprobar que están las claves de App Store Connect
-        run: |
-          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
-            if [ -z "${!v}" ]; then echo "Falta el secreto $v (Settings → Secrets and variables → Actions)."; exit 1; fi
-          done
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -97,38 +143,159 @@ jobs:
           npm ci
           npm run build
           npx cap sync ios
-      - name: Clave de la API (solo en el disco temporal del ejecutor)
+      - name: Llavero temporal, clave de la API y solicitud de certificado
         run: |
-          mkdir -p "$RUNNER_TEMP/claves"
-          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/claves/AuthKey_$ASC_KEY_ID.p8"
-          chmod 600 "$RUNNER_TEMP/claves/AuthKey_$ASC_KEY_ID.p8"
-          echo "CLAVE=$RUNNER_TEMP/claves/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
-      - name: Archivar con firma automática
+          F="$RUNNER_TEMP/firma"
+          mkdir -p "$F" ~/.appstoreconnect/private_keys
+          KCP=$(openssl rand -hex 16)
+          echo "::add-mask::$KCP"
+          { echo "F=$F"; echo "KC=$F/aquapath.keychain-db"; echo "KCP=$KCP"; echo "CLAVE=$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"; } >> "$GITHUB_ENV"
+          node -e "
+            const fs = require('fs'); const b = String(process.env.ASC_KEY_P8).replace(/\\\\n/g, '\n').replace(/-----(BEGIN|END) PRIVATE KEY-----/g, '').replace(/\s+/g, '');
+            fs.writeFileSync(process.argv[1], '-----BEGIN PRIVATE KEY-----\n' + b.match(/.{1,64}/g).join('\n') + '\n-----END PRIVATE KEY-----\n', { mode: 0o600 });
+          " "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          security create-keychain -p "$KCP" "$F/aquapath.keychain-db"
+          security set-keychain-settings -lut 21600 "$F/aquapath.keychain-db"
+          security unlock-keychain -p "$KCP" "$F/aquapath.keychain-db"
+          security list-keychains -d user -s "$F/aquapath.keychain-db" $(security list-keychains -d user | tr -d '"')
+          curl -fsSL -o "$F/wwdr.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+          security import "$F/wwdr.cer" -k "$F/aquapath.keychain-db" -T /usr/bin/codesign || true
+          /usr/bin/openssl req -new -newkey rsa:2048 -nodes -keyout "$F/clave.pem" -out "$F/solicitud.csr" -subj "/CN=AquaPath CI/C=ES" 2>/dev/null
+      - id: cert
+        name: Certificado de distribución temporal
+        run: node .github/scripts/asc.mjs certificado "$F/solicitud.csr" "$F/certificado.cer"
+      - name: Importar el certificado con su clave privada
+        run: |
+          P12P=$(openssl rand -hex 16)
+          echo "::add-mask::$P12P"
+          /usr/bin/openssl x509 -inform DER -in "$F/certificado.cer" -out "$F/certificado.pem"
+          /usr/bin/openssl pkcs12 -export -inkey "$F/clave.pem" -in "$F/certificado.pem" -out "$F/firma.p12" -passout pass:"$P12P"
+          security import "$F/firma.p12" -k "$KC" -P "$P12P" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCP" "$KC" > /dev/null
+          security find-identity -v -p codesigning "$KC"
+      - id: perfil
+        name: Perfil de aprovisionamiento App Store
+        env:
+          CERT_ID: ${{ steps.cert.outputs.cert_id }}
+        run: node .github/scripts/asc.mjs perfil "$CERT_ID" "$F/perfil.mobileprovision"
+      - name: Instalar el perfil y firmar a mano solo el objetivo App
+        env:
+          PERFIL_UUID: ${{ steps.perfil.outputs.perfil_uuid }}
+          PERFIL_NOMBRE: ${{ steps.perfil.outputs.perfil_nombre }}
+        run: |
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d" && cp "$F/perfil.mobileprovision" "$d/$PERFIL_UUID.mobileprovision"
+          done
+          echo "PERFIL_NOMBRE=$PERFIL_NOMBRE" >> "$GITHUB_ENV"
+          python3 - <<'EOF'
+          import os, re, pathlib
+          p = pathlib.Path('app/ios/App/App.xcodeproj/project.pbxproj'); s = p.read_text()
+          for m in re.finditer(r'\t\t[0-9A-F]{24} /\* Release \*/ = \{\n\t\t\tisa = XCBuildConfiguration;\n(.*?)\n\t\t\};', s, re.S):
+              if 'PRODUCT_BUNDLE_IDENTIFIER = es.aquapath.app;' in m.group(1):
+                  firma = ('CODE_SIGN_STYLE = Manual;\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n'
+                           '\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n'
+                           f'\t\t\t\tDEVELOPMENT_TEAM = {os.environ["APPLE_TEAM_ID"]};\n'
+                           f'\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{os.environ["PERFIL_NOMBRE"]}";')
+                  s = s.replace(m.group(0), m.group(0).replace('CODE_SIGN_STYLE = Automatic;', firma))
+                  break
+          else:
+              raise SystemExit('No encuentro la configuración Release del objetivo App')
+          p.write_text(s)
+          print('Objetivo App: firma manual con el perfil', os.environ['PERFIL_NOMBRE'])
+          EOF
+      - name: Archivar (Release)
         working-directory: app/ios/App
         run: |
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/AquaPath.xcarchive" \
-            -allowProvisioningUpdates -authenticationKeyPath "$CLAVE" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" MARKETING_VERSION=2.0.0 archive | tail -30
-      - name: Exportar y subir a App Store Connect (TestFlight)
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$F/AquaPath.xcarchive" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" MARKETING_VERSION=2.0.0 \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KC" archive > "$F/archivar.log" 2>&1 \
+            || { grep -E "error:|failed|Code Signing|requires a provisioning" "$F/archivar.log" | head -40; tail -60 "$F/archivar.log"; exit 1; }
+          tail -4 "$F/archivar.log"
+      - name: Exportar el IPA firmado y comprobarlo
         run: |
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          cat > "$F/exportar.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
-            <key>signingStyle</key><string>automatic</string>
+            <key>provisioningProfiles</key><dict><key>es.aquapath.app</key><string>${PERFIL_NOMBRE}</string></dict>
             <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           EOF
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/AquaPath.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates -authenticationKeyPath "$CLAVE" \
-            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -30
-      - name: Borrar la clave
+          xcodebuild -exportArchive -archivePath "$F/AquaPath.xcarchive" -exportOptionsPlist "$F/exportar.plist" -exportPath "$F/ipa" > "$F/exportar.log" 2>&1 \
+            || { tail -60 "$F/exportar.log"; exit 1; }
+          IPA=$(ls "$F"/ipa/*.ipa)
+          ls -la "$IPA"
+          rm -rf "$F/x" && unzip -q "$IPA" -d "$F/x"
+          APPB="$F/x/Payload/App.app"
+          codesign --verify --deep --strict "$APPB" && echo "✔ Firma válida"
+          codesign -dv --verbose=2 "$APPB" 2>&1 | grep -E "^(Identifier|Authority|TeamIdentifier)=" | grep -v "TeamIdentifier" || true
+          security cms -D -i "$APPB/embedded.mobileprovision" > "$F/perfil.plist"
+          echo "Perfil: $(/usr/libexec/PlistBuddy -c 'Print :Name' "$F/perfil.plist")"
+          if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$F/perfil.plist" >/dev/null 2>&1; then echo "✖ El perfil no es de App Store"; exit 1; fi
+          echo "Versión $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APPB/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APPB/Info.plist")) · $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APPB/Info.plist")"
+          echo "IPA=$IPA" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AquaPath-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/firma/ipa/*.ipa
+          retention-days: 7
+      - id: subir
+        name: Subir a App Store Connect
+        run: |
+          sed 's#<string>export</string>#<string>upload</string>#' "$F/exportar.plist" > "$F/subir.plist"
+          if xcodebuild -exportArchive -archivePath "$F/AquaPath.xcarchive" -exportOptionsPlist "$F/subir.plist" -exportPath "$F/subida" \
+               -allowProvisioningUpdates -authenticationKeyPath "$CLAVE" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$F/subir.log" 2>&1; then
+            tail -6 "$F/subir.log"
+          else
+            tail -40 "$F/subir.log"
+            echo "Reintento con altool…"
+            xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          fi
+      - name: Revocar el certificado si no se ha llegado a subir
+        if: ${{ always() && steps.cert.outputs.cert_id != '' && steps.subir.outcome != 'success' }}
+        env:
+          CERT_ID: ${{ steps.cert.outputs.cert_id }}
+          PERFIL_ID: ${{ steps.perfil.outputs.perfil_id }}
+        run: node .github/scripts/asc.mjs limpiar
+      - name: Borrar llavero y claves del ejecutor
         if: always()
-        run: rm -rf "$RUNNER_TEMP/claves"
+        run: |
+          security delete-keychain "$KC" 2>/dev/null || true
+          rm -rf "$F" ~/.appstoreconnect
+
+  testflight:
+    name: Esperar el procesado y publicar en TestFlight (interno)
+    needs: firmar
+    if: ${{ always() && needs.firmar.outputs.subido == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: esperar
+        name: Esperar a que Apple procese la compilación
+        env:
+          ESPERA_MIN: 60
+        run: node .github/scripts/asc.mjs esperar "$GITHUB_RUN_NUMBER"
+      - id: probadores
+        name: Grupo interno de TestFlight
+        env:
+          BUILD_ID: ${{ steps.esperar.outputs.build_id }}
+        run: node .github/scripts/asc.mjs probadores
+      - name: Revocar el certificado temporal
+        if: ${{ always() && steps.esperar.outputs.procesando != 'true' }}
+        env:
+          CERT_ID: ${{ needs.firmar.outputs.cert_id }}
+          PERFIL_ID: ${{ needs.firmar.outputs.perfil_id }}
+        run: node .github/scripts/asc.mjs limpiar
