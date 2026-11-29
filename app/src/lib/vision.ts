@@ -28,12 +28,36 @@ export interface DeteccionLocal {
 
 let detector: ObjectDetector | null = null
 let delegado: 'GPU' | 'CPU' | null = null
+let iniciando: Promise<'GPU' | 'CPU'> | null = null
+
+/** GPU por software (SwiftShader, llvmpipe: emuladores, máquinas sin gráfica): ahí la CPU va mejor y no congela la pantalla. */
+function gpuPorSoftware(): boolean {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') as WebGL2RenderingContext | null
+    if (!gl) return true
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const nombre = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return /swiftshader|llvmpipe|software|basic render/i.test(nombre)
+  } catch {
+    return true
+  }
+}
 
 const url = (ruta: string) => new URL(ruta, document.baseURI).href
 
-/** Prepara el detector. Prueba la GPU (WebGL) y, si no hay, la CPU; `soloCpu` cuando la GPU resulta lenta. */
-export async function iniciarDetector(soloCpu = false): Promise<'GPU' | 'CPU'> {
-  if (detector && delegado && (!soloCpu || delegado === 'CPU')) return delegado
+/**
+ * Prepara el detector (una sola vez aunque se pida a la vez desde la precarga y desde «Empezar»). Prueba la GPU
+ * (WebGL) y, si no hay o es por software, la CPU; `soloCpu` cuando la GPU resulta lenta.
+ */
+export function iniciarDetector(soloCpu = false): Promise<'GPU' | 'CPU'> {
+  if (detector && delegado && (!soloCpu || delegado === 'CPU')) return Promise.resolve(delegado)
+  if (iniciando && !soloCpu) return iniciando
+  iniciando = crearDetector(soloCpu || gpuPorSoftware()).finally(() => (iniciando = null))
+  return iniciando
+}
+
+async function crearDetector(soloCpu: boolean): Promise<'GPU' | 'CPU'> {
   cerrarDetector()
   const { FilesetResolver, ObjectDetector } = await import('@mediapipe/tasks-vision')
   const fileset = await FilesetResolver.forVisionTasks(url('./mediapipe/wasm'))
@@ -70,14 +94,27 @@ export function calentarDetector() {
   }
 }
 
+/** El modelo trabaja a 320 px: se le da el fotograma ya reducido (convertir el de 720p entero cuesta CPU). */
+const reducido = document.createElement('canvas')
+
 export function detectar(video: HTMLVideoElement, ahora: number): DeteccionLocal[] {
-  if (!detector) return []
-  const r = detector.detectForVideo(video, ahora)
+  if (!detector || !video.videoWidth) return []
+  const escala = Math.min(1, 320 / Math.max(video.videoWidth, video.videoHeight))
+  const ancho = Math.round(video.videoWidth * escala)
+  const alto = Math.round(video.videoHeight * escala)
+  if (reducido.width !== ancho || reducido.height !== alto) {
+    reducido.width = ancho
+    reducido.height = alto
+  }
+  reducido.getContext('2d')?.drawImage(video, 0, 0, ancho, alto)
+  const r = detector.detectForVideo(reducido, ahora)
+  const k = 1 / escala
   return r.detections
     .map((d) => {
       const c = d.categories[0]
       const b = d.boundingBox
-      return c && b ? { clase: c.categoryName, confianza: c.score, caja: [b.originX, b.originY, b.width, b.height] as [number, number, number, number] } : null
+      // Las cajas vuelven a las coordenadas del vídeo original.
+      return c && b ? { clase: c.categoryName, confianza: c.score, caja: [b.originX * k, b.originY * k, b.width * k, b.height * k] as [number, number, number, number] } : null
     })
     .filter((d): d is DeteccionLocal => Boolean(d && CLASES[d.clase]))
 }

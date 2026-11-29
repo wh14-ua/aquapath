@@ -324,6 +324,16 @@ describe('escáner en directo: hallazgos sin duplicados', () => {
     expect(r.hallazgos).toHaveLength(1)
     expect(r.hallazgos[0].vistas).toBe(6)
   })
+  it('una zanja vista a 18 m de la última vista es la misma; un escalón a 18 m, otro distinto', async () => {
+    const { consolidar } = await import('../src/lib/escaneo')
+    const a18 = 18 / 111320
+    let z = consolidar([], av('zanja', [-0.49, 38.34], 90), () => 'z1')
+    z = consolidar(z.hallazgos, av('zanja', [-0.49, 38.34 + a18], 90), () => 'z2')
+    expect(z.hallazgos).toHaveLength(1)
+    let e = consolidar([], av('escalon', [-0.49, 38.34], 90), () => 'e1')
+    e = consolidar(e.hallazgos, av('escalon', [-0.49, 38.34 + a18], 90), () => 'e2')
+    expect(e.hallazgos).toHaveLength(2)
+  })
   it('las barreras del mismo fotograma van juntas en un aviso; sin posición no se agrupan', async () => {
     const { agruparParaEnviar, consolidar, centroDe } = await import('../src/lib/escaneo')
     let n = 0

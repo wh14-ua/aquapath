@@ -106,15 +106,20 @@ export interface Avistamiento {
 
 const ORDEN: Record<Gravedad, number> = { aviso: 0, dificulta: 1, bloquea: 2 }
 
+/** Barreras que ocupan un tramo (una zanja, una valla, la acera cortada, las máquinas): se ven desde lejos y desde muchos sitios. */
+const EXTENSAS: CategoriaBarrera[] = ['zanja', 'valla', 'acera_cortada', 'maquinaria', 'senalizacion_insuficiente', 'sin_paso_alternativo', 'estrechamiento']
+/** Distancia máxima entre vistas para que sean la misma barrera: 20 m las extensas, 12 m las puntuales (un escalón, un bordillo). */
+export const radioMismo = (c: CategoriaBarrera) => (EXTENSAS.includes(c) ? 20 : 12)
+
 /**
- * Misma barrera si es del mismo tipo, vista desde menos de 12 m y mirando más o menos hacia el mismo lado que la
- * primera vez o que la última: así, al recorrer una valla o una zanja larga, no se parte en trozos cada 12 m.
+ * Misma barrera si es del mismo tipo, vista desde cerca (radioMismo) y mirando más o menos hacia el mismo lado que la
+ * primera vez o que la última: así, al recorrer una valla o una zanja larga, no se parte en trozos.
  */
 export function mismoHallazgo(h: Hallazgo, a: Avistamiento): boolean {
   if (h.categoria !== a.barrera.categoria) return false
   if (a.posicion) {
     const cerca = [h.posicion, h.ultimaPosicion].filter((p): p is LonLat => p != null)
-    if (cerca.length && cerca.every((p) => distanciaM(p, a.posicion!) > 12)) return false
+    if (cerca.length && cerca.every((p) => distanciaM(p, a.posicion!) > radioMismo(h.categoria))) return false
   }
   if (a.rumbo != null) {
     const rumbos = [h.rumbo, h.ultimoRumbo].filter((r): r is number => r != null)
