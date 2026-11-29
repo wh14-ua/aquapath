@@ -104,6 +104,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const [avisoGps, setAvisoGps] = useState<string | null>(null)
   const vigiaGps = useRef(VIGIA_GPS_INICIAL)
   const ultimaNovedad = useRef(0)
+  const ultimoPeligro = useRef(0)
 
   const origen: LonLat | null = origenManual ?? gps.posicion?.punto ?? null
   const ruta: Ruta | undefined = resultado?.rutas[elegida]
@@ -335,9 +336,12 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       setEstado('ruta')
       if (perfil.voz) void decirTras('No encontramos otro camino. No sigas por la ruta de antes. Pide ayuda al personal de la obra o elige otro destino.')
     } else {
-      // Al salirse de la ruta y sin poder calcular otra (sin conexión): se sigue con la de antes y se dice.
+      // Al salirse de la ruta y sin poder calcular otra (sin conexión): se sigue con la de antes y se dice,
+      // sin borrar un aviso de peligro cercano que se esté mostrando.
+      const texto = 'No hemos podido calcular otra ruta. Vuelve a la ruta marcada.'
       setErrorRuta(null)
-      setMensaje({ texto: 'No hemos podido calcular otra ruta. Vuelve a la ruta marcada.', tipo: 'alerta' })
+      const conPeligro = Date.now() - ultimoPeligro.current < 8000
+      setMensaje((m) => (conPeligro && m?.tipo === 'alerta' ? { texto: `${m.texto} ${texto}`, tipo: 'alerta' } : { texto, tipo: 'alerta' }))
       if (perfil.voz) void decirTras('No hemos podido calcular otra ruta. Vuelve a la ruta marcada.')
     }
   }
@@ -452,11 +456,31 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       if (perfil.voz) void decir(`Has llegado a ${destino.nombre}.`)
       return
     }
+    // Avisos de obstáculos cercanos, una sola vez cada uno. Van primero: ni el desvío ni el paso siguiente los tapan.
+    let peligro = false
+    for (const a of ruta.avisos) {
+      if (!a.posicion || !a.obstaculoId || avisados.current.has(a.obstaculoId)) continue
+      let texto: string | null = null
+      if (a.tipo === 'evitado') {
+        // La ruta lo esquiva, pero si la persona se acerca igualmente (se ha saltado el desvío), se le dice.
+        const o = datos.obstaculos.find((x) => x.id === a.obstaculoId)
+        if (o && distanciaM(aqui, a.posicion) <= 25) texto = `Atención: ${NOMBRE_CATEGORIA[o.categoria].toLowerCase()} a menos de 25 metros.`
+      } else if (distanciaM(aqui, a.posicion) < 40) texto = a.texto
+      if (!texto) continue
+      avisados.current.add(a.obstaculoId)
+      peligro = true
+      ultimoPeligro.current = Date.now()
+      setMensaje({ texto, tipo: 'alerta' })
+      void vibrar('peligro')
+      if (perfil.voz) void decir(texto.startsWith('Atención') ? texto : `Atención: ${texto}.`)
+    }
     const fuera = distanciaALineaM(aqui, ruta.geometria) > Math.max(30, gps.posicion.precisionM)
     if (fuera && !calculando && Date.now() - ultimoRecalculo.current > 15_000) {
       ultimoRecalculo.current = Date.now()
-      setMensaje({ texto: 'Te has salido de la ruta. Buscando otra desde aquí…', tipo: 'alerta' })
-      if (perfil.voz) void decir('Te has salido de la ruta. Buscando otra.')
+      if (!peligro) {
+        setMensaje({ texto: 'Te has salido de la ruta. Buscando otra desde aquí…', tipo: 'alerta' })
+        if (perfil.voz) void decir('Te has salido de la ruta. Buscando otra.')
+      }
       void recalcularEnMarcha(aqui, 'vale', 'Nueva ruta desde aquí.')
       return
     }
@@ -467,28 +491,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       setPasoActual(mejor)
       const paso = ruta.pasos[mejor]
       void vibrar('toque')
-      if (perfil.voz) void decir(tiene(perfil, 'lectura_facil') ? paso.facil : paso.instruccion)
-    }
-    // Avisos de obstáculos cercanos, una sola vez cada uno.
-    for (const a of ruta.avisos) {
-      if (!a.posicion || !a.obstaculoId || avisados.current.has(a.obstaculoId)) continue
-      if (a.tipo === 'evitado') {
-        // La ruta lo esquiva, pero si la persona se acerca igualmente (se ha saltado el desvío), se le dice.
-        const o = datos.obstaculos.find((x) => x.id === a.obstaculoId)
-        if (!o || distanciaM(aqui, a.posicion) > 25) continue
-        avisados.current.add(a.obstaculoId)
-        const texto = `Atención: ${NOMBRE_CATEGORIA[o.categoria].toLowerCase()} a menos de 25 metros.`
-        setMensaje({ texto, tipo: 'alerta' })
-        void vibrar('peligro')
-        if (perfil.voz) void decir(texto)
-        continue
-      }
-      if (distanciaM(aqui, a.posicion) < 40) {
-        avisados.current.add(a.obstaculoId)
-        setMensaje({ texto: a.texto, tipo: 'alerta' })
-        void vibrar('peligro')
-        if (perfil.voz) void decir(`Atención: ${a.texto}.`)
-      }
+      if (perfil.voz) void (peligro ? decirTras : decir)(tiene(perfil, 'lectura_facil') ? paso.facil : paso.instruccion)
     }
   }, [gps.posicion, estado])
 
