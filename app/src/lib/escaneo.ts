@@ -1,0 +1,161 @@
+// Lógica del escáner en directo (sin dependencias del navegador, con pruebas):
+// cuándo mandar un fotograma a la IA, cómo consolidar lo que ve sin duplicados y qué parte falta por mirar.
+import { distanciaM } from './obstaculos'
+import type { BarreraDetectada, CategoriaBarrera, Caja, Gravedad, LonLat, Necesidad } from './tipos'
+
+// ---------- selección adaptativa de fotogramas para la IA en la nube ----------
+
+export interface EstadoMuestreo {
+  ahora: number
+  /** Momento del último fotograma enviado (0 si ninguno). */
+  ultimoEnvio: number
+  enVuelo: number
+  /** Envíos en los últimos 60 s. */
+  enviosMinuto: number
+  nitidez: number
+  /** Nitidez mediana reciente: el fotograma tiene que estar a la altura de lo habitual en esa escena. */
+  nitidezMediana: number
+  brillo: number
+  /** Diferencia media con el fotograma anterior (0–255): moverse deprisa emborrona. */
+  movimiento: number
+  /** Diferencia con el último fotograma enviado (0–255): ¿la escena es nueva? */
+  novedad: number
+  /** Proporción de píxeles amarillo/naranja de balizamiento. */
+  colorObra: number
+  rumbo: number | null
+  rumboUltimo: number | null
+  posicion: LonLat | null
+  posicionUltima: LonLat | null
+}
+
+export const MUESTREO = {
+  intervaloMinMs: 3500,
+  maxPorMinuto: 10,
+  brilloMin: 35,
+  movimientoMax: 28,
+  giroMin: 30,
+  desplazamientoMinM: 6,
+  novedadMin: 22,
+  colorObraMin: 0.035,
+  repasoMs: 20000,
+}
+
+export const difAngulo = (a: number, b: number) => {
+  const d = Math.abs(((a - b) % 360) + 360) % 360
+  return d > 180 ? 360 - d : d
+}
+
+/** ¿Merece la pena gastar una llamada a la IA en este fotograma? Siempre se dice por qué. */
+export function decidirEnvio(e: EstadoMuestreo, m = MUESTREO): { enviar: boolean; motivo: string } {
+  if (e.enVuelo > 0) return { enviar: false, motivo: 'esperando a la IA' }
+  if (e.enviosMinuto >= m.maxPorMinuto) return { enviar: false, motivo: 'límite de coste por minuto' }
+  if (e.ultimoEnvio && e.ahora - e.ultimoEnvio < m.intervaloMinMs) return { enviar: false, motivo: 'demasiado pronto' }
+  if (e.brillo < m.brilloMin) return { enviar: false, motivo: 'poca luz' }
+  if (e.movimiento > m.movimientoMax || (e.nitidezMediana > 0 && e.nitidez < 0.6 * e.nitidezMediana)) return { enviar: false, motivo: 'imagen movida' }
+  if (!e.ultimoEnvio) return { enviar: true, motivo: 'primer fotograma' }
+  if (e.rumbo != null && e.rumboUltimo != null && difAngulo(e.rumbo, e.rumboUltimo) >= m.giroMin) return { enviar: true, motivo: 'nueva dirección' }
+  if (e.posicion && e.posicionUltima && distanciaM(e.posicion, e.posicionUltima) >= m.desplazamientoMinM) return { enviar: true, motivo: 'te has movido' }
+  if (e.novedad >= m.novedadMin) return { enviar: true, motivo: 'escena nueva' }
+  if (e.colorObra >= m.colorObraMin && e.ahora - e.ultimoEnvio > 2 * m.intervaloMinMs) return { enviar: true, motivo: 'balizamiento a la vista' }
+  if (e.ahora - e.ultimoEnvio >= m.repasoMs) return { enviar: true, motivo: 'repaso periódico' }
+  return { enviar: false, motivo: 'nada nuevo' }
+}
+
+// ---------- consolidación de hallazgos (sin incidencias duplicadas) ----------
+
+export interface Hallazgo {
+  id: string
+  categoria: CategoriaBarrera
+  gravedad: Gravedad
+  necesidades: Necesidad[]
+  confianza: number
+  descripcion: string
+  recomendacion: string
+  evidencia: { inspeccionId: string | null; fotoUrl: string | null; caja: Caja | null }
+  /** Posición del móvil cuando se vio (aproximada: no es la posición exacta del obstáculo). */
+  posicion: LonLat | null
+  rumbo: number | null
+  vistas: number
+  primera: number
+  ultima: number
+  backendId: string | null
+  sync: 'local' | 'enviando' | 'enviado' | 'error'
+}
+
+export interface Avistamiento {
+  barrera: BarreraDetectada
+  inspeccionId: string | null
+  fotoUrl: string | null
+  posicion: LonLat | null
+  rumbo: number | null
+  hora: number
+}
+
+const ORDEN: Record<Gravedad, number> = { aviso: 0, dificulta: 1, bloquea: 2 }
+
+/** Misma barrera si es del mismo tipo, vista desde menos de 12 m y mirando más o menos hacia el mismo lado. */
+export function mismoHallazgo(h: Hallazgo, a: Avistamiento): boolean {
+  if (h.categoria !== a.barrera.categoria) return false
+  if (h.posicion && a.posicion && distanciaM(h.posicion, a.posicion) > 12) return false
+  if (h.rumbo != null && a.rumbo != null && difAngulo(h.rumbo, a.rumbo) > 70) return false
+  return true
+}
+
+export function consolidar(hallazgos: Hallazgo[], a: Avistamiento, nuevoId: () => string): { hallazgos: Hallazgo[]; nuevo: boolean; hallazgo: Hallazgo } {
+  const i = hallazgos.findIndex((h) => mismoHallazgo(h, a))
+  const b = a.barrera
+  if (i < 0) {
+    const h: Hallazgo = {
+      id: nuevoId(),
+      categoria: b.categoria,
+      gravedad: b.gravedad,
+      necesidades: [...b.necesidades],
+      confianza: b.confianza,
+      descripcion: b.descripcion,
+      recomendacion: b.recomendacion,
+      evidencia: { inspeccionId: a.inspeccionId, fotoUrl: a.fotoUrl, caja: b.caja },
+      posicion: a.posicion,
+      rumbo: a.rumbo,
+      vistas: 1,
+      primera: a.hora,
+      ultima: a.hora,
+      backendId: null,
+      sync: 'local',
+    }
+    return { hallazgos: [...hallazgos, h], nuevo: true, hallazgo: h }
+  }
+  const viejo = hallazgos[i]
+  const mejor = b.confianza > viejo.confianza
+  const h: Hallazgo = {
+    ...viejo,
+    gravedad: ORDEN[b.gravedad] > ORDEN[viejo.gravedad] ? b.gravedad : viejo.gravedad,
+    necesidades: [...new Set([...viejo.necesidades, ...b.necesidades])],
+    confianza: Math.max(viejo.confianza, b.confianza),
+    descripcion: mejor ? b.descripcion : viejo.descripcion,
+    recomendacion: mejor && b.recomendacion ? b.recomendacion : viejo.recomendacion,
+    evidencia: mejor ? { inspeccionId: a.inspeccionId, fotoUrl: a.fotoUrl, caja: b.caja } : viejo.evidencia,
+    vistas: viejo.vistas + 1,
+    ultima: a.hora,
+  }
+  return { hallazgos: hallazgos.map((x, k) => (k === i ? h : x)), nuevo: false, hallazgo: h }
+}
+
+/** Se envía al panel cuando hay base suficiente: visto dos veces, muy claro o que bloquea. Una sola vez. */
+export const listoParaEnviar = (h: Hallazgo) => !h.backendId && h.sync !== 'enviando' && (h.vistas >= 2 || h.confianza >= 0.8 || h.gravedad === 'bloquea')
+
+// ---------- cobertura: hacia dónde se ha mirado ----------
+
+export const SECTORES = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'] as const
+
+export const sectorDe = (rumbo: number) => Math.round((((rumbo % 360) + 360) % 360) / 45) % 8
+
+export function faltan(cubiertos: Set<number>): string[] {
+  return SECTORES.filter((_, i) => !cubiertos.has(i)) as unknown as string[]
+}
+
+// ---------- coste ----------
+
+/** Coste estimado de una llamada de análisis (dólares), con precios de pago de Gemini Flash: ≈1.900 tokens de entrada y ≈800 de salida. */
+export const COSTE_POR_FOTOGRAMA_USD = 0.0034
+
+export const costeMinuto = (enviados: number, duracionMs: number) => (duracionMs > 0 ? (enviados * COSTE_POR_FOTOGRAMA_USD) / (duracionMs / 60000) : 0)

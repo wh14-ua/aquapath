@@ -242,3 +242,64 @@ describe('veredicto de «¿Puedo pasar por aquí?»', () => {
     expect(veredicto(analisis([escalon], true), perfil(['audicion'])).clase).toBe('bien')
   })
 })
+
+describe('escáner en directo: cuándo gastar una llamada a la IA', () => {
+  const base = { ahora: 100_000, ultimoEnvio: 90_000, enVuelo: 0, enviosMinuto: 3, nitidez: 100, nitidezMediana: 100, brillo: 120, movimiento: 5, novedad: 5, colorObra: 0, rumbo: 10, rumboUltimo: 10, posicion: [-0.49, 38.34] as [number, number], posicionUltima: [-0.49, 38.34] as [number, number] }
+  it('no envía si nada ha cambiado, y sí al girar 30° o más', async () => {
+    const { decidirEnvio } = await import('../src/lib/escaneo')
+    expect(decidirEnvio(base).enviar).toBe(false)
+    expect(decidirEnvio({ ...base, rumbo: 45 })).toEqual({ enviar: true, motivo: 'nueva dirección' })
+  })
+  it('respeta el límite de coste por minuto, la luz y las imágenes movidas', async () => {
+    const { decidirEnvio } = await import('../src/lib/escaneo')
+    expect(decidirEnvio({ ...base, rumbo: 90, enviosMinuto: 10 }).motivo).toBe('límite de coste por minuto')
+    expect(decidirEnvio({ ...base, rumbo: 90, brillo: 10 }).motivo).toBe('poca luz')
+    expect(decidirEnvio({ ...base, rumbo: 90, movimiento: 60 }).motivo).toBe('imagen movida')
+  })
+  it('una sola llamada en vuelo y un mínimo de 3,5 s entre envíos', async () => {
+    const { decidirEnvio } = await import('../src/lib/escaneo')
+    expect(decidirEnvio({ ...base, rumbo: 90, enVuelo: 1 }).enviar).toBe(false)
+    expect(decidirEnvio({ ...base, rumbo: 90, ultimoEnvio: 98_000 }).motivo).toBe('demasiado pronto')
+  })
+})
+
+describe('escáner en directo: hallazgos sin duplicados', () => {
+  const barrera = (categoria: any, confianza = 0.7): any => ({ categoria, descripcion: categoria, caja: [100, 100, 500, 500], gravedad: 'dificulta', necesidades: ['silla_ruedas'], confianza, evidencia: 'observado', anchuraLibreCm: null, metodoMedida: 'desconocida', recomendacion: 'r' })
+  const av = (categoria: string, posicion: [number, number], rumbo: number, confianza?: number): any => ({ barrera: barrera(categoria, confianza), inspeccionId: 'i', fotoUrl: null, posicion, rumbo, hora: 1 })
+  it('la misma valla vista dos veces desde cerca es un solo hallazgo con dos vistas', async () => {
+    const { consolidar } = await import('../src/lib/escaneo')
+    let n = 0
+    const id = () => `h${++n}`
+    let r = consolidar([], av('valla', [-0.49, 38.34], 10), id)
+    r = consolidar(r.hallazgos, av('valla', [-0.49002, 38.34001], 25), id)
+    expect(r.hallazgos).toHaveLength(1)
+    expect(r.hallazgos[0].vistas).toBe(2)
+    expect(r.nuevo).toBe(false)
+  })
+  it('otra categoría, o la misma a 50 m, o mirando al lado contrario, son hallazgos distintos', async () => {
+    const { consolidar } = await import('../src/lib/escaneo')
+    let n = 0
+    const id = () => `h${++n}`
+    let r = consolidar([], av('valla', [-0.49, 38.34], 10), id)
+    r = consolidar(r.hallazgos, av('zanja', [-0.49, 38.34], 10), id)
+    r = consolidar(r.hallazgos, av('valla', [-0.4905, 38.34], 10), id)
+    r = consolidar(r.hallazgos, av('valla', [-0.49, 38.34], 190), id)
+    expect(r.hallazgos).toHaveLength(4)
+  })
+  it('se envía al panel una sola vez, cuando hay base suficiente', async () => {
+    const { consolidar, listoParaEnviar } = await import('../src/lib/escaneo')
+    let n = 0
+    const id = () => `h${++n}`
+    let r = consolidar([], av('valla', [-0.49, 38.34], 10, 0.6), id)
+    expect(listoParaEnviar(r.hallazgos[0])).toBe(false)
+    r = consolidar(r.hallazgos, av('valla', [-0.49, 38.34], 12, 0.6), id)
+    expect(listoParaEnviar(r.hallazgos[0])).toBe(true)
+    expect(listoParaEnviar({ ...r.hallazgos[0], backendId: 'x' })).toBe(false)
+  })
+  it('cobertura: dice qué direcciones faltan por mirar', async () => {
+    const { faltan, sectorDe } = await import('../src/lib/escaneo')
+    expect(sectorDe(359)).toBe(0)
+    expect(sectorDe(92)).toBe(2)
+    expect(faltan(new Set([0, 1, 2, 3, 4, 5]))).toEqual(['oeste', 'noroeste'])
+  })
+})
