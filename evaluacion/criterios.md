@@ -136,3 +136,49 @@ Pesos oficiales: **30 %** impacto en accesibilidad e inclusión · **25 %** inno
 3. Cada nota lleva su evidencia: archivo y línea, captura, métrica o petición con su respuesta.
 4. Defectos con prioridad: **P0** bloquea o pone en riesgo · **P1** rompe una tarea principal o un criterio de rechazo · **P2** fricción importante · **P3** pulido. Cada uno con pasos para reproducirlo y la pista de archivo y línea.
 5. Nunca imprimen ni escriben el código de gestión. Todo dato que creen lleva «[PRUEBA AUTOMÁTICA]» y lo descartan al terminar (acción `rechazar` de la función `control`).
+
+## 7. Escáner en directo e iPhone: comprobaciones obligatorias
+
+> **Añadido por el juez a petición expresa del usuario (29/11/2026).** El usuario pidió por escrito que estas comprobaciones pasen a ser obligatorias para el juez. Se añaden sin tocar ni rebajar nada de las secciones 1 a 6: **no cambian los pesos** de la sección 2; su resultado es evidencia para las categorías 2, 4, 7, 8, 9, 10 y 11, y sus condiciones de rechazo (7.3) **se suman** a las de la sección 4 (con el mismo efecto: RECHAZADO y total limitado a 59). Se fijaron antes de medir el escáner de la tercera ronda; quien construye no las cambia.
+
+### 7.1 Cómo se mide el escáner en directo
+- Guion del juez `evaluacion/escaner.mjs`: Chrome real (`/usr/bin/google-chrome`, sin pantalla) con cámara simulada (`--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<vídeo.y4m>`), móvil de 390×844, GPS fijo dentro de Alicante y lejos de las obras de la demo, contra la web compilada y el backend desplegado. La página expone sus métricas en `window.__escaner`; el guion las contrasta con lo que mide por su cuenta (avance de `video.currentTime`, filas en `obstaculos_mapa`, respuestas de la función `ia` y capturas).
+- **Vídeos**: solo los independientes de `evaluacion/videos/` (ver `FUENTES.md`), que no deben haberse usado para ajustar nada, y si es posible uno más que quien construye no haya visto nunca. Al menos **90 s de escaneo por vídeo** (el vídeo se repite en bucle: lo que se vuelva a ver no es nuevo).
+- **Etiquetas**: el juez mira fotogramas de cada vídeo (uno cada 2 s como mínimo) y apunta las barreras físicas distintas que se ven y cuáles son **evidentes** (ocupan una parte clara de la imagen durante varios segundos). Con eso:
+  - **Precisión** = hallazgos distintos de la lista final que corresponden a una barrera real del vídeo / hallazgos distintos.
+  - **Exhaustividad** = barreras evidentes detectadas por al menos un hallazgo / barreras evidentes etiquetadas.
+  - **Duplicado** = una entrada (en la lista o en el panel) que corresponde a la misma barrera física y la misma categoría que otra de la misma sesión.
+- Lo que solo se puede medir en un móvil físico (fps con la GPU del móvil, batería, temperatura, brújula y giroscopio reales) cuenta como **no verificado** (0) mientras no haya registro de un móvil real (vídeo o capturas con hora, modelo y versión).
+- Todo lo que el escáner cree en el panel se descarta al acabar (`control`, acción `rechazar`, nota «[PRUEBA AUTOMÁTICA]»).
+
+### 7.2 Comprobaciones, medida y umbral
+
+| # | Comprobación | Cómo se mide | Umbral para darla por buena |
+|---|---|---|---|
+| E1 | La cámara permanece activa durante todo el escaneo | `video.currentTime` muestreado cada 5 s; pista de vídeo `readyState === 'live'` hasta «Terminar»; después de «Terminar», pista parada | Avanza ≥ 3 s en cada intervalo de 5 s durante todo el escaneo; la pista sigue viva hasta «Terminar» y se libera al terminar |
+| E2 | El análisis se ejecuta mientras la cámara está abierta | Hora de cada envío a la IA y de cada respuesta frente a la hora de «Empezar» y «Terminar»; fotogramas de la visión local | Primer envío a la IA ≤ 10 s después de «Empezar»; con la IA disponible, al menos una respuesta cada 20 s de media con la cámara abierta; la visión local procesa fotogramas de forma continua (fps > 0 en cada muestra) |
+| E3 | Aparecen detecciones nuevas sin acción manual | Ningún toque entre «Empezar» y la lectura; crecimiento de la lista de hallazgos | En un vídeo con obra evidente, ≥ 1 hallazgo en los primeros 30 s y la lista crece sola |
+| E4 | El resultado se actualiza al cambiar de perspectiva | (a) Mover el GPS ≥ 6 m; (b) girar el rumbo ≥ 30° (eventos de orientación simulados); (c) cambio de escena en el propio vídeo | En (a) y (b), nuevo análisis ≤ 15 s después del cambio y la pantalla lo refleja (último fotograma analizado, cobertura o plano); en (c), envíos por «escena nueva» |
+| E5 | No se generan incidencias duplicadas de forma continua | Entradas del panel creadas por la sesión en la primera y en la segunda mitad de un escaneo ≥ 90 s; duplicados según 7.1 | 0 duplicados en el panel; en la segunda mitad (el vídeo ya se repite), como mucho 1 entrada nueva en el panel |
+| E6 | Se acumula información útil | Lista (categoría, gravedad, a quién afecta, veces visto, estado de envío), cobertura por direcciones, plano del recorrido y resumen final; GPS movido ≥ 20 m durante la prueba | Los tres elementos presentes y coherentes con los datos (p. ej., lo que dice «en el panel» está de verdad en el panel); el plano muestra ≥ 3 posiciones tras moverse ≥ 20 m; sin brújula lo dice |
+| E7 | Los resultados llegan al backend (panel) de forma progresiva | Consulta REST de `obstaculos_mapa` cada 5 s durante el escaneo, con la clave pública | Cada hallazgo que cumple la regla de envío aparece como «detectado» ≤ 15 s después, **antes** de «Terminar»; nada llega como confirmado |
+| E8 | Las detecciones corresponden al contenido visual real | Precisión y exhaustividad de 7.1 por vídeo; cajas sobre la zona correcta en las capturas | Precisión ≥ 70 % y exhaustividad ≥ 60 % en cada vídeo independiente |
+| E9 | La interfaz es profesional y fluida | Capturas a 360 y 390 px, con texto grande y contraste alto; axe; objetivos táctiles; tareas largas del hilo principal (`PerformanceObserver('longtask')`); reloj y estado que se actualizan cada segundo | Sin textos cortados ni solapados; 0 violaciones axe críticas o graves; botones ≥ 48 px; ninguna tarea larga > 1 s y ≤ 35 % del tiempo en tareas largas en el entorno de evaluación; comparación favorable o explicada con Seeing AI, Be My Eyes y Google Lens |
+| E10 | Latencia, batería y coste razonables | Latencia de la IA (captura → respuesta) por fotograma; fotogramas por minuto enviados; fps de la visión local; coste por minuto con los precios publicados del modelo que respondió; batería solo en móvil físico | Latencia mediana ≤ 8 s y p90 ≤ 15 s; ≥ 90 % de los fotogramas enviados con respuesta; entre 4 y 10 fotogramas por minuto; ≤ 0,05 $ por minuto; fps local ≥ 1 en el entorno de evaluación sin GPU y ≥ 5 en un móvil real (si no hay móvil real: no verificado) |
+
+### 7.3 Rechazo automático del escáner (se suma a la sección 4)
+| Condición | Cómo se comprueba |
+|---|---|
+| Cámara que se congela | En cualquier escaneo, `video.currentTime` avanza < 1 s en un intervalo de 5 s con el escáner activo, o la pista de vídeo termina antes de «Terminar» |
+| Análisis que no corre con la cámara abierta | Ninguna respuesta de la IA mientras la cámara está abierta (solo al terminar o tras pulsar algo), con la IA disponible |
+| Ninguna detección en un vídeo con obra evidente | 0 hallazgos en ≥ 90 s de un vídeo independiente con vallas, zanja o maquinaria evidentes |
+| Duplicados continuos | La misma barrera física crea ≥ 3 entradas de la misma categoría en el panel en una sesión, o en la segunda mitad del escaneo siguen apareciendo ≥ 2 entradas nuevas que son duplicados |
+| Datos que no llegan al panel | Con el backend en marcha, ningún hallazgo que cumple la regla de envío aparece en `obstaculos_mapa` antes de «Terminar», o la app dice «en el panel» de algo que no está |
+| Detecciones inventadas | Precisión < 50 % en cualquier vídeo independiente |
+
+### 7.4 iPhone
+| # | Comprobación | Cómo se mide | Umbral |
+|---|---|---|---|
+| I1 | Enlace de instalación (TestFlight) verificado | Registros del flujo «AquaPath iOS» (`gh run view … --log`): firma con certificado de distribución, subida, procesado de Apple «VALID» y asignación a un grupo de TestFlight; el enlace público (`testflight.apple.com/join/…`), si se anuncia, responde y corresponde a AquaPath | Verificado: compilación más reciente «VALID» y en un grupo, y un enlace o invitación que cualquier persona del jurado pueda usar. Parcial: solo prueba interna (Apple ID del equipo) |
+| I2 | Cámara, GPS, micrófono, escaneo en directo, mapas y accesibilidad (VoiceOver, texto dinámico) en iOS | Registro en un iPhone físico (vídeo o capturas con hora, modelo e iOS) de cada función; las capturas del simulador cuentan solo como **parcial** y solo para lo que se ve en ellas (interfaz, mapa con teselas) | Cada función verificada una a una en un iPhone físico. **Sin iPhone físico: no verificado (0)** en cámara, GPS, micrófono, escaneo en directo y VoiceOver |
+| I3 | Coherencia de lo anunciado | Página de descarga y documentos de entrega frente a lo verificado en I1 e I2 | No se anuncia como disponible para «cualquier iPhone» lo que solo pueden instalar los probadores internos, ni como probado lo que solo se ha visto en el simulador. Si se anuncia una app de iPhone instalable sin ninguna compilación «VALID»: **rechazo por demo falsa** (sección 4) |
