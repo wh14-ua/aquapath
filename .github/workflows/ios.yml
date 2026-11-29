@@ -108,13 +108,24 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl privacy "$UDID" grant location es.aquapath.app || true
           xcrun simctl location "$UDID" set 38.34105,-0.49395
+          # Perfil ya elegido (silla de ruedas) para llegar directamente al mapa.
+          xcrun simctl spawn "$UDID" defaults write es.aquapath.app CapacitorStorage.aquapath.perfil -string '{"necesidades":["silla_ruedas"],"configurado":true}'
           mkdir -p capturas
           xcrun simctl launch "$UDID" es.aquapath.app
-          sleep 25
-          xcrun simctl io "$UDID" screenshot capturas/1-arranque.png
-          sleep 20
-          xcrun simctl io "$UDID" screenshot capturas/2-tras-45s.png
-          xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' --style compact > capturas/registro.txt || true
+          sleep 30
+          xcrun simctl io "$UDID" screenshot capturas/1-mapa.png
+          # Enlaces aquapath:// (los mismos que un QR en la obra): escáner en directo y panel.
+          xcrun simctl openurl "$UDID" "aquapath://scan/directo"
+          sleep 8
+          xcrun simctl io "$UDID" screenshot capturas/2-escaner.png
+          xcrun simctl openurl "$UDID" "aquapath://scan"
+          sleep 6
+          xcrun simctl io "$UDID" screenshot capturas/3-scan.png
+          xcrun simctl openurl "$UDID" "aquapath://control"
+          sleep 6
+          xcrun simctl io "$UDID" screenshot capturas/4-panel.png
+          xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "App"' --style compact > capturas/registro.txt || true
+          grep -iE "error|exception|unhandled" capturas/registro.txt | grep -viE "xpc|boardservices|webprivacy|runningboard|extensionkit" | head -20 || true
       - uses: actions/upload-artifact@v4
         with:
           name: ios-simulador
