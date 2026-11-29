@@ -355,6 +355,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
         posicion={gps.posicion}
         destino={destino?.posicion}
         seguir={estado === 'navegando'}
+        margenInferior={estado === 'navegando' ? 0.3 : hojaPlegada ? 0.26 : 0.5}
         resumen={resumenMapa}
         centrarEn={centrarEn}
         alTocar={(pt) => {
@@ -463,7 +464,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
               </button>
             </div>
             <p className="nota" style={{ marginTop: '0.8rem' }}>
-              Tus rutas: {resumenPerfil(perfil)}. <button className="boton fantasma" style={{ minHeight: 44, padding: '0 0.3rem' }} onClick={p.abrirPerfil}>Cambiar</button>
+              Tus rutas: {resumenPerfil(perfil)}. <button className="boton fantasma" style={{ padding: '0 0.5rem' }} onClick={p.abrirPerfil}>Cambiar</button>
             </p>
             <h2 style={{ marginTop: '0.6rem' }}>Cerca de ti</h2>
             {datos.error && <p className="alerta">{datos.error}</p>}
@@ -482,9 +483,11 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 </li>
               ))}
             </ul>
-            <p className="nota" style={{ marginTop: '1rem' }}>
-              ¿Trabajas en la obra? <a href="#/scan">Inspeccionar</a> · <a href="#/control">Panel de gestión</a>
-            </p>
+            <div className="fila" style={{ marginTop: '1rem' }}>
+              <span className="nota">¿Trabajas en la obra?</span>
+              <a className="boton fantasma" href="#/scan">Inspeccionar</a>
+              <a className="boton fantasma" href="#/control">Panel de gestión</a>
+            </div>
           </section>
         )}
 
@@ -547,6 +550,13 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 <button className="boton ancho" onClick={() => setEstado('resultados')}>Elegir otro destino</button>
                 <button className="boton ancho" onClick={p.abrirPerfil}>Revisar mis necesidades</button>
               </div>
+            )}
+            {resultado && datos.error && (
+              <p className="alerta" role="alert">
+                {datos.guardadosDe
+                  ? `Sin conexión con AquaPath: la ruta usa las obras y obstáculos conocidos hace ${Math.max(1, Math.round((Date.now() - datos.guardadosDe) / 60000))} min. Puede haber cambios: ve con cuidado.`
+                  : 'No se han podido cargar las obras ni los obstáculos: esta ruta NO los tiene en cuenta. Ve con mucho cuidado o espera a tener conexión.'}
+              </p>
             )}
             {resultado && (
               <div aria-live="polite">

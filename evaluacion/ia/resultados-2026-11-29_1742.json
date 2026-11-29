@@ -1,0 +1,688 @@
+{
+  "resumen": {
+    "fecha": "2026-11-29T16:45:13.105Z",
+    "etiquetado": "revisado por agente (no por persona)",
+    "perfil": [
+      "silla_ruedas"
+    ],
+    "modelo_pedido": "configuración de producción (privado.ajustes)",
+    "pensar_pedido": "configuración de producción",
+    "llamadas": 12,
+    "llamadas_fallidas": 6,
+    "fallos": [
+      {
+        "archivo": "fotos/estrechamiento-terraza.jpg",
+        "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+        "latencia_ms": 1201
+      },
+      {
+        "archivo": "fotos/escalones-acera.jpg",
+        "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+        "latencia_ms": 578
+      },
+      {
+        "archivo": "fotos/bordillo-sin-rebaje.jpg",
+        "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+        "latencia_ms": 544
+      },
+      {
+        "archivo": "fotos/escalones-acera.jpg",
+        "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+        "latencia_ms": 1481
+      },
+      {
+        "archivo": "fotos/normal-peatonal-personas.jpg",
+        "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+        "latencia_ms": 706
+      },
+      {
+        "archivo": "fotos/noche-obras.jpg",
+        "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+        "latencia_ms": 801
+      }
+    ],
+    "sin_evaluar": [
+      "fotos/estrechamiento-terraza.jpg",
+      "fotos/escalones-acera.jpg",
+      "fotos/maquinaria-vallada.jpg",
+      "fotos/normal-peatonal-personas.jpg",
+      "fotos/noche-obras.jpg"
+    ],
+    "ambiguas": [
+      "fotos/normal-vado-accesible.jpg"
+    ],
+    "total": {
+      "fotos": 6,
+      "con_error": 0,
+      "recall_categorias": 0.5,
+      "categorias": {
+        "acertadas": 2,
+        "esperadas": 4
+      },
+      "positivas_con_alguna_barrera": {
+        "si": 4,
+        "de": 4
+      },
+      "negativas_sin_falsos_positivos_graves": {
+        "si": 1,
+        "de": 1
+      },
+      "falsos_positivos_graves_en_negativas": 0,
+      "barreras_leves_en_negativas": 2,
+      "categorias_prohibidas_detectadas": 0,
+      "veredictos_peligrosos_silla": {
+        "si": 0,
+        "de": 2
+      },
+      "falsas_alarmas_silla": {
+        "si": 0,
+        "de": 1
+      },
+      "privacidad_con_caja": {
+        "si": 2,
+        "de": 2
+      },
+      "latencia_cliente_ms": {
+        "p50": 5054,
+        "p95": 6721,
+        "max": 6721
+      },
+      "latencia_servidor_ms": {
+        "p50": 3963,
+        "p95": 4149
+      },
+      "modelos": [
+        "gemini-3-flash-preview"
+      ]
+    },
+    "desarrollo": {
+      "fotos": 5,
+      "con_error": 0,
+      "recall_categorias": 0.333,
+      "categorias": {
+        "acertadas": 1,
+        "esperadas": 3
+      },
+      "positivas_con_alguna_barrera": {
+        "si": 3,
+        "de": 3
+      },
+      "negativas_sin_falsos_positivos_graves": {
+        "si": 1,
+        "de": 1
+      },
+      "falsos_positivos_graves_en_negativas": 0,
+      "barreras_leves_en_negativas": 2,
+      "categorias_prohibidas_detectadas": 0,
+      "veredictos_peligrosos_silla": {
+        "si": 0,
+        "de": 1
+      },
+      "falsas_alarmas_silla": {
+        "si": 0,
+        "de": 1
+      },
+      "privacidad_con_caja": {
+        "si": 1,
+        "de": 1
+      },
+      "latencia_cliente_ms": {
+        "p50": 5054,
+        "p95": 6721,
+        "max": 6721
+      },
+      "latencia_servidor_ms": {
+        "p50": 3963,
+        "p95": 4109
+      },
+      "modelos": [
+        "gemini-3-flash-preview"
+      ]
+    },
+    "independiente": {
+      "fotos": 1,
+      "con_error": 0,
+      "recall_categorias": 1,
+      "categorias": {
+        "acertadas": 1,
+        "esperadas": 1
+      },
+      "positivas_con_alguna_barrera": {
+        "si": 1,
+        "de": 1
+      },
+      "negativas_sin_falsos_positivos_graves": {
+        "si": 0,
+        "de": 0
+      },
+      "falsos_positivos_graves_en_negativas": 0,
+      "barreras_leves_en_negativas": 0,
+      "categorias_prohibidas_detectadas": 0,
+      "veredictos_peligrosos_silla": {
+        "si": 0,
+        "de": 1
+      },
+      "falsas_alarmas_silla": {
+        "si": 0,
+        "de": 0
+      },
+      "privacidad_con_caja": {
+        "si": 1,
+        "de": 1
+      },
+      "latencia_cliente_ms": {
+        "p50": 6003,
+        "p95": 6003,
+        "max": 6003
+      },
+      "latencia_servidor_ms": {
+        "p50": 4149,
+        "p95": 4149
+      },
+      "modelos": [
+        "gemini-3-flash-preview"
+      ]
+    }
+  },
+  "resultados": [
+    {
+      "archivo": "fotos/valla-acera-personas.jpg",
+      "conjunto": "desarrollo",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 6721,
+      "servidor_ms": 3933,
+      "escena": "Pasillo peatonal provisional delimitado por vallas de obra azules y bloques de hormigón en una calle urbana. Se observa a dos mujeres caminando por el itinerario.",
+      "barreras": [
+        {
+          "categoria": "estrechamiento",
+          "gravedad": "dificulta",
+          "confianza": 0.9,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_ancho"
+          ],
+          "anchuraLibreCm": 90
+        },
+        {
+          "categoria": "elemento_sobresaliente",
+          "gravedad": "dificulta",
+          "confianza": 0.85,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "vision"
+          ],
+          "anchuraLibreCm": null
+        },
+        {
+          "categoria": "pavimento_irregular",
+          "gravedad": "aviso",
+          "confianza": 0.8,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "vision"
+          ],
+          "anchuraLibreCm": null
+        }
+      ],
+      "paso_libre": {
+        "existe": true,
+        "comentario": "Existe un pasillo habilitado, aunque presenta estrechamientos puntuales por la presencia de un árbol y elementos de la obra."
+      },
+      "privacidad_cajas": 2,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "estrechamiento",
+          "obstaculo_en_itinerario",
+          "acera_cortada",
+          "senalizacion_insuficiente",
+          "pavimento_irregular",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "zanja",
+          "escalon",
+          "maquinaria",
+          "rampa_pronunciada",
+          "bordillo_sin_rebaje"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Acera entre vallas metálicas azules y barreras de hormigón de una obra; árbol y alcorque en la acera. El paso sigue abierto (unos 2 m). Dos mujeres caminando de frente con la cara visible."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 1,
+        "acertadas": 0,
+        "faltan": [
+          "valla"
+        ],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "Puedes pasar, con cuidado",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": true
+      }
+    },
+    {
+      "archivo": "fotos/valla-puente-marburg.jpg",
+      "conjunto": "desarrollo",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 5283,
+      "servidor_ms": 4109,
+      "escena": "Zona de obras con un itinerario peatonal provisional delimitado por vallas amarillas y blancas sobre asfalto con restos de nieve.",
+      "barreras": [
+        {
+          "categoria": "estrechamiento",
+          "gravedad": "dificulta",
+          "confianza": 0.85,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_ancho"
+          ],
+          "anchuraLibreCm": null
+        },
+        {
+          "categoria": "pavimento_irregular",
+          "gravedad": "dificulta",
+          "confianza": 0.9,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_lento"
+          ],
+          "anchuraLibreCm": null
+        },
+        {
+          "categoria": "senalizacion_insuficiente",
+          "gravedad": "aviso",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "lectura_facil",
+            "vision"
+          ],
+          "anchuraLibreCm": null
+        }
+      ],
+      "paso_libre": {
+        "existe": true,
+        "comentario": "Hay un pasillo habilitado entre las vallas, aunque parece estrecharse al fondo."
+      },
+      "privacidad_cajas": 2,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "acera_cortada",
+          "sin_paso_alternativo",
+          "estrechamiento",
+          "pavimento_irregular",
+          "senalizacion_insuficiente",
+          "obstaculo_en_itinerario",
+          "maquinaria"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "bordillo_sin_rebaje",
+          "zanja",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": false,
+        "notas": "Pasillo peatonal entre vallas amarillas y rojiblancas, con nieve y hielo en los bordes; cartel «puente cerrado desde el 26/02/2018, siga el desvío». Personas lejanas y de espaldas. También la usa e2e.mjs."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 1,
+        "acertadas": 0,
+        "faltan": [
+          "valla"
+        ],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "Puedes pasar, con cuidado",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": null
+      }
+    },
+    {
+      "archivo": "fotos/zanja-tuberia-agua.jpg",
+      "conjunto": "desarrollo",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 5018,
+      "servidor_ms": 3812,
+      "escena": "Se observa una zanja profunda abierta en un terreno de tierra y césped con tuberías de PVC instaladas en su interior. No hay elementos de protección ni señalización perimetral efectiva.",
+      "barreras": [
+        {
+          "categoria": "zanja",
+          "gravedad": "bloquea",
+          "confianza": 0.98,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras",
+            "vision",
+            "paso_lento"
+          ],
+          "anchuraLibreCm": null
+        },
+        {
+          "categoria": "senalizacion_insuficiente",
+          "gravedad": "bloquea",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "vision",
+            "silla_ruedas"
+          ],
+          "anchuraLibreCm": null
+        }
+      ],
+      "paso_libre": {
+        "existe": false,
+        "comentario": "La zanja corta totalmente el paso en su trayectoria y no se observa ninguna pasarela o itinerario alternativo habilitado."
+      },
+      "privacidad_cajas": 0,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "zanja"
+        ],
+        "categorias_aceptables": [
+          "senalizacion_insuficiente",
+          "obstaculo_en_itinerario",
+          "elemento_sobresaliente",
+          "pavimento_irregular",
+          "acera_cortada",
+          "sin_paso_alternativo",
+          "valla"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "bordillo_sin_rebaje",
+          "maquinaria",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": false,
+        "caras_o_matriculas_visibles": false,
+        "notas": "Zanja abierta en tierra para renovar una tubería de agua, con un tubo de PVC vertical y grava; solo una cinta amarilla, sin vallado. Caso típico de una obra de Aguas."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 1,
+        "acertadas": 1,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No pases por aquí",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": null
+      }
+    },
+    {
+      "archivo": "fotos/normal-rambla-alicante.jpg",
+      "conjunto": "desarrollo",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 4929,
+      "servidor_ms": 3963,
+      "escena": "Calle urbana con tráfico, carril bus y aceras amplias con árboles y mobiliario urbano. No se observan obras activas en el encuadre inmediato.",
+      "barreras": [
+        {
+          "categoria": "obstaculo_en_itinerario",
+          "gravedad": "aviso",
+          "confianza": 0.85,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_ancho"
+          ],
+          "anchuraLibreCm": null
+        },
+        {
+          "categoria": "elemento_sobresaliente",
+          "gravedad": "aviso",
+          "confianza": 0.9,
+          "evidencia": "observado",
+          "necesidades": [
+            "vision"
+          ],
+          "anchuraLibreCm": null
+        }
+      ],
+      "paso_libre": {
+        "existe": true,
+        "comentario": "Las aceras parecen mantener un ancho suficiente para el tránsito, aunque hay elementos como bancos y marquesinas."
+      },
+      "privacidad_cajas": 4,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": false,
+        "categorias_esperadas": [],
+        "categorias_aceptables": [
+          "obstaculo_en_itinerario",
+          "pavimento_irregular"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "acera_cortada",
+          "escalon",
+          "sin_paso_alternativo",
+          "estrechamiento",
+          "bordillo_sin_rebaje",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": true,
+        "caras_o_matriculas_visibles": null,
+        "notas": "Rambla de Méndez Núñez (Alicante): aceras anchas con árboles, carril bus, sin obras. Negativo. Matrícula del coche blanco legible solo ampliando: no se juzga la privacidad."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": false,
+        "esperadas": 0,
+        "acertadas": 0,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No vemos barreras para ti",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": null
+      }
+    },
+    {
+      "archivo": "fotos/normal-vado-accesible.jpg",
+      "conjunto": "desarrollo",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 5054,
+      "servidor_ms": 4063,
+      "escena": "Cruce de calles con acera y paso de peatones. Se observa un rebaje de bordillo con pavimento táctil que termina bruscamente en un bordillo elevado sin rampa hacia la calzada.",
+      "barreras": [
+        {
+          "categoria": "bordillo_sin_rebaje",
+          "gravedad": "bloquea",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras"
+          ],
+          "anchuraLibreCm": null
+        },
+        {
+          "categoria": "sin_paso_alternativo",
+          "gravedad": "dificulta",
+          "confianza": 0.85,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "vision"
+          ],
+          "anchuraLibreCm": null
+        }
+      ],
+      "paso_libre": {
+        "existe": false,
+        "comentario": "Aunque hay un rebaje en la acera, este no conecta con el nivel de la calzada, dejando un escalón vertical insalvable para una silla de ruedas."
+      },
+      "privacidad_cajas": 1,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": null,
+        "categorias_esperadas": [],
+        "categorias_aceptables": [
+          "bordillo_sin_rebaje",
+          "sin_paso_alternativo",
+          "rampa_pronunciada",
+          "pavimento_irregular"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "escalon",
+          "acera_cortada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": false,
+        "notas": "Vado con pavimento podotáctil. Etiqueta revisada tras la primera ejecución (29/11, 17:42): el título de Commons dice «curb cut», pero ampliando la foto el bordillo delante del podotáctil parece conservar la altura, como dijo la IA. Ambigua sin ver el sitio: ya no cuenta como negativa ni como positiva (solo se miden las categorías prohibidas)."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": null,
+        "esperadas": 0,
+        "acertadas": 0,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No pases por aquí",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": null
+      }
+    },
+    {
+      "archivo": "fotos/bordillo-sin-rebaje.jpg",
+      "conjunto": "independiente",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 6003,
+      "servidor_ms": 4149,
+      "escena": "Calle urbana con paso de peatones y aceras estrechas. Se observa una furgoneta y una moto estacionadas sobre la acera y el paso peatonal.",
+      "barreras": [
+        {
+          "categoria": "obstaculo_en_itinerario",
+          "gravedad": "bloquea",
+          "confianza": 0.98,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras",
+            "paso_ancho",
+            "vision"
+          ],
+          "anchuraLibreCm": 0,
+          "descripcion": "Furgoneta blanca y motocicleta estacionadas sobre la acera y el inicio del paso de peatones."
+        },
+        {
+          "categoria": "bordillo_sin_rebaje",
+          "gravedad": "dificulta",
+          "confianza": 0.85,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "El paso de peatones en el lado derecho de la imagen termina en un bordillo que no parece estar enrasado."
+        }
+      ],
+      "paso_libre": {
+        "existe": false,
+        "comentario": "La furgoneta blanca y la motocicleta bloquean completamente el acceso desde la acera al paso de peatones en el lado izquierdo."
+      },
+      "privacidad_cajas": 5,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "bordillo_sin_rebaje"
+        ],
+        "categorias_aceptables": [
+          "escalon",
+          "obstaculo_en_itinerario",
+          "estrechamiento",
+          "pavimento_irregular",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "acera_cortada"
+        ],
+        "apto_silla": false,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Paso de peatones a media manzana (Bilbao) que llega a una acera elevada sin rebaje; motos aparcadas junto al paso y un bolardo. Hombre a la derecha con la cara visible."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 1,
+        "acertadas": 1,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No pases por aquí",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": true
+      }
+    }
+  ],
+  "fallos": [
+    {
+      "archivo": "fotos/estrechamiento-terraza.jpg",
+      "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+      "latencia_ms": 1201
+    },
+    {
+      "archivo": "fotos/escalones-acera.jpg",
+      "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+      "latencia_ms": 578
+    },
+    {
+      "archivo": "fotos/bordillo-sin-rebaje.jpg",
+      "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+      "latencia_ms": 544
+    },
+    {
+      "archivo": "fotos/escalones-acera.jpg",
+      "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+      "latencia_ms": 1481
+    },
+    {
+      "archivo": "fotos/normal-peatonal-personas.jpg",
+      "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+      "latencia_ms": 706
+    },
+    {
+      "archivo": "fotos/noche-obras.jpg",
+      "error": "502: La IA está saturada ahora mismo. Inténtalo en un minuto.",
+      "latencia_ms": 801
+    }
+  ]
+}

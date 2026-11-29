@@ -1,0 +1,14 @@
+16:39:42 [App     ] Build date: Dec 10 2019, 20:59:37
+16:39:42 [App     ] CPU: AMD Ryzen 5 5500U with Radeon Graphics          (12 cores)
+16:39:42 [App     ] RAM: 14.96GB Physical Memory 11.48GB Virtual Memory
+16:39:42 [App     ] OS: Linux 7.0.0-43-generic (x86_64)
+16:39:42 [App     ] SSE & AVX compatible CPU & OS detected
+16:39:42 [App     ] Command line: InterfaceCOLMAP -i . -o escena.mvs --image-folder images
+16:39:42 [App     ] Reading cameras: sparse/cameras.txt
+16:39:42 [App     ] Reading images: sparse/images.txt
+16:39:43 [App     ] Reading points: sparse/points3D.txt
+16:39:43 [App     ] Exported data: 40 images & 10663 vertices (594ms)
+16:39:43 [App     ] MEMORYINFO: {
+16:39:43 [App     ] 	VmPeak:	   66332 kB
+16:39:43 [App     ] 	VmSize:	   66220 kB
+16:39:43 [App     ] } ENDINFO

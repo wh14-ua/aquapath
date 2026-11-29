@@ -1,0 +1,16 @@
+{
+  "name": "aquapath-evaluacion",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Evaluación independiente de AquaPath 2: flujo real en Chrome, accesibilidad (axe), adversario e IA.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "e2e": "node e2e.mjs",
+    "ia": "node ia/evaluar-ia.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1"
+  }
+}

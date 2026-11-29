@@ -23,6 +23,8 @@ export interface PropsMapa {
   /** Puntos de una zona que se está dibujando (panel de gestión). */
   dibujo?: LonLat[]
   seguir?: boolean
+  /** Parte de la pantalla tapada por la hoja inferior (0–1), para centrar por encima de ella en móvil. */
+  margenInferior?: number
   seleccionado?: string | null
   /** Resumen en texto de lo que se ve, para lectores de pantalla. */
   resumen: string
@@ -33,6 +35,9 @@ export interface PropsMapa {
 }
 
 maplibregl.setWorkerUrl(urlTrabajador)
+
+/** En móvil la hoja tapa la parte de abajo: el centro del mapa se sube para que lo importante quede a la vista. */
+const relleno = (margen = 0) => ({ top: 70, left: 0, right: 0, bottom: window.innerWidth < 900 ? Math.round(window.innerHeight * margen) : 0 })
 
 const vacio = { type: 'FeatureCollection' as const, features: [] as GeoJSON.Feature[] }
 
@@ -88,6 +93,7 @@ export function Mapa(p: PropsMapa) {
       attributionControl: { compact: true },
       dragRotate: false,
       pitchWithRotate: false,
+      locale: { 'Map.Title': 'Mapa', 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar' },
     })
     m.touchZoomRotate.disableRotation()
     mapa.current = m
@@ -212,17 +218,17 @@ export function Mapa(p: PropsMapa) {
   // Seguir a la persona durante la navegación.
   useEffect(() => {
     if (!p.seguir || !p.posicion || !mapa.current) return
-    mapa.current.easeTo({ center: p.posicion.punto, zoom: Math.max(mapa.current.getZoom(), 17.5), duration: document.documentElement.dataset.movimiento === 'reducido' ? 0 : 500 })
+    mapa.current.easeTo({ center: p.posicion.punto, zoom: Math.max(mapa.current.getZoom(), 17.5), padding: relleno(p.margenInferior), duration: document.documentElement.dataset.movimiento === 'reducido' ? 0 : 500 })
   }, [p.seguir, p.posicion])
 
   useEffect(() => {
     if (!p.centrarEn || !mapa.current) return
-    mapa.current.easeTo({ center: p.centrarEn.punto, zoom: p.centrarEn.zoom ?? 17, duration: document.documentElement.dataset.movimiento === 'reducido' ? 0 : 600 })
+    mapa.current.easeTo({ center: p.centrarEn.punto, zoom: p.centrarEn.zoom ?? 17, padding: relleno(p.margenInferior), duration: document.documentElement.dataset.movimiento === 'reducido' ? 0 : 600 })
   }, [p.centrarEn?.clave])
 
   return (
     <div className="mapa" role="region" aria-label="Mapa">
-      <div ref={caja} style={{ position: 'absolute', inset: 0 }} aria-hidden="true" />
+      <div ref={caja} style={{ position: 'absolute', inset: 0 }} />
       <p className="solo-lector" aria-live="polite">
         {p.resumen}
       </p>

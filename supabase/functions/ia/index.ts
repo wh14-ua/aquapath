@@ -18,7 +18,7 @@ const NECESIDADES = ['silla_ruedas', 'sin_escaleras', 'paso_lento', 'paso_ancho'
 const GRAVEDADES = ['bloquea', 'dificulta', 'aviso'] as const
 
 /** Modelos en orden de preferencia; GEMINI_MODEL manda si está definido. */
-const MODELOS = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-latest']
+const MODELOS = ['gemini-3-flash-preview']
 /** Los únicos que se pueden pedir desde fuera (evaluación comparativa): nunca un modelo caro. */
 const PERMITIDOS = new Set(['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'])
 
@@ -173,20 +173,41 @@ interface OpcionesModelo {
 
 async function preguntarGemini(clave: string, imagenB64: string, contexto: string, op: OpcionesModelo = {}) {
   const preferido = op.preferido ?? Deno.env.get('GEMINI_MODEL') ?? null
-  const candidatos = op.solo ? [op.solo] : preferido ? [preferido, ...MODELOS.filter((m) => m !== preferido)] : MODELOS
+  const candidatos = op.solo ? [op.solo] : preferido ? [preferido, ...MODELOS.filter((m) => m !== preferido)] : [...MODELOS]
   const nivel = op.nivel ?? Deno.env.get('GEMINI_PENSAMIENTO') ?? null
+  /** Modelos de reserva si el principal agota su cuota por minuto. */
+  const reserva = ['gemini-3.5-flash', 'gemini-3.1-flash-lite'].filter((m) => !candidatos.includes(m))
   let ultimo = ''
-  for (const modelo of candidatos) {
+  for (let i = 0; i < candidatos.length; i++) {
+    const modelo = candidatos[i]
+    /** ¿Queda otro modelo que probar (en la lista o en la reserva)? */
+    const otro = () => {
+      if (op.solo) return false
+      if (reserva.length) candidatos.push(reserva.shift()!)
+      return i < candidatos.length - 1
+    }
     const t0 = Date.now()
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SISTEMA }] },
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: imagenB64 } }, { text: contexto }] }],
-        generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA, temperature: 0.2, maxOutputTokens: 4096, thinkingConfig: pensamiento(modelo, nivel) },
-      }),
-    })
+    let r: Response
+    try {
+      // Cada intento tiene 20 s (tres modelos como mucho: 60 s, dentro de los 70 s que espera la app).
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SISTEMA }] },
+          contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: imagenB64 } }, { text: contexto }] }],
+          generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA, temperature: 0.2, maxOutputTokens: 4096, thinkingConfig: pensamiento(modelo, nivel) },
+        }),
+        signal: AbortSignal.timeout(20_000),
+      })
+    } catch {
+      console.warn(`Gemini ${modelo}: sin respuesta en 20 s`)
+      if (otro()) {
+        ultimo = `${modelo}: tiempo agotado`
+        continue
+      }
+      throw new Fallo(504, 'La IA no responde ahora mismo. Inténtalo en un minuto o avisa sin foto.')
+    }
     if (!r.ok) {
       const detalle = (await r.text()).slice(0, 300)
       // Modelo inexistente: se prueba el siguiente. Cualquier otro fallo se explica.
@@ -194,8 +215,14 @@ async function preguntarGemini(clave: string, imagenB64: string, contexto: strin
         ultimo = `${modelo}: ${r.status}`
         continue
       }
+      // Cuota agotada (429) o modelo saturado (503): cada modelo tiene su propia cuota, se prueba la reserva.
+      if ((r.status === 429 || r.status === 503) && otro()) {
+        console.warn(`Gemini ${modelo} ${r.status}: se pasa al siguiente modelo`)
+        ultimo = `${modelo}: ${r.status}`
+        continue
+      }
       console.error(`Gemini ${modelo} ${r.status}: ${detalle}`)
-      throw new Fallo(502, r.status === 429 ? 'La IA está saturada ahora mismo. Inténtalo en un minuto.' : `El modelo de visión ha fallado (${r.status}).`)
+      throw new Fallo(502, r.status === 429 || r.status === 503 ? 'La IA está saturada ahora mismo. Inténtalo en un minuto.' : `El modelo de visión ha fallado (${r.status}).`)
     }
     const datos = await r.json()
     const texto = datos?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? '').join('') ?? ''
@@ -244,8 +271,10 @@ async function analizar(req: Request, cuerpo: any) {
   if (!imagen || imagen.length > 2_800_000) throw new Fallo(400, 'Falta la foto o pesa demasiado (máximo 2 MB).')
   const lat = num(cuerpo?.lat, -90, 90)
   const lon = num(cuerpo?.lon, -180, 180)
-  await limitar(db, ip, 'analizar', 40, '1 hour')
-  await limitar(db, 'global', 'analizar', 600, '1 day')
+  // Límites configurables en la base de datos (una sala con wifi compartida usa una sola IP).
+  const [porIp, porDia] = await Promise.all([ajuste(db, 'limite_ia_ip_hora'), ajuste(db, 'limite_ia_dia')])
+  await limitar(db, ip, 'analizar', Number(porIp) || 150, '1 hour')
+  await limitar(db, 'global', 'analizar', Number(porDia) || 1500, '1 day')
   const clave = await claveGemini(db)
 
   const nota = String(cuerpo?.nota ?? '').slice(0, 300)

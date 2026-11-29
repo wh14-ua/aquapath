@@ -1,0 +1,66 @@
+20261109.9263: Pulling from colmap/colmap
+b40150c1c271: Pulling fs layer
+e11d6318d8be: Pulling fs layer
+761ae241e4c2: Pulling fs layer
+020c9394f8c3: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+adae47ab9b6f: Pulling fs layer
+1dca0c9bc5f7: Pulling fs layer
+21e333934e13: Pulling fs layer
+020c9394f8c3: Waiting
+4f4fb700ef54: Waiting
+adae47ab9b6f: Waiting
+2a5703d89dc7: Pulling fs layer
+21e333934e13: Waiting
+1dca0c9bc5f7: Waiting
+2a5703d89dc7: Waiting
+62b81882c317: Pulling fs layer
+f34b8dc4eed3: Pulling fs layer
+94d4e73047b9: Pulling fs layer
+62b81882c317: Waiting
+f34b8dc4eed3: Waiting
+d8240b6111ef: Pulling fs layer
+94d4e73047b9: Waiting
+d8240b6111ef: Waiting
+761ae241e4c2: Verifying Checksum
+761ae241e4c2: Download complete
+e11d6318d8be: Verifying Checksum
+e11d6318d8be: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+b40150c1c271: Download complete
+adae47ab9b6f: Verifying Checksum
+adae47ab9b6f: Download complete
+1dca0c9bc5f7: Verifying Checksum
+1dca0c9bc5f7: Download complete
+2a5703d89dc7: Verifying Checksum
+2a5703d89dc7: Download complete
+b40150c1c271: Pull complete
+e11d6318d8be: Pull complete
+761ae241e4c2: Pull complete
+62b81882c317: Verifying Checksum
+62b81882c317: Download complete
+f34b8dc4eed3: Verifying Checksum
+f34b8dc4eed3: Download complete
+020c9394f8c3: Verifying Checksum
+020c9394f8c3: Download complete
+020c9394f8c3: Pull complete
+4f4fb700ef54: Pull complete
+adae47ab9b6f: Pull complete
+1dca0c9bc5f7: Pull complete
+94d4e73047b9: Verifying Checksum
+94d4e73047b9: Download complete
+d8240b6111ef: Verifying Checksum
+d8240b6111ef: Download complete
+21e333934e13: Verifying Checksum
+21e333934e13: Download complete
+21e333934e13: Pull complete
+2a5703d89dc7: Pull complete
+62b81882c317: Pull complete
+f34b8dc4eed3: Pull complete
+94d4e73047b9: Pull complete
+d8240b6111ef: Pull complete
+Digest: sha256:4ffca49467bed9f1aef6944c5822d3da3b9257b3253fb4f0e22c012673185d98
+Status: Downloaded newer image for colmap/colmap:20261109.9263
+docker.io/colmap/colmap:20261109.9263
+exit=0

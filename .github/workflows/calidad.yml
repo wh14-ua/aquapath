@@ -1,0 +1,79 @@
+# Calidad de AquaPath 2 (app/): tipos, pruebas, compilación web y APK de depuración en cada push y pull request.
+# VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY son públicos (acaban en la web y en el APK): se leen de los secretos
+# o de las variables del repositorio con ese nombre. Sin ellos la compilación funciona, pero la app no tendrá servidor.
+name: Calidad AquaPath 2
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+  VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+
+jobs:
+  web:
+    name: Tipos, pruebas y compilación web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run comprobar
+      - run: npm run build
+      - name: Tamaño de la compilación
+        run: du -sh dist && ls -la dist/assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquapath-web
+          path: app/dist
+          retention-days: 7
+
+  apk:
+    name: APK de depuración
+    runs-on: ubuntu-latest
+    needs: web
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      # El SDK de Android viene instalado en ubuntu-latest (ANDROID_HOME). Si android/ no está en el repositorio, se genera.
+      - run: test -d android || npx cap add android
+      - run: npx cap sync android
+      - name: Compilar el APK
+        working-directory: app/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aquapath-apk-debug
+          path: app/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

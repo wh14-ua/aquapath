@@ -1,0 +1,66 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.9.2
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+WARNING: The NVIDIA Driver was not detected.  GPU functionality will not be available.
+   Use the NVIDIA Container Toolkit to start this container with GPU support; see
+   https://docs.nvidia.com/datacenter/cloud-native/ .
+
+I20261129 16:39:39.259609     1 image.cc:349] === Reading reconstruction ===
+I20261129 16:39:39.349823     1 image.cc:352] => Reconstruction with 40 images and 10663 points
+I20261129 16:39:39.349892     1 undistorters.cc:139] === Image undistortion ===
+I20261129 16:39:39.352386     1 undistorters.cc:181] Undistorting image [1/40]
+I20261129 16:39:39.698755     1 undistorters.cc:181] Undistorting image [2/40]
+I20261129 16:39:39.698910     1 undistorters.cc:181] Undistorting image [3/40]
+I20261129 16:39:39.698946     1 undistorters.cc:181] Undistorting image [4/40]
+I20261129 16:39:39.698989     1 undistorters.cc:181] Undistorting image [5/40]
+I20261129 16:39:39.715811     1 undistorters.cc:181] Undistorting image [6/40]
+I20261129 16:39:39.771751     1 undistorters.cc:181] Undistorting image [7/40]
+I20261129 16:39:39.771900     1 undistorters.cc:181] Undistorting image [8/40]
+I20261129 16:39:39.771932     1 undistorters.cc:181] Undistorting image [9/40]
+I20261129 16:39:39.771974     1 undistorters.cc:181] Undistorting image [10/40]
+I20261129 16:39:39.772012     1 undistorters.cc:181] Undistorting image [11/40]
+I20261129 16:39:39.772042     1 undistorters.cc:181] Undistorting image [12/40]
+I20261129 16:39:39.772070     1 undistorters.cc:181] Undistorting image [13/40]
+I20261129 16:39:39.889627     1 undistorters.cc:181] Undistorting image [14/40]
+I20261129 16:39:39.889864     1 undistorters.cc:181] Undistorting image [15/40]
+I20261129 16:39:40.108692     1 undistorters.cc:181] Undistorting image [16/40]
+I20261129 16:39:40.108786     1 undistorters.cc:181] Undistorting image [17/40]
+I20261129 16:39:40.108798     1 undistorters.cc:181] Undistorting image [18/40]
+I20261129 16:39:40.108806     1 undistorters.cc:181] Undistorting image [19/40]
+I20261129 16:39:40.108815     1 undistorters.cc:181] Undistorting image [20/40]
+I20261129 16:39:40.115819     1 undistorters.cc:181] Undistorting image [21/40]
+I20261129 16:39:40.116209     1 undistorters.cc:181] Undistorting image [22/40]
+I20261129 16:39:40.116348     1 undistorters.cc:181] Undistorting image [23/40]
+I20261129 16:39:40.116503     1 undistorters.cc:181] Undistorting image [24/40]
+I20261129 16:39:40.132846     1 undistorters.cc:181] Undistorting image [25/40]
+I20261129 16:39:40.197758     1 undistorters.cc:181] Undistorting image [26/40]
+I20261129 16:39:40.197921     1 undistorters.cc:181] Undistorting image [27/40]
+I20261129 16:39:40.198666     1 undistorters.cc:181] Undistorting image [28/40]
+I20261129 16:39:40.201812     1 undistorters.cc:181] Undistorting image [29/40]
+I20261129 16:39:40.341877     1 undistorters.cc:181] Undistorting image [30/40]
+I20261129 16:39:40.343892     1 undistorters.cc:181] Undistorting image [31/40]
+I20261129 16:39:40.343935     1 undistorters.cc:181] Undistorting image [32/40]
+I20261129 16:39:40.376778     1 undistorters.cc:181] Undistorting image [33/40]
+I20261129 16:39:40.376878     1 undistorters.cc:181] Undistorting image [34/40]
+I20261129 16:39:40.376890     1 undistorters.cc:181] Undistorting image [35/40]
+I20261129 16:39:40.413679     1 undistorters.cc:181] Undistorting image [36/40]
+I20261129 16:39:40.413739     1 undistorters.cc:181] Undistorting image [37/40]
+I20261129 16:39:40.413749     1 undistorters.cc:181] Undistorting image [38/40]
+I20261129 16:39:40.413758     1 undistorters.cc:181] Undistorting image [39/40]
+I20261129 16:39:40.439626     1 undistorters.cc:181] Undistorting image [40/40]
+I20261129 16:39:40.448341     1 undistorters.cc:195] Writing reconstruction...
+I20261129 16:39:40.572388     1 undistorters.cc:200] Writing configuration...
+I20261129 16:39:40.572743     1 undistorters.cc:204] Writing scripts...
+I20261129 16:39:40.572902     1 timer.cc:63] Elapsed time: 0.020 [minutes]

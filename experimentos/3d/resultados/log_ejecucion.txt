@@ -1,0 +1,55 @@
+>>> extraer_fotogramas
+extraer_fotogramas         10.4 s
+imagenes: 40
+>>> colmap_features
+colmap_features            48.1 s
+>>> colmap_matching
+colmap_matching            96.6 s
+>>> colmap_mapper
+colmap_mapper              49.9 s
+modelo elegido: /home/wentaohu/Descargas/AquaPathFinal/experimentos/3d/trabajo/sparse/0/
+>>> colmap_analyzer
+colmap_analyzer             0.8 s
+I20261129 16:39:38.520529     1 model.cc:412] Cameras: 1
+I20261129 16:39:38.520546     1 model.cc:414] Registered frames: 40
+I20261129 16:39:38.520553     1 model.cc:416] Images: 40
+I20261129 16:39:38.520560     1 model.cc:417] Registered images: 40
+I20261129 16:39:38.520566     1 model.cc:419] Points: 10663
+I20261129 16:39:38.520572     1 model.cc:420] Observations: 52312
+I20261129 16:39:38.520583     1 model.cc:422] Mean track length: 4.905936
+I20261129 16:39:38.520598     1 model.cc:424] Mean observations per image: 1307.800000
+I20261129 16:39:38.520608     1 model.cc:427] Mean reprojection error: 0.474590px
+>>> colmap_undistort
+colmap_undistort            2.1 s
+>>> colmap_a_txt
+colmap_a_txt                1.5 s
+>>> openmvs_interface
+openmvs_interface           1.1 s
+>>> openmvs_densify
+openmvs_densify           385.6 s
+>>> postproceso
+postproceso                 3.8 s
+{
+  "imagenes_en_modelo": 40,
+  "puntos_3d_dispersos": 10663,
+  "error_reproyeccion_medio_px": 0.4745896502598287,
+  "longitud_media_track": 4.905936415642877,
+  "error_reproyeccion_mediana_px": 0.3298579618355154,
+  "camara_estimada": "SIMPLE_RADIAL 1920x1080 params=[1648.0518, 960.0, 540.0, 0.0125]",
+  "longitud_trayectoria_unidades_sfm": 11.352963550537428,
+  "escala_metrica": false,
+  "puntos_exportados_dispersa": 9838,
+  "puntos_densos_totales": 145493,
+  "puntos_exportados_densa": 141588
+}Tiempos:
+extraer_fotogramas         10.4 s
+colmap_features            48.1 s
+colmap_matching            96.6 s
+colmap_mapper              49.9 s
+colmap_analyzer             0.8 s
+colmap_undistort            2.1 s
+colmap_a_txt                1.5 s
+openmvs_interface           1.1 s
+openmvs_densify           385.6 s
+postproceso                 3.8 s
+exit=0

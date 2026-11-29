@@ -1,0 +1,30 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.9.2
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+WARNING: The NVIDIA Driver was not detected.  GPU functionality will not be available.
+   Use the NVIDIA Container Toolkit to start this container with GPU support; see
+   https://docs.nvidia.com/datacenter/cloud-native/ .
+
+I20261129 16:37:11.811621    44 feature_matching.cc:169] === Feature matching & geometric verification ===
+I20261129 16:37:11.812568    45 sift.cc:1638] Creating SIFT CPU feature matcher
+I20261129 16:37:11.812568    46 sift.cc:1638] Creating SIFT CPU feature matcher
+I20261129 16:37:11.812592    47 sift.cc:1638] Creating SIFT CPU feature matcher
+I20261129 16:37:11.812711    48 sift.cc:1638] Creating SIFT CPU feature matcher
+I20261129 16:37:11.812825    49 sift.cc:1638] Creating SIFT CPU feature matcher
+I20261129 16:37:11.812971    50 sift.cc:1638] Creating SIFT CPU feature matcher
+I20261129 16:37:11.814062    44 pairing.cc:153] Generating exhaustive image pairs...
+I20261129 16:37:11.814107    44 pairing.cc:186] Processing block [1/1, 1/1]
+I20261129 16:38:47.189388    44 feature_matching.cc:191] in 95.375s
+I20261129 16:38:47.189553    44 timer.cc:63] Elapsed time: 1.590 [minutes]

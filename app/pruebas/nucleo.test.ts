@@ -222,3 +222,23 @@ describe('cambios entre inspecciones', () => {
     expect(c.siguen).toEqual(['valla'])
   })
 })
+
+describe('veredicto de «¿Puedo pasar por aquí?»', () => {
+  const analisis = (barreras: any[], existe: boolean | null): any => ({ modelo: 'x', escena: '', barreras, pasoLibre: { existe, comentario: 'Hay un pasillo señalizado a la izquierda.' }, desconocido: [], privacidad: [], duracionMs: 1 })
+  const valla = { categoria: 'valla', descripcion: '', caja: null, gravedad: 'bloquea', necesidades: [], confianza: 0.9, evidencia: 'observado', anchuraLibreCm: null, metodoMedida: 'desconocida', recomendacion: '' }
+  it('si hay barrera que bloquea y no hay paso: no pases', async () => {
+    const { veredicto } = await import('../src/lib/veredicto')
+    expect(veredicto(analisis([valla], false), perfil(['silla_ruedas'])).clase).toBe('alerta')
+  })
+  it('si la IA ve un paso alternativo, no se contradice diciendo «no pases»', async () => {
+    const { veredicto } = await import('../src/lib/veredicto')
+    const v = veredicto(analisis([valla], true), perfil(['silla_ruedas']))
+    expect(v.clase).toBe('duda')
+    expect(v.titulo).toMatch(/paso alternativo/)
+  })
+  it('lo que solo afecta a otras necesidades no cuenta para esta persona', async () => {
+    const { veredicto } = await import('../src/lib/veredicto')
+    const escalon = { ...valla, categoria: 'escalon', necesidades: ['silla_ruedas'] }
+    expect(veredicto(analisis([escalon], true), perfil(['audicion'])).clase).toBe('bien')
+  })
+})

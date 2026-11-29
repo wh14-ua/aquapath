@@ -1,0 +1,267 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.9.2
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+WARNING: The NVIDIA Driver was not detected.  GPU functionality will not be available.
+   Use the NVIDIA Container Toolkit to start this container with GPU support; see
+   https://docs.nvidia.com/datacenter/cloud-native/ .
+
+I20261129 16:36:24.195786    44 feature_extraction.cc:471] === Feature extraction ===
+I20261129 16:36:24.197820    53 sift.cc:737] Creating SIFT CPU feature extractor
+I20261129 16:36:24.197829    52 sift.cc:737] Creating SIFT CPU feature extractor
+I20261129 16:36:24.197906    54 sift.cc:737] Creating SIFT CPU feature extractor
+I20261129 16:36:24.197820    51 sift.cc:737] Creating SIFT CPU feature extractor
+I20261129 16:36:24.198040    55 sift.cc:737] Creating SIFT CPU feature extractor
+I20261129 16:36:24.198172    56 sift.cc:737] Creating SIFT CPU feature extractor
+I20261129 16:36:32.935424    57 feature_extraction.cc:243] Processed file [1/40]
+I20261129 16:36:32.937923    57 feature_extraction.cc:246]   Name:            frame_002.jpg
+I20261129 16:36:32.937959    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:32.937968    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:32.938647    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:32.939950    57 feature_extraction.cc:267]   Features:        14114 (SIFT)
+I20261129 16:36:33.046788    57 feature_extraction.cc:243] Processed file [2/40]
+I20261129 16:36:33.046868    57 feature_extraction.cc:246]   Name:            frame_001.jpg
+I20261129 16:36:33.046880    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:33.046890    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:33.046900    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:33.046918    57 feature_extraction.cc:267]   Features:        13578 (SIFT)
+I20261129 16:36:33.290789    57 feature_extraction.cc:243] Processed file [3/40]
+I20261129 16:36:33.290947    57 feature_extraction.cc:246]   Name:            frame_004.jpg
+I20261129 16:36:33.290982    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:33.291011    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:33.291043    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:33.291082    57 feature_extraction.cc:267]   Features:        14626 (SIFT)
+I20261129 16:36:33.396463    57 feature_extraction.cc:243] Processed file [4/40]
+I20261129 16:36:33.396622    57 feature_extraction.cc:246]   Name:            frame_003.jpg
+I20261129 16:36:33.396653    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:33.396679    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:33.396705    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:33.397209    57 feature_extraction.cc:267]   Features:        14433 (SIFT)
+I20261129 16:36:33.691593    57 feature_extraction.cc:243] Processed file [5/40]
+I20261129 16:36:33.691679    57 feature_extraction.cc:246]   Name:            frame_005.jpg
+I20261129 16:36:33.691689    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:33.691697    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:33.691705    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:33.691764    57 feature_extraction.cc:267]   Features:        17421 (SIFT)
+I20261129 16:36:33.778823    57 feature_extraction.cc:243] Processed file [6/40]
+I20261129 16:36:33.779644    57 feature_extraction.cc:246]   Name:            frame_006.jpg
+I20261129 16:36:33.780692    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:33.781168    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:33.781335    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:33.781503    57 feature_extraction.cc:267]   Features:        12619 (SIFT)
+I20261129 16:36:39.844198    57 feature_extraction.cc:243] Processed file [7/40]
+I20261129 16:36:39.844262    57 feature_extraction.cc:246]   Name:            frame_007.jpg
+I20261129 16:36:39.844273    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:39.844282    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:39.844291    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:39.850015    57 feature_extraction.cc:267]   Features:        10895 (SIFT)
+I20261129 16:36:40.056532    57 feature_extraction.cc:243] Processed file [8/40]
+I20261129 16:36:40.056610    57 feature_extraction.cc:246]   Name:            frame_012.jpg
+I20261129 16:36:40.056620    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:40.056629    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:40.056638    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:40.056654    57 feature_extraction.cc:267]   Features:        15346 (SIFT)
+I20261129 16:36:40.157792    57 feature_extraction.cc:243] Processed file [9/40]
+I20261129 16:36:40.158051    57 feature_extraction.cc:246]   Name:            frame_008.jpg
+I20261129 16:36:40.158092    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:40.158126    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:40.158159    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:40.158203    57 feature_extraction.cc:267]   Features:        10661 (SIFT)
+I20261129 16:36:40.359980    57 feature_extraction.cc:243] Processed file [10/40]
+I20261129 16:36:40.360081    57 feature_extraction.cc:246]   Name:            frame_009.jpg
+I20261129 16:36:40.360090    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:40.360098    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:40.360108    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:40.360126    57 feature_extraction.cc:267]   Features:        9900 (SIFT)
+I20261129 16:36:40.387969    57 feature_extraction.cc:243] Processed file [11/40]
+I20261129 16:36:40.388113    57 feature_extraction.cc:246]   Name:            frame_010.jpg
+I20261129 16:36:40.388121    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:40.388129    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:40.388139    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:40.388159    57 feature_extraction.cc:267]   Features:        17116 (SIFT)
+I20261129 16:36:40.536608    57 feature_extraction.cc:243] Processed file [12/40]
+I20261129 16:36:40.541829    57 feature_extraction.cc:246]   Name:            frame_011.jpg
+I20261129 16:36:40.541913    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:40.541925    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:40.541934    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:40.541956    57 feature_extraction.cc:267]   Features:        15827 (SIFT)
+I20261129 16:36:46.067330    57 feature_extraction.cc:243] Processed file [13/40]
+I20261129 16:36:46.069454    57 feature_extraction.cc:246]   Name:            frame_016.jpg
+I20261129 16:36:46.069581    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:46.069615    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:46.069646    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:46.069689    57 feature_extraction.cc:267]   Features:        13265 (SIFT)
+I20261129 16:36:46.436800    57 feature_extraction.cc:243] Processed file [14/40]
+I20261129 16:36:46.436892    57 feature_extraction.cc:246]   Name:            frame_013.jpg
+I20261129 16:36:46.436902    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:46.436911    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:46.436920    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:46.436937    57 feature_extraction.cc:267]   Features:        17053 (SIFT)
+I20261129 16:36:46.703787    57 feature_extraction.cc:243] Processed file [15/40]
+I20261129 16:36:46.703996    57 feature_extraction.cc:246]   Name:            frame_018.jpg
+I20261129 16:36:46.704182    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:46.704216    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:46.704245    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:46.704288    57 feature_extraction.cc:267]   Features:        13758 (SIFT)
+I20261129 16:36:46.935127    57 feature_extraction.cc:243] Processed file [16/40]
+I20261129 16:36:46.935202    57 feature_extraction.cc:246]   Name:            frame_017.jpg
+I20261129 16:36:46.935212    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:46.935221    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:46.935230    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:46.935247    57 feature_extraction.cc:267]   Features:        13730 (SIFT)
+I20261129 16:36:47.019613    57 feature_extraction.cc:243] Processed file [17/40]
+I20261129 16:36:47.020085    57 feature_extraction.cc:246]   Name:            frame_014.jpg
+I20261129 16:36:47.020267    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:47.020355    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:47.020386    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:47.020449    57 feature_extraction.cc:267]   Features:        16538 (SIFT)
+I20261129 16:36:47.266300    57 feature_extraction.cc:243] Processed file [18/40]
+I20261129 16:36:47.267020    57 feature_extraction.cc:246]   Name:            frame_015.jpg
+I20261129 16:36:47.267223    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:47.267323    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:47.267452    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:47.267577    57 feature_extraction.cc:267]   Features:        15548 (SIFT)
+I20261129 16:36:52.399811    57 feature_extraction.cc:243] Processed file [19/40]
+I20261129 16:36:52.400053    57 feature_extraction.cc:246]   Name:            frame_019.jpg
+I20261129 16:36:52.400089    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:52.400117    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:52.400148    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:52.400190    57 feature_extraction.cc:267]   Features:        12497 (SIFT)
+I20261129 16:36:52.992784    57 feature_extraction.cc:243] Processed file [20/40]
+I20261129 16:36:52.992883    57 feature_extraction.cc:246]   Name:            frame_020.jpg
+I20261129 16:36:52.992893    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:52.992900    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:52.992909    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:52.992924    57 feature_extraction.cc:267]   Features:        13380 (SIFT)
+I20261129 16:36:53.107352    57 feature_extraction.cc:243] Processed file [21/40]
+I20261129 16:36:53.107549    57 feature_extraction.cc:246]   Name:            frame_021.jpg
+I20261129 16:36:53.107561    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:53.107568    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:53.107577    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:53.107604    57 feature_extraction.cc:267]   Features:        13602 (SIFT)
+I20261129 16:36:53.155783    57 feature_extraction.cc:243] Processed file [22/40]
+I20261129 16:36:53.156138    57 feature_extraction.cc:246]   Name:            frame_023.jpg
+I20261129 16:36:53.156157    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:53.156164    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:53.156172    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:53.156190    57 feature_extraction.cc:267]   Features:        12251 (SIFT)
+I20261129 16:36:53.299208    57 feature_extraction.cc:243] Processed file [23/40]
+I20261129 16:36:53.299537    57 feature_extraction.cc:246]   Name:            frame_024.jpg
+I20261129 16:36:53.299573    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:53.299616    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:53.299654    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:53.299695    57 feature_extraction.cc:267]   Features:        11384 (SIFT)
+I20261129 16:36:53.551676    57 feature_extraction.cc:243] Processed file [24/40]
+I20261129 16:36:53.551970    57 feature_extraction.cc:246]   Name:            frame_022.jpg
+I20261129 16:36:53.552009    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:53.552073    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:53.552126    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:53.552238    57 feature_extraction.cc:267]   Features:        12238 (SIFT)
+I20261129 16:36:58.467965    57 feature_extraction.cc:243] Processed file [25/40]
+I20261129 16:36:58.468169    57 feature_extraction.cc:246]   Name:            frame_025.jpg
+I20261129 16:36:58.468201    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:58.468228    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:58.468278    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:58.468312    57 feature_extraction.cc:267]   Features:        12121 (SIFT)
+I20261129 16:36:59.005813    57 feature_extraction.cc:243] Processed file [26/40]
+I20261129 16:36:59.006048    57 feature_extraction.cc:246]   Name:            frame_028.jpg
+I20261129 16:36:59.006073    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:59.006084    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:59.006094    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:59.006127    57 feature_extraction.cc:267]   Features:        10794 (SIFT)
+I20261129 16:36:59.043781    57 feature_extraction.cc:243] Processed file [27/40]
+I20261129 16:36:59.044391    57 feature_extraction.cc:246]   Name:            frame_030.jpg
+I20261129 16:36:59.044826    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:59.044994    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:59.045198    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:59.045375    57 feature_extraction.cc:267]   Features:        11869 (SIFT)
+I20261129 16:36:59.288764    57 feature_extraction.cc:243] Processed file [28/40]
+I20261129 16:36:59.288858    57 feature_extraction.cc:246]   Name:            frame_026.jpg
+I20261129 16:36:59.288867    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:59.288874    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:59.288883    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:59.288898    57 feature_extraction.cc:267]   Features:        10829 (SIFT)
+I20261129 16:36:59.538888    57 feature_extraction.cc:243] Processed file [29/40]
+I20261129 16:36:59.539529    57 feature_extraction.cc:246]   Name:            frame_029.jpg
+I20261129 16:36:59.540059    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:59.540269    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:59.540418    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:59.540572    57 feature_extraction.cc:267]   Features:        11854 (SIFT)
+I20261129 16:36:59.584187    57 feature_extraction.cc:243] Processed file [30/40]
+I20261129 16:36:59.584350    57 feature_extraction.cc:246]   Name:            frame_027.jpg
+I20261129 16:36:59.584380    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:36:59.584404    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:36:59.584434    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:36:59.584467    57 feature_extraction.cc:267]   Features:        10989 (SIFT)
+I20261129 16:37:04.220785    57 feature_extraction.cc:243] Processed file [31/40]
+I20261129 16:37:04.220903    57 feature_extraction.cc:246]   Name:            frame_031.jpg
+I20261129 16:37:04.220913    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:04.220921    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:04.220932    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:04.220950    57 feature_extraction.cc:267]   Features:        13492 (SIFT)
+I20261129 16:37:04.571775    57 feature_extraction.cc:243] Processed file [32/40]
+I20261129 16:37:04.571874    57 feature_extraction.cc:246]   Name:            frame_032.jpg
+I20261129 16:37:04.571884    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:04.571893    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:04.571903    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:04.572048    57 feature_extraction.cc:267]   Features:        12768 (SIFT)
+I20261129 16:37:04.722865    57 feature_extraction.cc:243] Processed file [33/40]
+I20261129 16:37:04.723208    57 feature_extraction.cc:246]   Name:            frame_033.jpg
+I20261129 16:37:04.723253    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:04.723284    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:04.723315    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:04.723385    57 feature_extraction.cc:267]   Features:        14491 (SIFT)
+I20261129 16:37:04.985023    57 feature_extraction.cc:243] Processed file [34/40]
+I20261129 16:37:04.986822    57 feature_extraction.cc:246]   Name:            frame_034.jpg
+I20261129 16:37:04.987174    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:04.987221    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:04.987252    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:04.987306    57 feature_extraction.cc:267]   Features:        13467 (SIFT)
+I20261129 16:37:05.693943    57 feature_extraction.cc:243] Processed file [35/40]
+I20261129 16:37:05.694133    57 feature_extraction.cc:246]   Name:            frame_035.jpg
+I20261129 16:37:05.694164    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:05.694191    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:05.694216    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:05.694247    57 feature_extraction.cc:267]   Features:        14258 (SIFT)
+I20261129 16:37:05.730330    57 feature_extraction.cc:243] Processed file [36/40]
+I20261129 16:37:05.730412    57 feature_extraction.cc:246]   Name:            frame_036.jpg
+I20261129 16:37:05.730422    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:05.730430    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:05.730439    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:05.730455    57 feature_extraction.cc:267]   Features:        15283 (SIFT)
+I20261129 16:37:09.806895    57 feature_extraction.cc:243] Processed file [37/40]
+I20261129 16:37:09.806964    57 feature_extraction.cc:246]   Name:            frame_039.jpg
+I20261129 16:37:09.806973    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:09.806981    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:09.806990    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:09.807005    57 feature_extraction.cc:267]   Features:        15664 (SIFT)
+I20261129 16:37:09.943828    57 feature_extraction.cc:243] Processed file [38/40]
+I20261129 16:37:09.943982    57 feature_extraction.cc:246]   Name:            frame_040.jpg
+I20261129 16:37:09.944001    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:09.944015    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:09.944028    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:09.944056    57 feature_extraction.cc:267]   Features:        15103 (SIFT)
+I20261129 16:37:10.149777    57 feature_extraction.cc:243] Processed file [39/40]
+I20261129 16:37:10.149955    57 feature_extraction.cc:246]   Name:            frame_037.jpg
+I20261129 16:37:10.149963    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:10.149971    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:10.149981    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:10.150002    57 feature_extraction.cc:267]   Features:        9923 (SIFT)
+I20261129 16:37:10.214118    57 feature_extraction.cc:243] Processed file [40/40]
+I20261129 16:37:10.214207    57 feature_extraction.cc:246]   Name:            frame_038.jpg
+I20261129 16:37:10.214215    57 feature_extraction.cc:255]   Dimensions:      1920 x 1080
+I20261129 16:37:10.214311    57 feature_extraction.cc:258]   Camera:          #1 - SIMPLE_RADIAL
+I20261129 16:37:10.214319    57 feature_extraction.cc:262]   Focal Length:    2304.00px
+I20261129 16:37:10.214365    57 feature_extraction.cc:267]   Features:        16446 (SIFT)
+I20261129 16:37:10.370607    44 timer.cc:63] Elapsed time: 0.770 [minutes]

@@ -1,0 +1,13 @@
+{
+  "imagenes_en_modelo": 40,
+  "puntos_3d_dispersos": 10663,
+  "error_reproyeccion_medio_px": 0.4745896502598287,
+  "longitud_media_track": 4.905936415642877,
+  "error_reproyeccion_mediana_px": 0.3298579618355154,
+  "camara_estimada": "SIMPLE_RADIAL 1920x1080 params=[1648.0518, 960.0, 540.0, 0.0125]",
+  "longitud_trayectoria_unidades_sfm": 11.352963550537428,
+  "escala_metrica": false,
+  "puntos_exportados_dispersa": 9838,
+  "puntos_densos_totales": 145493,
+  "puntos_exportados_densa": 141588
+}

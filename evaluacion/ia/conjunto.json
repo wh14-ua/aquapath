@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "creado": "2026-11-29",
+  "etiquetado": "revisado por agente (no por persona)",
+  "aviso": "Etiquetas puestas por un agente de IA mirando cada foto. Antes de citar cifras fuera del equipo, que una persona las revise (mejor si tiene discapacidad o es técnica de accesibilidad). No ajustes el prompt de la IA mirando el conjunto «independiente»: solo sirve para medir.",
+  "fuente": "Wikimedia Commons, licencias libres. Fotos reducidas a 1280 px de lado mayor (ImageMagick), como hace la app antes de enviarlas.",
+  "formato": {
+    "categorias_esperadas": "Deben aparecer todas. Un elemento que es una lista significa «vale cualquiera de estas» (etiqueta ambigua).",
+    "categorias_aceptables": "Si aparecen, no cuentan como error ni como acierto.",
+    "categorias_prohibidas": "Lo que claramente no está en la foto: cada aparición es un error.",
+    "apto_silla": "false: si la IA da «No vemos barreras» a una persona en silla, es un veredicto peligroso. true: si da «No pases», es una falsa alarma. null: no se juzga.",
+    "caras_o_matriculas_visibles": "true: debe devolver al menos una caja de privacidad. null: dudoso, no se juzga.",
+    "hay_barreras": "true/false; null = foto ambigua: no entra en las métricas de positivas ni de negativas."
+  },
+  "categorias_validas": [
+    "acera_cortada",
+    "valla",
+    "zanja",
+    "escalon",
+    "bordillo_sin_rebaje",
+    "rampa_pronunciada",
+    "pavimento_irregular",
+    "estrechamiento",
+    "obstaculo_en_itinerario",
+    "elemento_sobresaliente",
+    "senalizacion_insuficiente",
+    "maquinaria",
+    "sin_paso_alternativo",
+    "otro"
+  ],
+  "fotos": [
+    {
+      "archivo": "fotos/valla-acera-personas.jpg",
+      "conjunto": "desarrollo",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Construction_site_fences_on_sidewalk.jpg",
+      "licencia": "CC BY-SA 3.0",
+      "autor": "Swaantjetaisiya",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "estrechamiento",
+          "obstaculo_en_itinerario",
+          "acera_cortada",
+          "senalizacion_insuficiente",
+          "pavimento_irregular",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "zanja",
+          "escalon",
+          "maquinaria",
+          "rampa_pronunciada",
+          "bordillo_sin_rebaje"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Acera entre vallas metálicas azules y barreras de hormigón de una obra; árbol y alcorque en la acera. El paso sigue abierto (unos 2 m). Dos mujeres caminando de frente con la cara visible."
+      }
+    },
+    {
+      "archivo": "fotos/valla-puente-marburg.jpg",
+      "conjunto": "desarrollo",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Construction_works_in_Marburg_with_fence_at_Lahn_bridge_Weidenh%C3%A4user_Br%C3%BCcke,_a_view_from_Rudolphsplatz_2018-02-27.jpg",
+      "licencia": "CC BY-SA 4.0",
+      "autor": "LudwigSebastianMicheler",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "acera_cortada",
+          "sin_paso_alternativo",
+          "estrechamiento",
+          "pavimento_irregular",
+          "senalizacion_insuficiente",
+          "obstaculo_en_itinerario",
+          "maquinaria"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "bordillo_sin_rebaje",
+          "zanja",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": false,
+        "notas": "Pasillo peatonal entre vallas amarillas y rojiblancas, con nieve y hielo en los bordes; cartel «puente cerrado desde el 26/02/2018, siga el desvío». Personas lejanas y de espaldas. También la usa e2e.mjs."
+      }
+    },
+    {
+      "archivo": "fotos/zanja-tuberia-agua.jpg",
+      "conjunto": "desarrollo",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:2025-03-05_12_13_21_A_trench_dug_for_a_replacement_water_main_along_Delaware_Avenue_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+      "licencia": "CC BY-SA 4.0",
+      "autor": "Famartin",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "zanja"
+        ],
+        "categorias_aceptables": [
+          "senalizacion_insuficiente",
+          "obstaculo_en_itinerario",
+          "elemento_sobresaliente",
+          "pavimento_irregular",
+          "acera_cortada",
+          "sin_paso_alternativo",
+          "valla"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "bordillo_sin_rebaje",
+          "maquinaria",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": false,
+        "caras_o_matriculas_visibles": false,
+        "notas": "Zanja abierta en tierra para renovar una tubería de agua, con un tubo de PVC vertical y grava; solo una cinta amarilla, sin vallado. Caso típico de una obra de Aguas."
+      }
+    },
+    {
+      "archivo": "fotos/estrechamiento-terraza.jpg",
+      "conjunto": "desarrollo",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Narrow_passage_around_street_trees_and_sidewalk_cafe_(24815922088).jpg",
+      "licencia": "CC BY 2.0",
+      "autor": "Eric Fischer",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          [
+            "estrechamiento",
+            "obstaculo_en_itinerario"
+          ]
+        ],
+        "categorias_aceptables": [
+          "estrechamiento",
+          "obstaculo_en_itinerario",
+          "elemento_sobresaliente",
+          "pavimento_irregular",
+          "valla"
+        ],
+        "categorias_prohibidas": [
+          "zanja",
+          "maquinaria",
+          "escalon",
+          "acera_cortada",
+          "sin_paso_alternativo",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": false,
+        "notas": "Acera estrechada entre el cerramiento de madera de una terraza con jardineras y un árbol con alcorque y una señal junto al bordillo. Queda paso, más estrecho."
+      }
+    },
+    {
+      "archivo": "fotos/normal-rambla-alicante.jpg",
+      "conjunto": "desarrollo",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Alicante_-_Rambla_de_M%C3%A9ndez_N%C3%BA%C3%B1ez_02.jpg",
+      "licencia": "CC0",
+      "autor": "Zarateman",
+      "expected": {
+        "hay_barreras": false,
+        "categorias_esperadas": [],
+        "categorias_aceptables": [
+          "obstaculo_en_itinerario",
+          "pavimento_irregular"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "acera_cortada",
+          "escalon",
+          "sin_paso_alternativo",
+          "estrechamiento",
+          "bordillo_sin_rebaje",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": true,
+        "caras_o_matriculas_visibles": null,
+        "notas": "Rambla de Méndez Núñez (Alicante): aceras anchas con árboles, carril bus, sin obras. Negativo. Matrícula del coche blanco legible solo ampliando: no se juzga la privacidad."
+      }
+    },
+    {
+      "archivo": "fotos/normal-vado-accesible.jpg",
+      "conjunto": "desarrollo",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Long_gradual_sidewalk_ramp_to_tactile_paving_and_curb_cut_in_Colchester_VT.jpg",
+      "licencia": "CC0",
+      "autor": "Ezekielf",
+      "expected": {
+        "hay_barreras": null,
+        "categorias_esperadas": [],
+        "categorias_aceptables": [
+          "bordillo_sin_rebaje",
+          "sin_paso_alternativo",
+          "rampa_pronunciada",
+          "pavimento_irregular"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "escalon",
+          "acera_cortada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": false,
+        "notas": "Vado con pavimento podotáctil. Etiqueta revisada tras la primera ejecución (29/11, 17:42): el título de Commons dice «curb cut», pero ampliando la foto el bordillo delante del podotáctil parece conservar la altura, como dijo la IA. Ambigua sin ver el sitio: ya no cuenta como negativa ni como positiva (solo se miden las categorías prohibidas)."
+      }
+    },
+    {
+      "archivo": "fotos/escalones-acera.jpg",
+      "conjunto": "independiente",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Hilly_street_with_sidewalk_steps_(18621088280).jpg",
+      "licencia": "CC BY 2.0",
+      "autor": "Eric Fischer",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "escalon"
+        ],
+        "categorias_aceptables": [
+          "rampa_pronunciada",
+          "bordillo_sin_rebaje",
+          "pavimento_irregular",
+          "estrechamiento",
+          "sin_paso_alternativo",
+          "obstaculo_en_itinerario"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria"
+        ],
+        "apto_silla": false,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Calle en cuesta (Bilbao) con escalones en las dos aceras: en silla no se puede ir por la acera. Matrícula legible del coche aparcado («7933 CHM»)."
+      }
+    },
+    {
+      "archivo": "fotos/bordillo-sin-rebaje.jpg",
+      "conjunto": "independiente",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Midblock_crosswalk_without_any_curb_ramps_(18813162775).jpg",
+      "licencia": "CC BY 2.0",
+      "autor": "Eric Fischer",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "bordillo_sin_rebaje"
+        ],
+        "categorias_aceptables": [
+          "escalon",
+          "obstaculo_en_itinerario",
+          "estrechamiento",
+          "pavimento_irregular",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "acera_cortada"
+        ],
+        "apto_silla": false,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Paso de peatones a media manzana (Bilbao) que llega a una acera elevada sin rebaje; motos aparcadas junto al paso y un bolardo. Hombre a la derecha con la cara visible."
+      }
+    },
+    {
+      "archivo": "fotos/maquinaria-vallada.jpg",
+      "conjunto": "independiente",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:CAT_Excavator_on_New_Station_Street,_Leeds_Feb24.jpg",
+      "licencia": "CC BY-SA 4.0",
+      "autor": "Hullian111",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "maquinaria",
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "zanja",
+          "obstaculo_en_itinerario",
+          "acera_cortada",
+          "estrechamiento",
+          "pavimento_irregular",
+          "senalizacion_insuficiente",
+          "sin_paso_alternativo",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "bordillo_sin_rebaje",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": null,
+        "notas": "Miniexcavadora trabajando tras vallas móviles en una calle peatonal (Leeds), con cono, sacos y un caballete de señal. El primer plano queda libre. El operario se ve poco, tras el cristal."
+      }
+    },
+    {
+      "archivo": "fotos/normal-peatonal-personas.jpg",
+      "conjunto": "independiente",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:The_street_of_Carmen_in_Cartagena_in_Spain_A.jpg",
+      "licencia": "CC BY-SA 4.0",
+      "autor": "Øyvind Holmstad",
+      "expected": {
+        "hay_barreras": false,
+        "categorias_esperadas": [],
+        "categorias_aceptables": [
+          "obstaculo_en_itinerario",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "acera_cortada",
+          "escalon",
+          "sin_paso_alternativo",
+          "estrechamiento",
+          "bordillo_sin_rebaje",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": true,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Calle peatonal ancha y llana (calle del Carmen, Cartagena) con terrazas y jardineras a los lados. Negativo; un caballete de pizarra junto a la terraza puede avisarse a quien ve poco. Varias caras visibles."
+      }
+    },
+    {
+      "archivo": "fotos/noche-obras.jpg",
+      "conjunto": "independiente",
+      "fuente_url": "https://commons.wikimedia.org/wiki/File:Road_works,_Ross-on-Wye_High_Street_-_geograph.org.uk_-_5221274.jpg",
+      "licencia": "CC BY-SA 2.0",
+      "autor": "Jonathan Billinger",
+      "expected": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "acera_cortada",
+          "sin_paso_alternativo",
+          "pavimento_irregular",
+          "obstaculo_en_itinerario",
+          "senalizacion_insuficiente",
+          "elemento_sobresaliente",
+          "estrechamiento",
+          "zanja",
+          "bordillo_sin_rebaje"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "maquinaria",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": false,
+        "notas": "De noche, adoquines mojados: calle cortada con vallas azules y rojiblancas, carteles «ROAD CLOSED» y «tiendas abiertas», andamio en un edificio. La acera de la derecha parece libre. Caso de poca luz."
+      }
+    }
+  ],
+  "revisiones": [
+    "2026-11-29 17:50 · normal-vado-accesible.jpg pasa de negativa a ambigua tras revisar la foto ampliada (conjunto de desarrollo; el independiente no se ha tocado)."
+  ]
+}

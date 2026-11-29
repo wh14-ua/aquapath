@@ -91,27 +91,34 @@ export async function leerHistorial(obstaculoId: string) {
   return data ?? []
 }
 
-/** Avisa cuando cambia cualquier obra, obstáculo o inspección (otro móvil, el panel…). */
+/** Avisa cuando cambia cualquier obra u obstáculo (otro móvil, el panel…). Las inspecciones no se emiten: llevan la posición de quien hizo la foto. */
 export function alCambiar(fn: (tabla: string) => void): () => void {
   if (!hayNube()) return () => {}
   const canal = supabase()
     .channel('aquapath-cambios')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'obstaculos' }, () => fn('obstaculos'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'obras' }, () => fn('obras'))
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'inspecciones' }, () => fn('inspecciones'))
-    .subscribe()
+    .subscribe((estado, error) => {
+      if (estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT') console.warn('Tiempo real no disponible:', estado, error?.message ?? '')
+    })
   return () => {
     void supabase().removeChannel(canal)
   }
 }
 
+/** Nada se queda esperando para siempre: la IA tiene 70 s; el resto, 25 s. */
+const LIMITE_MS: Record<string, number> = { ia: 70_000, asistente: 30_000, control: 25_000 }
+
 async function invocar<T>(funcion: string, cuerpo: unknown, senal?: AbortSignal): Promise<T> {
+  const limite = AbortSignal.timeout(LIMITE_MS[funcion] ?? 25_000)
   const r = await fetch(`${config.supabaseUrl}/functions/v1/${funcion}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: config.supabaseClave, Authorization: `Bearer ${config.supabaseClave}` },
     body: JSON.stringify(cuerpo),
-    signal: senal,
-  }).catch(() => {
+    signal: senal ? AbortSignal.any([senal, limite]) : limite,
+  }).catch((e) => {
+    if (senal?.aborted) throw e
+    if (limite.aborted) throw new Error('La IA está tardando demasiado (más de 70 s). Inténtalo de nuevo o avisa sin foto.')
     throw new Error('Sin conexión. Comprueba los datos móviles e inténtalo de nuevo.')
   })
   const datos = await r.json().catch(() => ({}))
@@ -123,6 +130,18 @@ export interface ResultadoAnalisis {
   inspeccionId: string
   fotoUrl: string | null
   analisis: AnalisisFoto
+}
+
+/** Reintenta cuando la IA está saturada (429): espera 4 s y 10 s. */
+export async function conReintentos<T>(fn: () => Promise<T>, intentos = [4000, 10000]): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (i >= intentos.length || !/saturada|Demasiadas/i.test((e as Error).message)) throw e
+      await new Promise((ok) => setTimeout(ok, intentos[i]))
+    }
+  }
 }
 
 export const analizarFoto = (p: { imagen: string; posicion?: LonLat | null; rumbo?: number | null; nota?: string; necesidades?: string[]; inspector?: boolean; obraId?: string | null }, senal?: AbortSignal) =>
@@ -138,7 +157,8 @@ export const analizarFoto = (p: { imagen: string; posicion?: LonLat | null; rumb
       necesidades: p.necesidades,
       obraId: p.obraId ?? undefined,
       // El inspector espera un poco más a cambio de un análisis más minucioso.
-      pensar: p.inspector ? 'alto' : undefined,
+      // Razonamiento rápido también para inspección: con la IA saturada, el minucioso supera los 70 s.
+      pensar: undefined,
     },
     senal,
   )

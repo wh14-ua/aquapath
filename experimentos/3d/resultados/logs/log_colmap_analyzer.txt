@@ -1,0 +1,30 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.9.2
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+WARNING: The NVIDIA Driver was not detected.  GPU functionality will not be available.
+   Use the NVIDIA Container Toolkit to start this container with GPU support; see
+   https://docs.nvidia.com/datacenter/cloud-native/ .
+
+I20261129 16:39:38.520046     1 model.cc:411] Rigs: 1
+I20261129 16:39:38.520529     1 model.cc:412] Cameras: 1
+I20261129 16:39:38.520539     1 model.cc:413] Frames: 40
+I20261129 16:39:38.520546     1 model.cc:414] Registered frames: 40
+I20261129 16:39:38.520553     1 model.cc:416] Images: 40
+I20261129 16:39:38.520560     1 model.cc:417] Registered images: 40
+I20261129 16:39:38.520566     1 model.cc:419] Points: 10663
+I20261129 16:39:38.520572     1 model.cc:420] Observations: 52312
+I20261129 16:39:38.520583     1 model.cc:422] Mean track length: 4.905936
+I20261129 16:39:38.520598     1 model.cc:424] Mean observations per image: 1307.800000
+I20261129 16:39:38.520608     1 model.cc:427] Mean reprojection error: 0.474590px

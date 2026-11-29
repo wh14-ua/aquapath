@@ -190,3 +190,10 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.contar_uso(text, text, interval) from public, anon, authenticated;
 grant execute on function public.contar_uso(text, text, interval) to service_role;
+
+-- ---------- Correcciones tras la primera evaluación del juez ----------
+drop policy if exists "obstaculos visibles" on public.obstaculos;
+create policy "obstaculos visibles" on public.obstaculos for select to anon, authenticated using (true);
+revoke select on public.inspecciones from anon, authenticated;
+grant select (id, obra_id, rumbo, estado, foto_path, resultado, error, modelo, duracion_ms, creado) on public.inspecciones to anon, authenticated;
+alter publication supabase_realtime drop table public.inspecciones;

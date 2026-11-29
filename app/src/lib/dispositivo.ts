@@ -176,3 +176,41 @@ export async function prepararFoto(archivo: Blob, ladoMax = 1280, calidad = 0.82
   const url = lienzo.toDataURL('image/jpeg', calidad)
   return { base64: url.split(',')[1], url, ancho: lienzo.width, alto: lienzo.height }
 }
+
+/**
+ * Extrae fotogramas de un vídeo en el propio móvil: uno cada `cadaS` segundos, como mucho `maximo`.
+ * Sirve para inspeccionar una obra grabándola mientras se camina.
+ */
+export async function fotogramas(video: Blob, cadaS = 3, maximo = 8, ladoMax = 1280): Promise<{ base64: string; url: string; segundo: number }[]> {
+  const url = URL.createObjectURL(video)
+  const v = document.createElement('video')
+  v.muted = true
+  v.playsInline = true
+  v.preload = 'auto'
+  v.src = url
+  await new Promise<void>((ok, mal) => {
+    v.onloadedmetadata = () => ok()
+    v.onerror = () => mal(new Error('No se puede leer este vídeo en el móvil.'))
+  })
+  const duracion = Number.isFinite(v.duration) ? v.duration : 0
+  const instantes: number[] = []
+  for (let t = Math.min(1, duracion / 2); t < duracion && instantes.length < maximo; t += cadaS) instantes.push(t)
+  if (!instantes.length) instantes.push(0)
+  const escala = Math.min(1, ladoMax / Math.max(v.videoWidth || 1, v.videoHeight || 1))
+  const lienzo = document.createElement('canvas')
+  lienzo.width = Math.round((v.videoWidth || 1280) * escala)
+  lienzo.height = Math.round((v.videoHeight || 720) * escala)
+  const ctx = lienzo.getContext('2d')!
+  const out: { base64: string; url: string; segundo: number }[] = []
+  for (const t of instantes) {
+    await new Promise<void>((ok) => {
+      v.onseeked = () => ok()
+      v.currentTime = t
+    })
+    ctx.drawImage(v, 0, 0, lienzo.width, lienzo.height)
+    const dataUrl = lienzo.toDataURL('image/jpeg', 0.82)
+    out.push({ base64: dataUrl.split(',')[1], url: dataUrl, segundo: Math.round(t) })
+  }
+  URL.revokeObjectURL(url)
+  return out
+}

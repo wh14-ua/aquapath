@@ -1,0 +1,10 @@
+extraer_fotogramas         10.4 s
+colmap_features            48.1 s
+colmap_matching            96.6 s
+colmap_mapper              49.9 s
+colmap_analyzer             0.8 s
+colmap_undistort            2.1 s
+colmap_a_txt                1.5 s
+openmvs_interface           1.1 s
+openmvs_densify           385.6 s
+postproceso                 3.8 s

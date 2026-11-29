@@ -15,6 +15,8 @@ export interface Datos {
   recibido: number | null
   /** Cambió algo en otro aparato hace un momento. */
   novedad: string | null
+  /** Sin servidor: momento de los últimos datos guardados que se están usando (null si no hay). */
+  guardadosDe: number | null
   recargar: () => void
 }
 
@@ -26,6 +28,7 @@ export function useDatos(incluirResueltos = false): Datos {
   const [error, setError] = useState<string | null>(null)
   const [recibido, setRecibido] = useState<number | null>(null)
   const [novedad, setNovedad] = useState<string | null>(null)
+  const [guardadosDe, setGuardadosDe] = useState<number | null>(null)
   const pendiente = useRef<number | null>(null)
 
   const recargar = useCallback(async () => {
@@ -39,8 +42,25 @@ export function useDatos(incluirResueltos = false): Datos {
       setObras(a)
       setObstaculos(b)
       setError(null)
+      setGuardadosDe(null)
       setRecibido(Date.now())
+      try {
+        localStorage.setItem(CACHE, JSON.stringify({ hora: Date.now(), obras: a, obstaculos: b }))
+      } catch {
+        // sin almacenamiento
+      }
     } catch {
+      // Sin servidor: se usan las últimas obras y obstáculos conocidos, y se dice de cuándo son.
+      try {
+        const c = JSON.parse(localStorage.getItem(CACHE) ?? 'null')
+        if (c?.obras && c?.obstaculos) {
+          setObras(c.obras)
+          setObstaculos(c.obstaculos)
+          setGuardadosDe(c.hora)
+        }
+      } catch {
+        // sin caché
+      }
       setError('No se pueden cargar los datos. Revisa la conexión.')
     } finally {
       setCargando(false)
@@ -80,10 +100,11 @@ export function useDatos(incluirResueltos = false): Datos {
     return () => window.clearTimeout(t)
   }, [novedad])
 
-  return { obras, obstaculos, cargando, error, recibido, novedad, recargar: () => void recargar() }
+  return { obras, obstaculos, cargando, error, recibido, novedad, guardadosDe, recargar: () => void recargar() }
 }
 
 const CLAVE_PERFIL = 'aquapath.perfil'
+const CACHE = 'aquapath.datos'
 
 export function usePerfil(): [Perfil, (p: Perfil) => void, boolean] {
   const [perfil, setPerfil] = useState<Perfil>(PERFIL_INICIAL)

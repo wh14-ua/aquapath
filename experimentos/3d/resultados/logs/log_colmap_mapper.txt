@@ -1,0 +1,152 @@
+
+==========
+== CUDA ==
+==========
+
+CUDA Version 12.9.2
+
+Container image Copyright (c) 2016-2023, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+
+A copy of this license is made available in this container at /NGC-DL-CONTAINER-LICENSE for your convenience.
+
+WARNING: The NVIDIA Driver was not detected.  GPU functionality will not be available.
+   Use the NVIDIA Container Toolkit to start this container with GPU support; see
+   https://docs.nvidia.com/datacenter/cloud-native/ .
+
+I20261129 16:38:48.423041     1 incremental_pipeline.cc:351] Loading database
+I20261129 16:38:48.423662     1 database_cache.cc:55] Loading rigs...
+I20261129 16:38:48.423833     1 database_cache.cc:65]  1 in 0.000s
+I20261129 16:38:48.423892     1 database_cache.cc:73] Loading cameras...
+I20261129 16:38:48.423959     1 database_cache.cc:91]  1 in 0.000s
+I20261129 16:38:48.424003     1 database_cache.cc:99] Loading frames...
+I20261129 16:38:48.424173     1 database_cache.cc:109]  40 in 0.000s
+I20261129 16:38:48.424229     1 database_cache.cc:117] Loading matches...
+I20261129 16:38:48.430977     1 database_cache.cc:136]  695 in 0.007s
+I20261129 16:38:48.431100     1 database_cache.cc:144] Loading images...
+I20261129 16:38:48.465534     1 database_cache.cc:241]  40 in 0.034s (connected 40, loaded 40)
+I20261129 16:38:48.465602     1 database_cache.cc:255] Loading pose priors...
+I20261129 16:38:48.465628     1 database_cache.cc:263]  0 in 0.000s
+I20261129 16:38:48.465636     1 database_cache.cc:271] Building correspondence graph...
+I20261129 16:38:48.525827     1 database_cache.cc:300]  in 0.060s (ignored 0)
+I20261129 16:38:48.525923     1 timer.cc:63] Elapsed time: 0.002 [minutes]
+I20261129 16:38:48.536936     1 incremental_pipeline.cc:463] Finding good initial image pair
+I20261129 16:38:50.329561     1 incremental_pipeline.cc:470] => No good initial image pair found.
+I20261129 16:38:50.329607     1 incremental_pipeline.cc:798] Discarding reconstruction due to no initial pair
+I20261129 16:38:50.331193     1 incremental_pipeline.cc:427] => Relaxing the initialization constraints.
+I20261129 16:38:50.339986     1 incremental_pipeline.cc:463] Finding good initial image pair
+I20261129 16:38:52.532902     1 incremental_pipeline.cc:470] => No good initial image pair found.
+I20261129 16:38:52.533241     1 incremental_pipeline.cc:798] Discarding reconstruction due to no initial pair
+I20261129 16:38:52.537462     1 incremental_pipeline.cc:440] => Relaxing the initialization constraints.
+I20261129 16:38:52.551241     1 incremental_pipeline.cc:463] Finding good initial image pair
+I20261129 16:38:54.015421     1 incremental_pipeline.cc:490] Registering initial image pair #31 and #13
+I20261129 16:38:54.024781     1 incremental_pipeline.cc:508] Global bundle adjustment
+I20261129 16:38:54.042110     1 incremental_pipeline.cc:789] Discarding reconstruction due to bad initial pair
+I20261129 16:38:54.051064     1 incremental_pipeline.cc:463] Finding good initial image pair
+I20261129 16:38:54.937768     1 incremental_pipeline.cc:490] Registering initial image pair #8 and #2
+I20261129 16:38:54.940163     1 incremental_pipeline.cc:508] Global bundle adjustment
+I20261129 16:38:55.027614     1 incremental_pipeline.cc:618] Registering image #1 (num_reg_frames=2)
+I20261129 16:38:55.027714     1 incremental_pipeline.cc:621] => Image sees 46 / 2259 points
+I20261129 16:38:55.123991     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:38:55.278558     1 incremental_pipeline.cc:618] Registering image #4 (num_reg_frames=3)
+I20261129 16:38:55.278715     1 incremental_pipeline.cc:621] => Image sees 167 / 2241 points
+I20261129 16:38:55.526093     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:38:56.443457     1 incremental_pipeline.cc:618] Registering image #3 (num_reg_frames=4)
+I20261129 16:38:56.443563     1 incremental_pipeline.cc:621] => Image sees 170 / 2457 points
+I20261129 16:38:56.535760     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:38:56.818367     1 incremental_pipeline.cc:618] Registering image #5 (num_reg_frames=5)
+I20261129 16:38:56.818439     1 incremental_pipeline.cc:621] => Image sees 277 / 2385 points
+I20261129 16:38:56.985365     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:38:57.303987     1 incremental_pipeline.cc:618] Registering image #6 (num_reg_frames=6)
+I20261129 16:38:57.304032     1 incremental_pipeline.cc:621] => Image sees 352 / 1704 points
+I20261129 16:38:57.458549     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:38:57.620774     1 incremental_pipeline.cc:618] Registering image #7 (num_reg_frames=7)
+I20261129 16:38:57.620819     1 incremental_pipeline.cc:621] => Image sees 378 / 1637 points
+I20261129 16:38:57.802881     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:38:58.965338     1 incremental_pipeline.cc:618] Registering image #9 (num_reg_frames=8)
+I20261129 16:38:58.965518     1 incremental_pipeline.cc:621] => Image sees 377 / 1563 points
+I20261129 16:38:59.197418     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:00.284353     1 incremental_pipeline.cc:618] Registering image #10 (num_reg_frames=9)
+I20261129 16:39:00.284518     1 incremental_pipeline.cc:621] => Image sees 353 / 1751 points
+I20261129 16:39:00.574970     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:00.942438     1 incremental_pipeline.cc:618] Registering image #11 (num_reg_frames=10)
+I20261129 16:39:00.942507     1 incremental_pipeline.cc:621] => Image sees 487 / 2336 points
+I20261129 16:39:01.257165     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:01.398058     1 incremental_pipeline.cc:618] Registering image #12 (num_reg_frames=11)
+I20261129 16:39:01.398104     1 incremental_pipeline.cc:621] => Image sees 630 / 2617 points
+I20261129 16:39:01.626106     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:02.246009     1 incremental_pipeline.cc:618] Registering image #14 (num_reg_frames=12)
+I20261129 16:39:02.246084     1 incremental_pipeline.cc:621] => Image sees 552 / 2985 points
+I20261129 16:39:02.415351     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:03.134507     1 incremental_pipeline.cc:618] Registering image #17 (num_reg_frames=13)
+I20261129 16:39:03.134564     1 incremental_pipeline.cc:621] => Image sees 647 / 2982 points
+I20261129 16:39:03.470220     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:03.718505     1 incremental_pipeline.cc:618] Registering image #18 (num_reg_frames=14)
+I20261129 16:39:03.718555     1 incremental_pipeline.cc:621] => Image sees 696 / 2943 points
+I20261129 16:39:04.027360     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:04.688490     1 incremental_pipeline.cc:618] Registering image #13 (num_reg_frames=15)
+I20261129 16:39:04.688534     1 incremental_pipeline.cc:621] => Image sees 709 / 2800 points
+I20261129 16:39:05.023411     1 incremental_pipeline.cc:618] Registering image #16 (num_reg_frames=16)
+I20261129 16:39:05.023474     1 incremental_pipeline.cc:621] => Image sees 689 / 2724 points
+I20261129 16:39:05.341001     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:05.768714     1 incremental_pipeline.cc:618] Registering image #15 (num_reg_frames=17)
+I20261129 16:39:05.768775     1 incremental_pipeline.cc:621] => Image sees 571 / 2807 points
+I20261129 16:39:06.097718     1 incremental_pipeline.cc:618] Registering image #19 (num_reg_frames=18)
+I20261129 16:39:06.097795     1 incremental_pipeline.cc:621] => Image sees 609 / 2906 points
+I20261129 16:39:06.407171     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:07.386003     1 incremental_pipeline.cc:618] Registering image #20 (num_reg_frames=19)
+I20261129 16:39:07.386047     1 incremental_pipeline.cc:621] => Image sees 656 / 2959 points
+I20261129 16:39:07.734310     1 incremental_pipeline.cc:618] Registering image #21 (num_reg_frames=20)
+I20261129 16:39:07.734478     1 incremental_pipeline.cc:621] => Image sees 731 / 2953 points
+I20261129 16:39:08.180306     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:10.374979     1 incremental_pipeline.cc:618] Registering image #24 (num_reg_frames=21)
+I20261129 16:39:10.375084     1 incremental_pipeline.cc:621] => Image sees 761 / 2919 points
+I20261129 16:39:10.952602     1 incremental_pipeline.cc:618] Registering image #22 (num_reg_frames=22)
+I20261129 16:39:10.952718     1 incremental_pipeline.cc:621] => Image sees 794 / 2943 points
+I20261129 16:39:11.385293     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:12.649422     1 incremental_pipeline.cc:618] Registering image #23 (num_reg_frames=23)
+I20261129 16:39:12.649461     1 incremental_pipeline.cc:621] => Image sees 822 / 3079 points
+I20261129 16:39:13.065922     1 incremental_pipeline.cc:618] Registering image #25 (num_reg_frames=24)
+I20261129 16:39:13.065971     1 incremental_pipeline.cc:621] => Image sees 756 / 2884 points
+I20261129 16:39:13.598212     1 incremental_pipeline.cc:618] Registering image #28 (num_reg_frames=25)
+I20261129 16:39:13.598346     1 incremental_pipeline.cc:621] => Image sees 806 / 2930 points
+I20261129 16:39:14.111719     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:15.806260     1 incremental_pipeline.cc:618] Registering image #30 (num_reg_frames=26)
+I20261129 16:39:15.806329     1 incremental_pipeline.cc:621] => Image sees 877 / 2943 points
+I20261129 16:39:16.348213     1 incremental_pipeline.cc:618] Registering image #26 (num_reg_frames=27)
+I20261129 16:39:16.348264     1 incremental_pipeline.cc:621] => Image sees 885 / 2838 points
+I20261129 16:39:16.909807     1 incremental_pipeline.cc:618] Registering image #29 (num_reg_frames=28)
+I20261129 16:39:16.909863     1 incremental_pipeline.cc:621] => Image sees 883 / 2818 points
+I20261129 16:39:17.461579     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:19.345017     1 incremental_pipeline.cc:618] Registering image #27 (num_reg_frames=29)
+I20261129 16:39:19.345075     1 incremental_pipeline.cc:621] => Image sees 859 / 2849 points
+I20261129 16:39:19.750435     1 incremental_pipeline.cc:618] Registering image #31 (num_reg_frames=30)
+I20261129 16:39:19.750509     1 incremental_pipeline.cc:621] => Image sees 765 / 2938 points
+I20261129 16:39:20.166608     1 incremental_pipeline.cc:618] Registering image #32 (num_reg_frames=31)
+I20261129 16:39:20.166656     1 incremental_pipeline.cc:621] => Image sees 811 / 3011 points
+I20261129 16:39:20.613245     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:23.599432     1 incremental_pipeline.cc:618] Registering image #33 (num_reg_frames=32)
+I20261129 16:39:23.599509     1 incremental_pipeline.cc:621] => Image sees 792 / 2951 points
+I20261129 16:39:24.004479     1 incremental_pipeline.cc:618] Registering image #34 (num_reg_frames=33)
+I20261129 16:39:24.004561     1 incremental_pipeline.cc:621] => Image sees 760 / 2982 points
+I20261129 16:39:24.347963     1 incremental_pipeline.cc:618] Registering image #35 (num_reg_frames=34)
+I20261129 16:39:24.348001     1 incremental_pipeline.cc:621] => Image sees 732 / 3002 points
+I20261129 16:39:24.747965     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:27.552543     1 incremental_pipeline.cc:618] Registering image #36 (num_reg_frames=35)
+I20261129 16:39:27.552591     1 incremental_pipeline.cc:621] => Image sees 879 / 3221 points
+I20261129 16:39:27.962428     1 incremental_pipeline.cc:618] Registering image #39 (num_reg_frames=36)
+I20261129 16:39:27.962502     1 incremental_pipeline.cc:621] => Image sees 746 / 2709 points
+I20261129 16:39:28.394248     1 incremental_pipeline.cc:618] Registering image #40 (num_reg_frames=37)
+I20261129 16:39:28.394292     1 incremental_pipeline.cc:621] => Image sees 1218 / 3931 points
+I20261129 16:39:28.771819     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:33.241627     1 incremental_pipeline.cc:618] Registering image #37 (num_reg_frames=38)
+I20261129 16:39:33.241670     1 incremental_pipeline.cc:621] => Image sees 1392 / 4054 points
+I20261129 16:39:33.814152     1 incremental_pipeline.cc:618] Registering image #38 (num_reg_frames=39)
+I20261129 16:39:33.814224     1 incremental_pipeline.cc:621] => Image sees 1583 / 3366 points
+I20261129 16:39:34.394519     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:36.467765     1 incremental_pipeline.cc:61] Retriangulation and Global bundle adjustment
+I20261129 16:39:37.092237     1 incremental_pipeline.cc:824] Keeping successful reconstruction
+I20261129 16:39:37.184410     1 timer.cc:63] Elapsed time: 0.811 [minutes]

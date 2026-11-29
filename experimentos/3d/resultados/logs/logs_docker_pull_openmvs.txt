@@ -1,0 +1,95 @@
+latest: Pulling from openmvs/openmvs-ubuntu
+7ddbc47eeb70: Pulling fs layer
+c1bbdc448b72: Pulling fs layer
+8c3b70e39044: Pulling fs layer
+45d437916d57: Pulling fs layer
+449f35a7ec66: Pulling fs layer
+f3f9cf7bd79b: Pulling fs layer
+e87b4c189f92: Pulling fs layer
+b5b96f6c8b43: Pulling fs layer
+c760b96de6f2: Pulling fs layer
+9096d0ce2359: Pulling fs layer
+92d66da6ffb6: Pulling fs layer
+0c57f9c0dc8b: Pulling fs layer
+c1e65a0ceab8: Pulling fs layer
+560ef9f04108: Pulling fs layer
+449f35a7ec66: Waiting
+f3f9cf7bd79b: Waiting
+a799152c8918: Pulling fs layer
+0c57f9c0dc8b: Waiting
+3dde01e58ad7: Pulling fs layer
+22bcb0180ee4: Pulling fs layer
+45d437916d57: Waiting
+0e01870ab7e6: Pulling fs layer
+c1e65a0ceab8: Waiting
+a799152c8918: Waiting
+bfb302a11355: Pulling fs layer
+0e01870ab7e6: Waiting
+bfb302a11355: Waiting
+e87b4c189f92: Waiting
+b5b96f6c8b43: Waiting
+560ef9f04108: Waiting
+22bcb0180ee4: Waiting
+c760b96de6f2: Waiting
+9096d0ce2359: Waiting
+3dde01e58ad7: Waiting
+92d66da6ffb6: Waiting
+8c3b70e39044: Verifying Checksum
+8c3b70e39044: Download complete
+c1bbdc448b72: Verifying Checksum
+c1bbdc448b72: Download complete
+45d437916d57: Verifying Checksum
+45d437916d57: Download complete
+7ddbc47eeb70: Download complete
+e87b4c189f92: Verifying Checksum
+e87b4c189f92: Download complete
+7ddbc47eeb70: Pull complete
+b5b96f6c8b43: Verifying Checksum
+b5b96f6c8b43: Download complete
+c1bbdc448b72: Pull complete
+8c3b70e39044: Pull complete
+45d437916d57: Pull complete
+449f35a7ec66: Verifying Checksum
+449f35a7ec66: Download complete
+449f35a7ec66: Pull complete
+c760b96de6f2: Verifying Checksum
+c760b96de6f2: Download complete
+92d66da6ffb6: Verifying Checksum
+92d66da6ffb6: Download complete
+0c57f9c0dc8b: Verifying Checksum
+0c57f9c0dc8b: Download complete
+f3f9cf7bd79b: Verifying Checksum
+f3f9cf7bd79b: Download complete
+9096d0ce2359: Verifying Checksum
+9096d0ce2359: Download complete
+c1e65a0ceab8: Verifying Checksum
+c1e65a0ceab8: Download complete
+3dde01e58ad7: Verifying Checksum
+3dde01e58ad7: Download complete
+22bcb0180ee4: Verifying Checksum
+22bcb0180ee4: Download complete
+560ef9f04108: Verifying Checksum
+560ef9f04108: Download complete
+0e01870ab7e6: Download complete
+bfb302a11355: Verifying Checksum
+bfb302a11355: Download complete
+a799152c8918: Verifying Checksum
+a799152c8918: Download complete
+f3f9cf7bd79b: Pull complete
+e87b4c189f92: Pull complete
+b5b96f6c8b43: Pull complete
+c760b96de6f2: Pull complete
+9096d0ce2359: Pull complete
+92d66da6ffb6: Pull complete
+0c57f9c0dc8b: Pull complete
+c1e65a0ceab8: Pull complete
+560ef9f04108: Pull complete
+a799152c8918: Pull complete
+3dde01e58ad7: Pull complete
+22bcb0180ee4: Pull complete
+0e01870ab7e6: Pull complete
+bfb302a11355: Pull complete
+Digest: sha256:fcb172bd84903d679684e618b45dc6f7a7621de0da87e6dc40f8fb084016e35a
+Status: Downloaded newer image for openmvs/openmvs-ubuntu:latest
+docker.io/openmvs/openmvs-ubuntu:latest
+exit=0

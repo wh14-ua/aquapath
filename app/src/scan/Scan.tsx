@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Cajas, Desconocido, ListaBarreras } from '../comun/FotoAnalizada'
 import { IconoCamara, IconoLogo } from '../comun/iconos'
-import { analizarFoto, control, reportar, type ResultadoAnalisis } from '../lib/datos'
-import { prepararFoto, seguirBrujula } from '../lib/dispositivo'
+import { analizarFoto, conReintentos, control, reportar, type ResultadoAnalisis } from '../lib/datos'
+import { fotogramas, prepararFoto, seguirBrujula } from '../lib/dispositivo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { estimarProfundidad, textoCercania, type Profundidad } from '../lib/profundidad'
 import { distanciaALineaM, NOMBRE_CATEGORIA } from '../lib/obstaculos'
@@ -55,6 +55,8 @@ export function Scan() {
   const datos = useDatos()
   const gps = useGps(true)
   const entrada = useRef<HTMLInputElement>(null)
+  const entradaVideo = useRef<HTMLInputElement>(null)
+  const [extrayendo, setExtrayendo] = useState<string | null>(null)
   const [capturas, setCapturas] = useState<Captura[]>([])
   const [obraId, setObraId] = useState<string>('')
   const [rumbo, setRumbo] = useState<number | null>(null)
@@ -71,14 +73,36 @@ export function Scan() {
     if (cercana && distanciaALineaM(gps.posicion.punto, cercana.zona) < 300) setObraId(cercana.id)
   }, [gps.posicion, datos.obras])
 
+  /** Vídeo: se extraen fotogramas en el móvil y cada uno se analiza como una foto. */
+  async function nuevoVideo(archivo: File | undefined) {
+    if (!archivo) return
+    setExtrayendo('Extrayendo fotogramas del vídeo en el móvil…')
+    try {
+      const fs = await fotogramas(archivo)
+      setExtrayendo(`${fs.length} fotogramas: analizando con IA…`)
+      // Uno detrás de otro: la IA tiene un límite de peticiones por minuto.
+      for (const [i, f] of fs.entries()) {
+        setExtrayendo(`Analizando fotograma ${i + 1} de ${fs.length} con IA…`)
+        await analizarImagen(f, `Fotograma del segundo ${f.segundo} de un vídeo de la obra.`, Date.now() + i)
+      }
+    } catch (e) {
+      setResumen(`No se pudo usar el vídeo: ${(e as Error).message}`)
+    } finally {
+      setExtrayendo(null)
+    }
+  }
+
   async function nueva(archivo: File | undefined) {
     if (!archivo) return
-    const id = Date.now()
     const f = await prepararFoto(archivo, 1600, 0.85)
+    await analizarImagen(f, 'Inspección de accesibilidad de la obra por personal autorizado.', Date.now())
+  }
+
+  async function analizarImagen(f: { base64: string; url: string }, nota: string, id: number) {
     const punto = gps.posicion?.punto ?? null
     setCapturas((c) => [{ id, url: f.url, punto, rumbo, estado: 'analizando', elegidas: new Set() }, ...c])
     try {
-      const r = await analizarFoto({ imagen: f.base64, posicion: punto, rumbo, inspector: true, obraId: obraId || null, nota: 'Inspección de accesibilidad de la obra por personal autorizado.' })
+      const r = await conReintentos(() => analizarFoto({ imagen: f.base64, posicion: punto, rumbo, inspector: true, obraId: obraId || null, nota }))
       setCapturas((c) => c.map((x) => (x.id === id ? { ...x, estado: 'lista', resultado: r, elegidas: new Set(r.analisis.barreras.map((_, i) => i)) } : x)))
     } catch (e) {
       setCapturas((c) => c.map((x) => (x.id === id ? { ...x, estado: 'error', error: (e as Error).message } : x)))
@@ -140,9 +164,17 @@ export function Scan() {
           {rumbo != null ? ` · mirando a ${rumbo}°` : ''}
         </p>
         <input ref={entrada} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void nueva(e.target.files?.[0]); e.target.value = '' }} />
-        <button className="boton principal ancho centrado" onClick={() => entrada.current?.click()}>
-          <IconoCamara /> Fotografiar un punto
-        </button>
+        <input ref={entradaVideo} type="file" accept="video/*" capture="environment" hidden onChange={(e) => { void nuevoVideo(e.target.files?.[0]); e.target.value = '' }} />
+        <div className="columna">
+          <button className="boton principal ancho centrado" onClick={() => entrada.current?.click()}>
+            <IconoCamara /> Fotografiar un punto
+          </button>
+          <button className="boton ancho centrado" disabled={Boolean(extrayendo)} onClick={() => entradaVideo.current?.click()}>
+            Grabar un vídeo recorriendo la obra
+          </button>
+          {extrayendo && <p role="status">{extrayendo}</p>}
+          <p className="nota">Del vídeo se analizan hasta 8 fotogramas (uno cada 3 segundos). Todos llevan la ubicación del momento en que se envían.</p>
+        </div>
 
         {capturas.length > 0 && (
           <section style={{ marginTop: '1.2rem' }} aria-live="polite">

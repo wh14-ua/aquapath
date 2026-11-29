@@ -186,10 +186,11 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
           <div className="pestanas" role="tablist">
             {(
               [
-                ['revisar', `Por revisar (${porRevisar.length})`],
-                ['confirmados', `Confirmados (${confirmados.length})`],
-                ['obras', `Obras (${datos.obras.length})`],
-                ['resueltos', `Resueltos (${resueltos.length})`],
+                // Mientras cargan no se enseña un «0» que no es cierto.
+                ['revisar', `Por revisar (${datos.cargando ? '…' : porRevisar.length})`],
+                ['confirmados', `Confirmados (${datos.cargando ? '…' : confirmados.length})`],
+                ['obras', `Obras (${datos.cargando ? '…' : datos.obras.length})`],
+                ['resueltos', `Resueltos (${datos.cargando ? '…' : resueltos.length})`],
               ] as const
             ).map(([id, t]) => (
               <button key={id} role="tab" aria-selected={pestana === id} onClick={() => setPestana(id)}>
@@ -211,7 +212,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
                   </button>
                 </li>
               ))}
-              {!lista.length && <p className="nota">Nada en esta lista.</p>}
+              {!lista.length && <li className="nota">Nada en esta lista.</li>}
             </ul>
           ) : (
             <>

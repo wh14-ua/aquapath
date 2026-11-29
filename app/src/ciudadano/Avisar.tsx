@@ -2,32 +2,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Cajas, Desconocido, ListaBarreras } from '../comun/FotoAnalizada'
 import { IconoAtras, IconoCamara, IconoCerrar } from '../comun/iconos'
-import { analizarFoto, reportarOGuardar, type ResultadoAnalisis } from '../lib/datos'
+import { analizarFoto, conReintentos, reportarOGuardar, type ResultadoAnalisis } from '../lib/datos'
 import { decir, prepararFoto, seguirBrujula, vibrar, type Posicion } from '../lib/dispositivo'
 import { AFECTA_POR_DEFECTO, NOMBRE_CATEGORIA } from '../lib/obstaculos'
+import { veredicto } from '../lib/veredicto'
 import type { BarreraDetectada, CategoriaBarrera, Gravedad, LonLat, Perfil } from '../lib/tipos'
 
 type Modo = 'pasar' | 'avisar'
-
-interface Veredicto {
-  clase: 'alerta' | 'duda' | 'bien'
-  titulo: string
-  detalle: string
-}
-
-/** Veredicto para esta persona: solo cuenta lo que le afecta a ella. */
-export function veredicto(r: ResultadoAnalisis, perfil: Perfil): Veredicto {
-  const afecta = (b: BarreraDetectada) => !b.necesidades.length || b.necesidades.some((n) => perfil.necesidades.includes(n))
-  const mias = r.analisis.barreras.filter(afecta)
-  const bloquea = mias.filter((b) => b.gravedad === 'bloquea')
-  const dificulta = mias.filter((b) => b.gravedad === 'dificulta')
-  const nombres = (bs: BarreraDetectada[]) => [...new Set(bs.map((b) => NOMBRE_CATEGORIA[b.categoria].toLowerCase()))].join(', ')
-  if (bloquea.length) return { clase: 'alerta', titulo: 'No pases por aquí', detalle: `Para ti hay algo que impide el paso: ${nombres(bloquea)}.` }
-  if (r.analisis.pasoLibre.existe === false) return { clase: 'alerta', titulo: 'No parece haber paso', detalle: r.analisis.pasoLibre.comentario }
-  if (dificulta.length) return { clase: 'duda', titulo: 'Puedes pasar, con cuidado', detalle: `Para ti puede ser difícil: ${nombres(dificulta)}.` }
-  if (r.analisis.pasoLibre.existe === null) return { clase: 'duda', titulo: 'No se puede saber con esta foto', detalle: r.analisis.pasoLibre.comentario || 'Haz otra foto más de cerca o pide ayuda.' }
-  return { clase: 'bien', titulo: 'No vemos barreras para ti', detalle: 'Mira igualmente antes de pasar: la IA puede equivocarse.' }
-}
 
 const CATEGORIAS_RAPIDAS: CategoriaBarrera[] = ['acera_cortada', 'valla', 'zanja', 'estrechamiento', 'bordillo_sin_rebaje', 'escalon', 'pavimento_irregular', 'maquinaria', 'senalizacion_insuficiente', 'otro']
 
@@ -57,22 +38,29 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
 
   async function elegirFoto(archivo: File | undefined) {
     if (!archivo) return
+    try {
+      await analizarFotoPreparada(await prepararFoto(archivo))
+    } catch {
+      setError('No se pudo leer la foto. Prueba con otra.')
+    }
+  }
+
+  async function analizarFotoPreparada(f: { base64: string; url: string }) {
     setError(null)
     setResultado(null)
     setEnviado(null)
     try {
-      const f = await prepararFoto(archivo)
       setFoto(f)
       setAnalizando(true)
       setSegundos(0)
       cancelar.current = new AbortController()
-      const r = await analizarFoto(
-        { imagen: f.base64, posicion: donde, rumbo, necesidades: p.perfil.necesidades, nota: p.modo === 'pasar' ? 'La persona quiere saber si puede pasar por aquí.' : undefined },
-        cancelar.current.signal,
+      const senal = cancelar.current.signal
+      const r = await conReintentos(() =>
+        analizarFoto({ imagen: f.base64, posicion: donde, rumbo, necesidades: p.perfil.necesidades, nota: p.modo === 'pasar' ? 'La persona quiere saber si puede pasar por aquí.' : undefined }, senal),
       )
       setResultado(r)
       setElegidas(new Set(r.analisis.barreras.map((b, i) => (b.confianza >= 0.5 ? i : -1)).filter((i) => i >= 0)))
-      const v = veredicto(r, p.perfil)
+      const v = veredicto(r.analisis, p.perfil)
       void vibrar(v.clase === 'alerta' ? 'peligro' : v.clase === 'duda' ? 'aviso' : 'toque')
       if (p.perfil.voz) void decir(p.modo === 'pasar' ? `${v.titulo}. ${v.detalle}` : `${r.analisis.barreras.length} barreras detectadas. ${r.analisis.escena}`)
     } catch (e) {
@@ -103,7 +91,7 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
     }
   }
 
-  const v = resultado ? veredicto(resultado, p.perfil) : null
+  const v = resultado ? veredicto(resultado.analisis, p.perfil) : null
 
   return (
     <section aria-labelledby="titulo-avisar">
@@ -189,9 +177,24 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
       {sinFoto && <SinFoto enviar={(b) => void enviar(b)} enviando={enviando} enviado={enviado} volver={() => setSinFoto(false)} />}
 
       {error && (
-        <p className="alerta" role="alert" style={{ marginTop: '0.6rem' }}>
-          {error}
-        </p>
+        <div className="columna" style={{ marginTop: '0.6rem' }}>
+          <p className="alerta" role="alert">
+            {error}
+          </p>
+          {foto && !resultado && !analizando && (
+            <button className="boton principal ancho" onClick={() => void analizarFotoPreparada(foto)}>
+              Volver a intentarlo con la misma foto
+            </button>
+          )}
+          <button className="boton ancho" onClick={() => entrada.current?.click()}>
+            <IconoCamara /> Hacer otra foto
+          </button>
+          {!sinFoto && (
+            <button className="boton ancho" onClick={() => { setError(null); setFoto(null); setSinFoto(true) }}>
+              Avisar sin foto
+            </button>
+          )}
+        </div>
       )}
     </section>
   )
