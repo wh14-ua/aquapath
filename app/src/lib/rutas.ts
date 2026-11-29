@@ -371,7 +371,7 @@ export function revisarRuta(resto: LonLat[], conocidos: Set<string>, datos: Dato
 }
 
 /** Qué decir cuando algo nuevo corta la ruta. Sin concordancias de género: «Aviso confirmado en tu ruta: zanja». */
-export function textoCorte(c: Revision['corta']): string {
+export function textoCortaRuta(c: Revision['corta']): string {
   const zonaRuido = c.soloRuido
   const partes: string[] = []
   const n = c.obstaculos.length

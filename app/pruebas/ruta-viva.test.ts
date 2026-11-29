@@ -9,7 +9,7 @@ import {
   ErrorDeRuta,
   huellaDatos,
   revisarRuta,
-  textoCorte,
+  textoCortaRuta,
   VIGIA_GPS_INICIAL,
   vigilarGps,
   type ResultadoRutas,
@@ -71,7 +71,7 @@ describe('revisar la ruta cuando llegan datos nuevos (D-11, D-12)', () => {
     const zanja = obstaculo({})
     const r = revisarRuta(calle, new Set(), { obras: [], obstaculos: [zanja] }, silla)
     expect(r.corta.obstaculos.map((o) => o.id)).toEqual(['z1'])
-    expect(textoCorte(r.corta)).toBe('Aviso confirmado en tu ruta: zanja. Buscamos otro camino.')
+    expect(textoCortaRuta(r.corta)).toBe('Aviso confirmado en tu ruta: zanja. Buscamos otro camino.')
   })
 
   it('lo que ya se tuvo en cuenta al calcular la ruta no vuelve a disparar el recálculo', () => {
@@ -109,7 +109,7 @@ describe('revisar la ruta cuando llegan datos nuevos (D-11, D-12)', () => {
     expect(r.avisos.map((o) => o.id)).toEqual(['z1'])
     const prudente = revisarRuta(calle, new Set(), { obras: [], obstaculos: [dudoso] }, { ...silla, evitarSinConfirmar: true })
     expect(prudente.corta.obstaculos).toHaveLength(1)
-    expect(textoCorte(prudente.corta)).toMatch(/^Aviso sin confirmar en tu ruta: zanja\./)
+    expect(textoCortaRuta(prudente.corta)).toMatch(/^Aviso sin confirmar en tu ruta: zanja\./)
   })
 
   it('si la ruta se calculó sin datos (aún no habían llegado), una obra que la cruza obliga a recalcular', () => {
@@ -117,7 +117,7 @@ describe('revisar la ruta cuando llegan datos nuevos (D-11, D-12)', () => {
     const r = revisarRuta(calle, new Set(), { obras: [b], obstaculos: [] }, silla)
     expect(r.corta.obras.map((o) => o.id)).toEqual(['b1'])
     expect(r.corta.soloRuido).toBe(false)
-    expect(textoCorte(r.corta)).toBe('Obra en tu ruta: Reyes Católicos: acera sur. Buscamos otro camino.')
+    expect(textoCortaRuta(r.corta)).toBe('Obra en tu ruta: Reyes Católicos: acera sur. Buscamos otro camino.')
   })
 
   it('una obra a 15 m de la ruta solo cuenta para quien quiere evitar el ruido', () => {
@@ -127,7 +127,7 @@ describe('revisar la ruta cuando llegan datos nuevos (D-11, D-12)', () => {
     const ruido = revisarRuta(calle, new Set(), { obras: [b], obstaculos: [] }, perfil(['evitar_ruido']))
     expect(ruido.corta.obras).toHaveLength(1)
     expect(ruido.corta.soloRuido).toBe(true)
-    expect(textoCorte(ruido.corta)).toMatch(/^Obra junto a tu ruta/)
+    expect(textoCortaRuta(ruido.corta)).toMatch(/^Obra junto a tu ruta/)
   })
 
   it('si desaparece algo conocido, cambia (para refrescar avisos), pero no hay que recalcular', () => {
