@@ -19,6 +19,8 @@ const GRAVEDADES = ['bloquea', 'dificulta', 'aviso'] as const
 
 /** Modelos en orden de preferencia; GEMINI_MODEL manda si está definido. */
 const MODELOS = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-latest']
+/** Los únicos que se pueden pedir desde fuera (evaluación comparativa): nunca un modelo caro. */
+const PERMITIDOS = new Set(['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'])
 
 const SISTEMA = `Eres el inspector de accesibilidad de AquaPath. Analizas una foto tomada en una calle de Alicante (España), normalmente junto a una obra, para detectar barreras para peatones con discapacidad.
 Reglas:
@@ -265,7 +267,7 @@ async function analizar(req: Request, cuerpo: any) {
   if (e1) throw new Fallo(500, 'No se pudo registrar la inspección.')
 
   try {
-    const solo = typeof cuerpo?.modelo === 'string' && /^gemini-[a-z0-9.-]+$/.test(cuerpo.modelo) ? cuerpo.modelo : null
+    const solo = typeof cuerpo?.modelo === 'string' && PERMITIDOS.has(cuerpo.modelo) ? cuerpo.modelo : null
     const pedido = cuerpo?.pensar === 'bajo' || cuerpo?.pensar === 'alto' ? cuerpo.pensar : null
     // El modelo y el nivel de razonamiento se cambian en la base de datos, sin volver a desplegar.
     const [preferido, nivelConf] = await Promise.all([ajuste(db, 'modelo_ia'), ajuste(db, 'pensamiento_ia')])
