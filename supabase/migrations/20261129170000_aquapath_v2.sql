@@ -197,3 +197,10 @@ create policy "obstaculos visibles" on public.obstaculos for select to anon, aut
 revoke select on public.inspecciones from anon, authenticated;
 grant select (id, obra_id, rumbo, estado, foto_path, resultado, error, modelo, duracion_ms, creado) on public.inspecciones to anon, authenticated;
 alter publication supabase_realtime drop table public.inspecciones;
+
+-- Índices de las claves ajenas (asesor de rendimiento de Supabase).
+create index if not exists historial_obra_idx on public.historial (obra_id);
+create index if not exists historial_obstaculo_idx on public.historial (obstaculo_id);
+create index if not exists inspecciones_obra_idx on public.inspecciones (obra_id);
+create index if not exists obstaculos_inspeccion_idx on public.obstaculos (inspeccion_id);
+create index if not exists obstaculos_obra_idx on public.obstaculos (obra_id);
