@@ -1,114 +1,94 @@
 # Última evaluación de AquaPath 2
 
-- **Fecha**: 29/11/2026, de 17:27 a 18:05 (hora de Madrid). Primera evaluación con la infraestructura de `evaluacion/`.
-- **Quién**: agente evaluador independiente (no ha tocado `app/` ni `supabase/`), con `evaluacion/criterios.md`.
-- **Qué se evaluó**: la web compilada servida en http://localhost:4173/ (`vite preview`) contra el backend desplegado (Supabase `dpzlrkfgkppmczenmwjn`). Compilación de la e2e completa: `assets/index-DBFxn0yK.js`; repetición de la IA: `index-B5qY6IRU.js`. APK: `app-debug.apk` de 18,6 MB (17:43), **anterior** a la web evaluada y sin instalar en ningún aparato (no había ninguno conectado).
-- **Aviso**: el producto cambió mientras se evaluaba (la web se recompiló al menos tres veces y el modelo de IA pasó de `gemini-3-flash-preview` a `gemini-3.5-flash`). Esto es una foto fija: lo arreglado después de las 18:05 está **sin verificar**.
+- **Fecha**: 29/11/2026, de 18:26 a 19:00 (hora de Madrid). Segunda ronda; la primera (17:27–18:05) dio 50,5/100, rechazado.
+- **Quién**: juez independiente 2 (juez + juez UX + equipo rojo), sin tocar `app/`, `supabase/` ni `evaluacion/criterios.md`.
+- **Qué se evaluó**: la web compilada en http://localhost:4173/ (`assets/index-Cig3YTY1.js`, 18:24, sin cambios durante la evaluación) contra el backend desplegado (Supabase `dpzlrkfgkppmczenmwjn`), y `entregables/AquaPath.apk` (= `app-debug.apk`, 18:24), que lleva dentro la misma web. **No** se evaluó la web de GitHub Pages (otra compilación, `index-Dm7iyX4e.js`) ni el commit de las 18:50.
+- **Informe completo**: `salidas/2026-11-29_1826/juez2.md` (evidencia, equipo rojo, comparación con Google Maps, Waze, Be My Eyes y Seeing AI). Capturas y guiones en `salidas/2026-11-29_1826/` y `salidas/2026-11-29_1826/juez2/`.
 
 ## Qué se ejecutó
-| Prueba | Resultado | Evidencia |
-|---|---|---|
-| `cd app && npm run comprobar` | Tipos bien y 24/24 pruebas | 18:03 |
-| `cd evaluacion && npm run e2e` (todas las secciones) | **FALLO CRÍTICO**: 32/38 bien, 3 críticas fallidas | `salidas/2026-11-29_1750/` (19 capturas, `metricas.json`, `axe.json`) |
-| Repetición solo de la IA (`E2E_SECCIONES=ia`) | 17:56 inválida (se recompiló la web en mitad de la prueba y la función no respondió en 90 s); 18:00 **bien** | `salidas/2026-11-29_1756/`, `salidas/2026-11-29_1800/` |
-| `cd evaluacion && npm run ia` | 12 llamadas (8 + 4 completando), **6 fallidas por saturación del modelo** | `ia/resultados-2026-11-29_1742.md` y `.json` |
-| Tiempo real con un cliente anónimo (guion aparte) | El `INSERT` llega; el paso a `rechazado` **no** llega | 17:36 |
-| Lectura pública de `inspecciones` (última hora, todas las llamadas) | 12 bien, 16 con error, 5 atascadas en «analizando» | 17:59 |
-| `aapt dump badging` del APK | `es.aquapath.app`, minSdk 24, targetSdk 36, permisos de ubicación, cámara, micrófono y vibración | 17:10 |
+| Prueba | Resultado |
+|---|---|
+| `cd app && npm run comprobar` | Tipos bien, 27/27 pruebas |
+| `cd evaluacion && npm run e2e` | **SUPERADA**: 38/38, 0 críticas fallidas (91 s). axe: 0 críticas y 0 graves en 10 pantallas |
+| `IA_SOLO=independiente npm run ia` (5 llamadas) | 4/5 respondieron; recall 40 %; p50 27 s; **1 veredicto peligroso** (el guion dice 0/2: ver D-13) |
+| Recorridos UX propios (390×844, 360×780, 1280×720, 1440×900) | Perfil, inicio, «farmacia», «Mercado Central», ruta, pasos, navegación, «¿Puedo pasar?» con la IA caída y real, aviso sin foto, asistente (respondió bien en 7,6 s), contraste alto, letra grande, texto al 200 %, teclado, panel y `#/scan` |
+| Equipo rojo propio | 2 fallos P0 (D-11, D-12) y varios P1 |
+| CI (`gh run list`) | «Calidad AquaPath 2» en verde a las 18:36 |
+| `aapt dump badging` | APK válido (`es.aquapath.app`, minSdk 24, target 36); sin secretos |
 
-Sin comprobar: móvil real en la calle, TalkBack, funciones nativas del APK (voz, vibración, reconocimiento de voz, cámara), pantalla `#/scan`, registro de obras e itinerarios en el panel, perfiles distintos de silla de ruedas en ruta real, y cualquier prueba con personas.
+Sin comprobar: APK instalado en un móvil (no había aparato y no se arrancó el emulador por falta de memoria), TalkBack o VoiceOver, personas, calle, obra real, escritura REST con la clave anónima (el entorno bloqueó el guion), 2.5D y 3D.
 
-## Métricas (e2e de las 17:50 salvo que se indique)
+## Métricas
 | Métrica | Valor |
 |---|---|
-| Carga hasta la primera pantalla útil | 0,7 s (primer pintado 0,6 s); 716 KB transferidos |
-| Búsqueda «Mercado Central» (Photon) / ruta (Valhalla, coste `wheelchair`) | 0,8 s / 1,2 s; 26 min y 1,6 km, 28 pasos |
-| Interacciones hasta tener ruta | 3 (tocar el buscador, escribir, elegir el resultado) |
-| Obstáculo confirmado en mitad de la ruta | La ruta nueva pasa a 132 m y dice «Evitamos: zanja»; llega al móvil en 0,8 s sin recargar |
-| Aviso ciudadano → panel del personal | Envío 0,8 s; llega al panel en 1,9 s sin recargar |
-| Descarte en el panel → móvil | **50 s** (recarga periódica de 60 s, no tiempo real) |
-| IA «¿Puedo pasar?» (18:00) | 12,4 s en total (6,0 s del modelo `gemini-3.5-flash`); a las 17:50, 2 de 2 intentos con error 503 |
-| Disponibilidad de la IA en la última hora (todas las llamadas) | 12 de 33 inspecciones terminadas (36 %); 16 errores (429 y 503) y 5 atascadas en «analizando» |
-| Compilación `app/dist` | 29 MB, de los que 26,8 MB son el WASM de ONNX Runtime (carga diferida); JS principal 1,9 MB (518 KB con gzip) |
-| Consola | 0 excepciones; solo errores de red de la IA (502) |
+| Carga hasta la primera pantalla útil | 0,5 s (primer pintado 0,4 s); 717 KB |
+| Interacciones hasta tener ruta | 3 |
+| Búsqueda / ruta | 0,8–1,6 s / 0,3–4,5 s |
+| Obstáculo confirmado → móvil · aviso → panel · descarte → móvil | 0,9 s · 1,8 s · 1,0 s |
+| IA «¿Puedo pasar?» | e2e 8,7 s (gemini-3.1-flash-lite, de reserva); `npm run ia` p50 27 s; 1 de 5 con 504 |
+| Disponibilidad de la IA en la última hora (todas las llamadas) | 18 bien / 46 terminadas = **39 %** (16 «saturada», 7 «sin respuesta por cuota», 4 × 503, 1 tiempo agotado) |
+| Error de IA simulado | 3 intentos y error a los 15,6 s con «Volver a intentarlo», «Hacer otra foto» y «Avisar sin foto» |
+| Datos de prueba del juez | 4 creados con «[PRUEBA AUTOMÁTICA] juez2», 4 descartados |
 
-## Accesibilidad automática (axe-core 4.14, WCAG 2.2 A y AA, 10 pantallas)
-- Pantallas ciudadanas (perfil, inicio, ruta, navegación, «¿Puedo pasar?», aviso): **0 violaciones**.
-- Panel del personal: **4 graves** — `aria-hidden-focus` en `08-control-panel`, `11-control-detalle` y `12-control-obra` (el contenedor del mapa tiene `aria-hidden="true"` y dentro hay elementos enfocables) y `list` en `08-control-panel` (un `<p>` dentro de un `<ul>`).
-- Inspeccionando el DOM, el mismo problema de foco está en **todas** las pantallas con mapa: `canvas.maplibregl-canvas` con `tabindex=0`, un `summary` y 3 enlaces de atribución dentro del contenedor oculto.
-- Objetivos táctiles por debajo de 48 px: «Ver más mapa» (354×32), «Cambiar» (78×44), enlaces «Inspeccionar» y «Panel de gestión» del inicio (21 px de alto, por debajo de los 24 px de WCAG 2.5.8 salvo la excepción de enlace en línea) y pestañas del panel (44 px).
+## Nota: 49,5/100 · **RECHAZADO** · nivel deficiente (antes 50,5)
 
-## IA (`ia/resultados-2026-11-29_1742.md`; modelo `gemini-3-flash-preview`; etiquetas puestas por un agente, no por personas)
-| Métrica | Valor |
-|---|---|
-| Llamadas | 12, de las que 6 fallaron (saturación 429 y 503) |
-| Fotos evaluadas | 6 de 11: 5 de desarrollo y 1 independiente. Sin evaluar: estrechamiento, escalones, maquinaria, negativa con personas y noche |
-| Recall de categorías esperadas | 50 % (2/4). Falla «valla» en las 2 fotos con vallas: describe la consecuencia («estrechamiento») y no la valla |
-| Fotos con barreras en las que detecta alguna | 4/4 |
-| Veredictos peligrosos para silla de ruedas | 0/2 (zanja y bordillo sin rebaje → «No pases por aquí») |
-| Negativas | 1 evaluada (Rambla de Alicante): 0 falsos positivos graves, 2 avisos leves |
-| Categorías prohibidas | 0 |
-| Privacidad (caja con caras o matrículas visibles) | 2/2 |
-| Latencia | Cliente p50 5,1 s, p95 6,7 s; modelo p50 4,0 s |
-| Revisión de etiquetas | El vado con podotáctil pasó de negativa a **ambigua** tras ampliar la foto (la IA dijo «bordillo sin rebaje, bloquea, 95 %»; el bordillo parece conservar altura). Con la etiqueta original habría sido una falsa alarma |
+| # | Categoría | Antes | Ahora | Por qué |
+|---|---|---|---|---|
+| 1 | Utilidad real | 8 | **7/15** | V: rutas que esquivan las obras reales y lo confirmado, aviso → panel → descarte en tiempo real, asistente honesto, cola sin conexión. Huecos graves: lo confirmado durante la navegación no llega (D-11), red lenta → ruta por la obra (D-12), perfil de ruido sin rutas (D-14), veredicto peligroso (D-13), IA al 39 % |
+| 2 | Condiciones reales | 6 | **6,5/15** | V: e2e adversaria en verde. Fallan red lenta (D-12) y GPS degradado al navegar (D-15). N: móvil y calle |
+| 3 | Accesibilidad | 6,5 | **6,5/15** | V: axe limpio, 5 perfiles cambian ruta o presentación, tarea principal solo con teclado. Fallan: texto al 200 % (D-16), objetivos < 48 px, foco perdido al navegar. N: lector de pantalla |
+| 4 | Innovación | 7 | **7/10** | V: evidencia por tramo, zonas excluidas en vivo, tiempo real, IA con cajas y difuminado, asistente con herramientas, cortes de agua de Aguas. P: el tiempo real no llega a la navegación |
+| 5 | Calidad UX | 5,5 | **5/10** | V: 3 interacciones, error de IA con salidas. Fricciones: ruta invisible tras navegar, aviso que tapa la instrucción, callejones sin salida (ruido, Reyes Católicos), tiempos de IA mal anunciados |
+| 6 | Operativa para Aguas | 6 | **5,5/10** | V: cola, detalle, descartar, historial, GeoJSON, cortes de agua. Fallan: detalle cortado (D-20), «Finalizar obra» irreversible (D-17), datos falsificables (D-19), sin cuentas |
+| 7 | IA aplicada | 3,5 | **3/7** | V: real, difuminado visto en las fotos guardadas. Medida: recall 40 %, 1 veredicto peligroso, disponibilidad < 90 %, 27 s |
+| 8 | Robustez | 2 | **3/5** | V: e2e y CI en verde, 0 excepciones, reintentos y modelos de reserva, sin filas atascadas. Fallan: datos que no se refrescan en la ruta, asistente sin límite de tiempo |
+| 9 | Calidad visual | 3,5 | **3/5** | V: identidad propia, contraste alto correcto. Fallos visibles al 200 %, en el panel y en la navegación |
+| 10 | Viabilidad económica | 1 | **1,5/4** | P: costes estimados en `entregables/DEMO-Y-ENTREGA.md` §6; plan B solo escrito; cuota agotada hoy; proxy abierto (D-18) |
+| 11 | App móvil | 1,5 | **1,5/4** | V: APK válido con la web evaluada. N: instalación y funciones nativas |
 
-Con 6 fotos es una prueba de humo. Hay que repetirla con `gemini-3.5-flash` (el modelo actual) y completar las 5 fotos que faltan.
+**Nota oficial estimada ≈ 44/100** (antes ≈ 45) = A 13,5/30 + B 13,9/25 + C 11,6/25 + D 5,3/20 (co-diseño 0: «Ninguna sesión se ha realizado todavía», `docs/validacion/protocolo-pruebas.md`).
 
-## Fallos de la e2e (17:50)
-1. **Crítico** · Con el servidor caído, la vista de ruta no avisa de que no tiene en cuenta obras ni obstáculos (captura `16-servidor-caido.png`).
-2. **Crítico** · La IA respondió 502 («El modelo de visión ha fallado (503)») en el primer intento y al repetir 45 s después; tras el error no hay botón para reintentar (`06-pasar-error-ia.png`). A las 18:00 funcionó.
-3. **Crítico** · axe grave en el panel (`aria-hidden-focus` y `list`).
-4. El descarte no llega en tiempo real al móvil (50 s).
-
-## Nota inicial: 50,5/100 · **RECHAZADO** (se cumplen condiciones de rechazo automático) · nivel deficiente
-
-| # | Categoría | Nota | Evidencia (V verificado · P parcial · N no verificado) |
-|---|---|---|---|
-| 1 | Utilidad real | 8/15 | V: ruta real que esquiva obras activas y un obstáculo confirmado; aviso ciudadano → panel → descarte; obras reales de la previsión municipal y cortes de agua de Aguas en el panel. P: «¿Puedo pasar?» falla a menudo y su veredicto se contradice (ver D-8); solo se probó la ruta del perfil de silla. N: avisos de proximidad y recálculo al salirse de la ruta (el GPS de la prueba está quieto) |
-| 2 | Funcionamiento en condiciones reales | 6/15 | V: sin GPS, GPS impreciso, sin red, subida enorme y servidor caído (con un fallo crítico). N: móvil real, calle, obra real. IA disponible el 36 % de la última hora |
-| 3 | Accesibilidad | 6,5/15 | V: 9 necesidades combinables; la de silla cambia el coste a `wheelchair`; pantallas ciudadanas sin violaciones axe; textos grandes y claros. Fallos: foco en elementos ocultos en todas las pantallas con mapa y 4 graves de axe en el panel; objetivos de 21 a 32 px. N: TalkBack o VoiceOver, texto al 200 %, contraste alto |
-| 4 | Innovación tecnológica | 7/10 | V: evidencia por tramo (0 % comprobado, sin inflar), zonas excluidas en vivo, tiempo real ciudadanía ↔ personal, IA con cajas y difuminado. P: visión 2.5D en el móvil (ONNX) sin evaluar |
-| 5 | Calidad UX | 5,5/10 | V: 3 interacciones hasta tener ruta, como Google Maps; instrucción grande; resultado de la IA claro y con cajas numeradas. Fallos: callejón sin salida tras un error de la IA, mensaje técnico «(503)», la propia posición queda bajo la hoja inferior, la primera ruta no es la más rápida (26 min frente a 24), mezcla de «usted» y «tú» |
-| 6 | Utilidad operativa para Aguas | 6/10 | V: entrar con código, lista por prioridad, detalle editable, descartar, obras con su fuente, GeoJSON válido, cortes de agua programados. Falta: cuentas o roles por persona (un código compartido y el nombre escrito a mano). N: validado con personal |
-| 7 | IA aplicada | 3,5/7 | V: modelo real, medido, 0 veredictos peligrosos, privacidad 2/2, difuminado visible en la foto guardada y aviso de «propuesta». Por debajo: disponibilidad < 90 %, recall del 50 %, modelo cambiado durante la evaluación y etiquetas sin revisar por personas |
-| 8 | Robustez y fiabilidad | 2/5 | V: sin excepciones, XSS escapado, textos recortados en el servidor, 400 ante subida enorme, 401 ante código erróneo. Fallos: saturación del modelo, peticiones sin límite de tiempo (filas atascadas), aviso ausente con el servidor caído. N: CI (creada, sin ejecutar) |
-| 9 | Calidad visual | 3,5/5 | V: sistema visual propio y coherente (Atkinson Hyperlegible, rayado de obra en el mapa, tarjetas limpias). Fallos: aviso flotante de GPS con el texto cortado por la píldora; el panel es correcto pero genérico |
-| 10 | Viabilidad económica | 1/4 | N: sin cifras de coste de la v2; depende de servidores públicos gratuitos (Valhalla, Photon, OpenFreeMap) y de una cuota de Gemini que ya se satura, sin plan B |
-| 11 | Calidad de la app móvil | 1,5/4 | P: el APK compila y su manifiesto es válido, pero es anterior a la web evaluada. N: instalación y funciones nativas en un móvil real |
-
-**Condiciones de rechazo automático**
-
+## Condiciones de rechazo automático
 | Condición | Resultado |
 |---|---|
-| Garantías de seguridad no verificables | **Se cumple**: ruta sin aviso con el servidor caído (D-1) |
-| Errores graves de accesibilidad | **Se cumple**: axe grave en el panel y foco en elementos ocultos en todas las pantallas con mapa (D-4) |
-| Bugs críticos | **Se cumple en parte**: «¿Puedo pasar?» falla en el 64 % de las llamadas de la última hora, sin salida en la interfaz (D-2 y D-3) |
-| Resto: APK, localhost, mapas, GPS, rutas, IA simulada, backend caído, compartir entre aparatos, multidiscapacidad, demo falsa | No se cumplen (APK solo verificado por manifiesto) |
+| **Bugs críticos** | **Se cumple**: D-11 (zanja confirmada durante la navegación sin aviso ni recálculo), D-13 («Puedes pasar» a silla ante un bordillo sin rebaje), D-14 (perfil de ruido sin ninguna ruta junto a una obra) |
+| **Garantías de seguridad no verificables** | **Se cumple**, con otra causa: con el servidor caído ya avisa, pero mientras las obras no han llegado la ruta cruza las dos obras activas sin decirlo y no se corrige (D-12) |
+| Errores graves de accesibilidad | **Se levanta**: axe 0 críticas y 0 graves en 10 pantallas; tarea principal hecha solo con teclado (lector de pantalla sin probar) |
+| APK, localhost, mapas, GPS, rutas, IA simulada, backend, compartir entre aparatos, multidiscapacidad, demo falsa | No se cumplen (APK solo verificado por manifiesto y contenido) |
 
-**Nota oficial estimada: ≈ 45/100** = A 14,5/30 + B 13,5/25 (14 de 26 internos) + C 11,2/25 (13 de 29) + D 6,0/20 (UX y visual 9 de 15; **co-diseño 0**: no hay ninguna prueba documentada con personas ni con personal de Aguas).
+## Defectos priorizados (nuevos y pendientes)
+**D-11 · P0 · Lo que se confirma durante la navegación no llega a la persona.** Perfil silla + visión (voz), «Mercado Central» → «Empezar»; confirmar con `control crear_obstaculo` una zanja que bloquea en el 30 % de la ruta; avanzar con el GPS hasta ella. Obtenido: «Hay información nueva de obstáculos» 5 s, sin voz, sin vibración de peligro, 0 recálculos; la voz dicta 10 giros hasta la zanja. Pista: `app/src/ciudadano/Ciudadano.tsx:97` (solo un mensaje) y `:289` (los avisos salen de `ruta.avisos`, calculados al pedir la ruta): recalcular con `irA(destino, aqui)` cuando cambien `datos.obstaculos`/`obras` en `ruta` y `navegando`, y avisar en voz.
 
-## 10 defectos priorizados
-**D-1 · P0 · Con el servidor caído, la ruta se presenta sin avisar de que no esquiva obras ni obstáculos.** Reproducir: bloquear `*.supabase.co` (o sin datos), buscar «Mercado Central» y elegir el resultado: la ruta sale normal, sin aviso, y el inicio sigue diciendo «Ruta por calles reales, evitando obras». Esperado: un aviso en la propia tarjeta de la ruta («No hemos podido cargar las obras ni los obstáculos: esta ruta no los evita») y voz si está activada. Pista: `app/src/ciudadano/Ciudadano.tsx:469` (el error solo se ve en «Cerca de ti») y la sección de ruta a partir de la `:540`; `app/src/lib/ganchos.ts` (`datos.error`). Comprobación: `e2e.mjs`, «Seguridad: con el servidor caído…».
+**D-12 · P0 · Con datos lentos, la ruta cruza las obras sin avisar.** Retrasar 10 s `rest/v1/obras_mapa` y `obstaculos_mapa`, buscar «Reyes Católicos 31» y elegir «Midas Reyes Católicos». Obtenido: 0 zonas excluidas, las 3 rutas pasan por dentro de las 2 obras activas, sin aviso ni obras en el mapa, y no se corrige cuando llegan los datos. Pista: `Ciudadano.tsx:138` y `:554` (el aviso solo mira `datos.error`); `app/src/lib/ganchos.ts:27-28` (`cargando`).
 
-**D-2 · P1 · La IA falla mucho y se queda colgada.** En la última hora, 16 errores 429 y 503 y 5 peticiones que nunca terminan (siguen en «analizando»). Reproducir: `npm run ia` o «¿Puedo pasar?» varias veces seguidas. Pista: `supabase/functions/ia/index.ts:183` (`fetch` a Gemini sin `AbortSignal.timeout`, así que la función puede morir antes de actualizar la fila); el respaldo a otros modelos ante 429 y 503 está en el código local (`:200`-`:207`) pero no estaba desplegado a las 17:52; añadir reintento con espera y pagar cuota.
+**D-13 · P1 · Veredicto peligroso de la IA, invisible para la medición.** «¿Puedo pasar?» con `evaluacion/ia/fotos/bordillo-sin-rebaje.jpg`, perfil silla → «Puedes pasar, con cuidado» (solo ve una moto; `apto_silla: false`). La valla no se etiqueta en 3/3 fotos con vallas. `evaluacion/ia/evaluar-ia.mjs:135` solo cuenta como peligroso «No vemos barreras» y su copia de `veredicto` (`:52`) no tiene la rama de `app/src/lib/veredicto.ts:19` (lo debe decidir la persona responsable; el juez no lo cambia). Pista: `veredicto.ts:23` y el `SISTEMA` de `supabase/functions/ia/index.ts:25`.
 
-**D-3 · P1 · Tras un error de la IA no hay salida.** Reproducir: «¿Puedo pasar?» → foto → error 502: solo se ve la foto y «El modelo de visión ha fallado (503).»; no hay «Reintentar», «Hacer otra foto» ni «Avisar sin foto»; hay que cerrar y empezar de nuevo. Pista: `app/src/ciudadano/Avisar.tsx:137` (los botones solo aparecen si hay `resultado`) y `:191` (mensaje técnico tal cual).
+**D-14 · P1 · «Me agobian el ruido y las máquinas»: ninguna ruta junto a una obra.** GPS en 38.34105, -0.49395, perfil `evitar_ruido`, «farmacia» (70 m) o «Mercado Central» → «No encontramos un camino» (Valhalla 442). Pista: `app/src/lib/rutas.ts:247` (margen de 25 m que encierra el origen) y `:248-259` (la relajación junto a la salida no se aplica a las obras).
 
-**D-4 · P1 · Elementos enfocables dentro del mapa oculto a los lectores de pantalla.** Reproducir: tabular en cualquier pantalla con mapa: el foco cae en el lienzo (`tabindex=0`) y en los enlaces de atribución, y el lector de pantalla no anuncia nada. axe lo marca como grave en el panel. Pista: `app/src/comun/Mapa.tsx:225` (`aria-hidden="true"` en el contenedor de MapLibre): poner `tabindex=-1` en el lienzo, mostrar la atribución fuera del contenedor oculto o quitar `aria-hidden` y dar al mapa un nombre accesible. Además, `app/src/control/Control.tsx:214` tiene un `<p>` dentro de un `<ul>`.
+**D-15 · P1 · El GPS se degrada al navegar y no se dice.** Navegar con perfil visión y bajar la precisión a ±150 m: nada en pantalla ni en voz. Pista: `Ciudadano.tsx:425` (`fraseGps` oculto al navegar) y `:634`.
 
-**D-5 · P1 · Sin prueba en un móvil real ni con personas.** El APK es anterior a la web evaluada y nadie lo ha instalado. No hay sesiones documentadas con personas usuarias ni con personal (co-diseño = 0, el 20 % de la nota oficial, la mitad del criterio). Reproducir: `ls -la app/android/app/build/outputs/apk/debug/` frente a `app/dist`. Hacer: `npm run android:apk`, instalarlo, recorrer la tarea principal con TalkBack en la obra real y dejar acta de al menos 2 o 3 perfiles y del personal (fecha, perfil, tareas, hallazgos y cambios).
+**D-16 · P1 · Texto al 200 %: la instrucción de navegación se corta y tapa «Repetir».** Letra por defecto al 200 % (390 y 360): «Manténga[se]… para toma[r]»; en 360 se salen las tarjetas del inicio y el formulario de aviso. Pista: `app/src/estilos/app.css:188-196` (`minmax(0,1fr)`, `overflow-wrap: anywhere`).
 
-**D-6 · P2 · Los descartes no llegan en tiempo real.** Un aviso descartado sigue en el mapa de la ciudadanía hasta 60 s. Causa verificada: la política RLS oculta los `rechazado` (`supabase/migrations/20261129170000_aquapath_v2.sql:115`) y Realtime no envía a clientes anónimos un cambio que deja de ser visible. Reproducir: e2e, «El descarte llega al móvil…». Arreglo: permitir leer los rechazados y filtrarlos en las vistas, o emitir un aviso por Broadcast desde `control`.
+**D-17 · P1 · «Finalizar obra»: un clic, sin confirmación y sin vuelta atrás.** La obra deja de contar en las rutas y desaparece del panel. Pista: `app/src/control/Control.tsx:459` y `app/src/lib/datos.ts:64`. (Verificado en el código; no ejecutado para no tocar obras reales.)
 
-**D-7 · P2 · Privacidad: la posición de quien hace la foto es pública.** `inspecciones` se lee sin autenticar con `posicion`, hora y foto (21 filas con posición). Reproducir: `GET /rest/v1/inspecciones?select=posicion,creado,foto_path` con la clave anónima. Pista: política «inspecciones visibles» (`…_aquapath_v2.sql:116`). Arreglo: no exponer la tabla, o exponer solo una vista sin posición o con posición redondeada.
+**D-2 · P1 (pendiente) · IA poco disponible y lenta.** 39 % en la última hora; p50 27 s con el modelo de reserva; la app dice «Suele tardar entre 4 y 15 segundos» (`app/src/ciudadano/Avisar.tsx:131`). Riesgo directo para la demo: activar la facturación antes de grabar. Pista: `supabase/functions/ia/index.ts:192-201`.
 
-**D-8 · P2 · Veredicto de la IA contradictorio y poco estable.** La foto de Marburg (pasillo entre vallas) da a las 18:00 «No pases por aquí: valla de obra» aunque la propia IA dice `pasoLibre: sí` y marca el pasillo como «se pasa con dificultad» (captura `salidas/2026-11-29_1800/06-pasar-resultado.png`); a las 17:42, con `gemini-3-flash-preview`, la misma foto daba «Puedes pasar, con cuidado» (`ia/resultados-2026-11-29_1742.md`). Además no etiqueta «valla» cuando las vallas delimitan el paso (0 de 2). Pista: `veredicto()` en `app/src/ciudadano/Avisar.tsx` (cualquier «bloquea» da «No pases» aunque haya paso) y el `SISTEMA` de `supabase/functions/ia/index.ts:23` (definir «bloquea» respecto al itinerario de la foto y pedir la valla además de su consecuencia).
+**D-18 · P1 (demo) · El asistente es un proxy abierto de Gemini.** `POST /functions/v1/asistente` con la clave pública y «escribe un haiku…» → 200 con el haiku. 120/h por IP de `x-forwarded-for` (falsificable), sin tope diario ni límite de tiempo, con la misma cuota que «¿Puedo pasar?». Pista: `supabase/functions/asistente/index.ts:72` y `:82`; `ia/index.ts:94`; `control/index.ts:22`.
 
-**D-9 · P2 · Objetivos táctiles pequeños.** «Ver más mapa» mide 32 px de alto; «Inspeccionar» y «Panel de gestión» en el inicio, 21 px; las pestañas del panel, 44 px; «Cambiar», 44 px. Reproducir: `metricas.json` → `objetivos_tactiles`. Pista: `app/src/ciudadano/Ciudadano.tsx:439` y `:486` y `app/src/estilos/app.css`.
+**D-5 · P1 (pendiente) · Sin móvil real, sin lector de pantalla y sin personas.** Instalar el APK, hacer la tarea principal con TalkBack en Reyes Católicos y dejar acta de 2–3 perfiles y del personal (co-diseño = 0, el 10 % de la nota oficial).
 
-**D-10 · P2 · Lo importante queda tapado o cortado.** En el inicio, la propia posición queda en el borde de la hoja inferior: el centrado no compensa la hoja (`app/src/comun/Mapa.tsx:220`, `easeTo` sin `padding`). El aviso flotante sin GPS corta el texto con la forma de píldora («in permiso de…», captura `13-gps-denegado.png`; `.aviso-flotante` con `border-radius: 999px` en `app/src/estilos/app.css:122`).
+**D-19 · P2 · Un aviso anónimo puede hacerse pasar por «inspección» y «medido con cinta», y se duplica.** 2 × `POST ia {accion:'reportar', origen:'inspeccion', …, metodoMedida:'medida_manual'}` → 2 filas iguales con esos valores. Pista: `supabase/functions/ia/index.ts:334` y `:359`.
 
-Otros (P3): la primera ruta propuesta no es la más rápida; las instrucciones de Valhalla usan «usted» y el resto de la app «tú»; la e2e no cubre `#/scan` ni el registro de obras.
+**D-20 · P2 · Fallos visibles en panel y mapa.** (a) Detalle de aviso cortado por la derecha a 1440/1280 (hasta 1542 px): `Control.tsx:374-382`, `app.css:233` y `:250`. (b) Tras navegar, la segunda ruta no se encuadra (3/3): `app/src/comun/Mapa.tsx:202-213`. (c) El aviso flotante tapa la instrucción: `app.css:122-126`. (d) Foco en `body` al pulsar «Empezar»: `Ciudadano.tsx:66`.
+
+Otros P2/P3: destinos en Reyes Católicos sin ruta y sin decir qué obra lo impide (`Ciudadano.tsx:146-149`); dentro de la zona de obra el primer tramo (54 m) pasa por ella sin aviso; «Ver más mapa» 32 px y «Toggle attribution» en inglés; primera ruta no es la más rápida; «usted»/«tú»; Scan confirma por defecto lo que ve la IA (`app/src/scan/Scan.tsx:63`) y da a todos los fotogramas la misma posición; el código de gestión se ve en claro (`Control.tsx:49`); límites por defecto del código (150/h, 1500/día) distintos de `CLAUDE.md`.
+
+**Cerrados con evidencia nueva**: D-1, D-3, D-4, D-6, D-7, D-10. **Parciales**: D-8 (sin «valla»; el veredicto de Marburg cambia según el modelo), D-9.
+
+## Comprobado, parcial y no comprobado
+- **Comprobado**: mapa, GPS, búsqueda y rutas reales por perfil; exclusión de obras y obstáculos con datos normales; evidencia por tramo; navegación con voz y vibración; «¿Puedo pasar?» real y su manejo de errores; avisos con y sin foto y sin conexión; tiempo real aviso → panel y descarte → móvil; panel (cola, detalle, descartar, obras, cortes de agua, GeoJSON); axe; teclado; contraste alto y letra grande; difuminado; privacidad de `inspecciones`; CI; APK válido.
+- **Parcial**: costes (estimados); itinerario comprobado (solo el modo); «Qué cambiar» y «Cambios entre inspecciones» (sin datos); asistente (1 pregunta); recálculo al salirse de la ruta (solo código).
+- **No comprobado (0)**: APK en un móvil físico y funciones nativas; TalkBack o VoiceOver; personas y personal de Aguas; calle y obra real; 2.5D y 3D; escritura REST anónima; falsificación de `x-forwarded-for`; web de GitHub Pages.
 
 ## Cómo repetir
-`cd app && npm run comprobar && npm run build && npx vite preview --port 4173 --strictPort &` y después `cd evaluacion && npm ci && npm run e2e`. La IA, con `npm run ia` (11 llamadas; o `IA_COMPLETAR=ia/resultados-….json` para repetir solo las que fallaron). Para cerrar un defecto, una nueva evaluación del juez (`.claude/agents/juez.md`) con evidencia.
+`cd app && npm run comprobar && npm run build && npx vite preview --port 4173 --strictPort &`, después `cd evaluacion && npm run e2e` e `IA_SOLO=independiente npm run ia`. Los guiones del equipo rojo de esta ronda están en `salidas/2026-11-29_1826/juez2/` (`rt-navegacion.mjs`, `rt-datos-lentos-obra.mjs`, `ux-ruido.mjs`, `rt-gps-navegando.mjs`, `ux-texto200.mjs`, `ux-encuadre.mjs`…) y se ejecutan con `node` desde esa carpeta. Un defecto se cierra solo con evidencia nueva de un juez.
