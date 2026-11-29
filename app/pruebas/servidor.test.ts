@@ -87,9 +87,13 @@ describe('D-19 · duplicados', () => {
   const existente = (e: Partial<ia.Existente>): ia.Existente => ({ id: 'e1', categoria: 'valla', gravedad: 'bloquea', necesidades: [], estado: 'detectado', descripcion: 'Valla de obra', lon: aqui[0], lat: aqui[1], ...e })
   const nueva = { categoria: 'valla', gravedad: 'bloquea', necesidades: [] as string[], descripcion: 'Valla en la acera' }
   const aMetros = (m: number): [number, number] => [aqui[0], aqui[1] + m / 111_320]
-  it('misma categoría a 10 m o menos de uno activo: es el mismo', () => {
+  it('misma categoría cerca de uno activo: es el mismo (20 m si la barrera ocupa un tramo, como una valla; 10 m si es puntual)', () => {
     expect(ia.duplicadoDe(nueva, aMetros(8), [existente({})])?.id).toBe('e1')
-    expect(ia.duplicadoDe(nueva, aMetros(14), [existente({})])).toBeNull()
+    expect(ia.duplicadoDe(nueva, aMetros(14), [existente({})])?.id).toBe('e1')
+    expect(ia.duplicadoDe(nueva, aMetros(24), [existente({})])).toBeNull()
+    const escalon = { ...nueva, categoria: 'escalon' }
+    expect(ia.duplicadoDe(escalon, aMetros(8), [existente({ categoria: 'escalon' })])?.id).toBe('e1')
+    expect(ia.duplicadoDe(escalon, aMetros(14), [existente({ categoria: 'escalon' })])).toBeNull()
   })
   it('otra categoría, o uno ya resuelto o descartado, no cuentan', () => {
     expect(ia.duplicadoDe(nueva, aqui, [existente({ categoria: 'zanja' })])).toBeNull()
@@ -159,5 +163,27 @@ describe('D-18 · asistente solo para moverse por Alicante', () => {
   it('no usa ningún modelo de la cadena de visión (no gasta la cuota de «¿Puedo pasar?»)', () => {
     const vision = new Set(ia.cadenaModelos('gemini-3-flash-preview', ['gemini-3-flash-preview']))
     expect(asistente.cadenaAsistente(null).filter((m) => vision.has(m))).toEqual([])
+  })
+})
+
+describe('evidencia de un análisis en un aviso (D-30)', () => {
+  it('lee un punto EWKB de PostGIS', () => {
+    expect(ia.puntoDeEwkb('0101000020e61000005c8fc2f5285cdfbfec51b81e852b4340')).toEqual([-0.49, 38.34])
+    expect(ia.puntoDeEwkb('nada')).toBeNull()
+    expect(ia.puntoDeEwkb(null)).toBeNull()
+  })
+  it('solo vale si es reciente y está cerca del aviso', () => {
+    const ahora = Date.parse('2026-11-30T10:00:00Z')
+    const hace = (min: number) => new Date(ahora - min * 60_000).toISOString()
+    expect(ia.evidenciaValida({ creado: hace(10), posicion: [-0.49, 38.34] }, -0.4901, 38.3401, ahora)).toBe(true)
+    // La foto de otra inspección colgada a 2,7 km: no.
+    expect(ia.evidenciaValida({ creado: hace(10), posicion: [-0.49, 38.34] }, -0.46, 38.34, ahora)).toBe(false)
+    expect(ia.evidenciaValida({ creado: hace(90), posicion: [-0.49, 38.34] }, -0.49, 38.34, ahora)).toBe(false)
+    expect(ia.evidenciaValida({ creado: hace(5), posicion: null }, -0.46, 38.34, ahora)).toBe(true)
+    expect(ia.evidenciaValida({ creado: hace(30), posicion: null }, -0.46, 38.34, ahora)).toBe(false)
+  })
+  it('una zanja se junta con otra a 18 m; un escalón a 18 m, no', () => {
+    expect(ia.radioDuplicado('zanja')).toBe(20)
+    expect(ia.radioDuplicado('escalon')).toBe(10)
   })
 })

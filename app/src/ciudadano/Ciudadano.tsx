@@ -76,13 +76,20 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const [errorRuta, setErrorRuta] = useState<string | null>(null)
   const [escuchando, setEscuchando] = useState(false)
   const [mensaje, setMensaje] = useState<{ texto: string; tipo: 'info' | 'alerta' } | null>(null)
+  // Un aviso guardado sin conexión que el servidor rechazó después: se dice, no se pierde en silencio.
+  useEffect(() => {
+    if (datos.avisoCola) setMensaje({ texto: datos.avisoCola, tipo: 'alerta' })
+  }, [datos.avisoCola])
   const [pasoActual, setPasoActual] = useState(0)
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
   const [hojaPlegada, setHojaPlegada] = useState(false)
   const [cortes, setCortes] = useState<CorteAgua[]>([])
+  const [cortesFallan, setCortesFallan] = useState(false)
   useEffect(() => {
     const ctl = new AbortController()
-    void cortesDeAgua(ctl.signal).then(setCortes).catch(() => {})
+    void cortesDeAgua(ctl.signal)
+      .then(setCortes)
+      .catch(() => !ctl.signal.aborted && setCortesFallan(true))
     return () => ctl.abort()
   }, [])
   const [asistente, setAsistente] = useState<{ pregunta: string; pensando: boolean; pasos: PasoAsistente[]; respuesta: string | null; error: string | null } | null>(null)
@@ -556,6 +563,10 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
             : null
 
   return (
+    <>
+      <button type="button" className="saltar" onClick={() => document.getElementById('destino')?.focus()}>
+        Ir a la búsqueda
+      </button>
     <div className="escena">
       <Mapa
         obras={datos.obras}
@@ -692,6 +703,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
               Tus rutas: {resumenPerfil(perfil)}. <button className="boton fantasma" style={{ padding: '0 0.5rem' }} onClick={p.abrirPerfil}>Cambiar</button>
             </p>
             <h2 style={{ marginTop: '0.6rem' }}>Cerca de ti</h2>
+            {cortesFallan && <p className="nota">No se han podido cargar ahora los cortes de agua programados de Aguas de Alicante.</p>}
             {datos.error && <p className="alerta">{datos.error}</p>}
             {datos.cargando && !datos.error && (
               <p className="nota" role="status">
@@ -967,5 +979,6 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
         )}
       </div>
     </div>
+    </>
   )
 }

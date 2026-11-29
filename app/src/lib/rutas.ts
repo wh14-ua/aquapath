@@ -56,9 +56,20 @@ export function limpiarInstruccion(texto: string, calles: string[] = []): string
     .replace(/\bthe steps\b/gi, 'las escaleras')
     .replace(/\bla calzada\b/g, 'la acera')
     .replace(/\blas calzadas\b/g, 'las aceras')
+    .replace(TUTEO, (_, antes: string, verbo: string) => antes + (verbo[0] === verbo[0].toUpperCase() ? TU[verbo.toLowerCase()].replace(/^./, (c) => c.toUpperCase()) : TU[verbo.toLowerCase()]))
+    .replace(/\b([Ss])u destino\b/g, (_, s: string) => (s === 'S' ? 'Tu destino' : 'tu destino'))
+    .replace(/\b([Hh])a llegado\b/g, '$1as llegado')
+    .replace(/\b([Ll])legará\b/g, '$1legarás')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
+
+/** Valhalla habla de usted; la app, de tú. Solo verbos al principio de una frase o tras «y», «luego» o una coma. */
+const TU: Record<string, string> = {
+  diríjase: 'dirígete', gire: 'gira', continúe: 'continúa', manténgase: 'mantente', tome: 'toma', salga: 'sal',
+  cruce: 'cruza', siga: 'sigue', entre: 'entra', use: 'usa', suba: 'sube', baje: 'baja', haga: 'haz', camine: 'camina',
+}
+const TUTEO = new RegExp(`(^|[.;:]\\s+|,\\s+|\\by\\s+|\\bluego\\s+)(${Object.keys(TU).join('|')})\\b`, 'gi')
 
 /** Distancia redondeada y dicha como la diría una persona. */
 export function distanciaHablada(m: number): string {

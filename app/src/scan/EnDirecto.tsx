@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
-import { analizarFotograma, control, pendientes, reportarOGuardar } from '../lib/datos'
+import { analizarFotograma, control, pendientes, reportarOGuardar, ultimoReenvio } from '../lib/datos'
 import { decir, seguirBrujula, vibrar } from '../lib/dispositivo'
 import { agruparParaEnviar, centroDe, consolidar, costeMinuto, decidirEnvio, faltan, listoParaEnviar, SECTORES, sectorDe, textoAfecta, type Hallazgo } from '../lib/escaneo'
 import { useDatos, useGps } from '../lib/ganchos'
@@ -62,6 +62,7 @@ const TEXTO_SYNC: Record<Hallazgo['sync'], string> = {
   sin_ubicacion: 'Sin ubicación: no se puede enviar al panel (activa el GPS o elige la obra al empezar)',
 }
 
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 const segundos = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`
 const reloj = (ms: number) => `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
 const mediana = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[xs.length >> 1] : 0)
@@ -195,6 +196,8 @@ export function EnDirecto() {
   const muestreo = useRef({ ultimoEnvio: 0, enVuelo: 0, envios: [] as number[], rumboUltimo: null as number | null, posicionUltima: null as LonLat | null, pausaHasta: 0, espera: 10000 })
   const est = useRef<Estadisticas>({ inicio: 0, fotogramasLocales: 0, fpsLocal: 0, delegado: '', detectando: 0, enviados: 0, respuestas: 0, errores: 0, latencias: [], motivos: {}, hallazgos: 0, enPanel: 0, avistamientosAgrupados: 0, ultimoMotivo: '', idsPanel: [] })
   const enviando = useRef(false)
+  /** Momento en que se guardó algo en el móvil por última vez: solo cuenta un reenvío posterior. */
+  const encoladoEn = useRef(0)
 
   useEffect(() => {
     pausadoRef.current = pausado
@@ -275,6 +278,7 @@ export function EnDirecto() {
             })),
           })
           if (r === 'en_cola') {
+            encoladoEn.current = Date.now()
             marcar(() => ({ sync: 'en_cola', backendId: 'en_cola' }))
             avisar(`${nombres}: guardado en el móvil; se enviará al panel al volver la conexión.`)
           } else {
@@ -302,17 +306,20 @@ export function EnDirecto() {
     }
   }, [avisar])
 
-  // Al volver la conexión, la app reenvía lo guardado; cuando la cola queda vacía, lo guardado ya está en el panel.
+  // Lo guardado en el móvil pasa a «en el panel» solo cuando un reenvío posterior ha vaciado la cola sin rechazos;
+  // si el servidor rechazó algo, se dice y se vuelve a intentar (el servidor junta los repetidos).
   useEffect(() => {
-    const alVolver = () =>
-      window.setTimeout(() => {
-        if (pendientes() > 0 || !lista.current.some((h) => h.sync === 'en_cola')) return
-        lista.current = lista.current.map((h) => (h.sync === 'en_cola' ? { ...h, sync: 'enviado', backendId: 'enviado' } : h))
-        setHallazgos(lista.current)
-        avisar('Conexión recuperada: lo guardado en el móvil ya está en el panel.')
-      }, 6000)
-    addEventListener('online', alVolver)
-    return () => removeEventListener('online', alVolver)
+    const t = window.setInterval(() => {
+      if (!lista.current.some((h) => h.sync === 'en_cola')) return
+      const u = ultimoReenvio()
+      if (!u || u.hora <= encoladoEn.current || pendientes() > 0) return
+      encoladoEn.current = u.hora
+      const nuevo: Hallazgo['sync'] = u.descartados ? 'error' : 'enviado'
+      lista.current = lista.current.map((h) => (h.sync === 'en_cola' ? { ...h, sync: nuevo, backendId: u.descartados ? null : 'enviado' } : h))
+      setHallazgos(lista.current)
+      avisar(u.descartados ? 'El servidor ha rechazado algo de lo guardado en el móvil: se volverá a intentar.' : 'Conexión recuperada: lo guardado en el móvil ya está en el panel.')
+    }, 4000)
+    return () => window.clearInterval(t)
   }, [avisar])
 
   /** Un fotograma a la IA en la nube: lo analiza, se consolida con lo ya visto y se envía lo que esté listo. */
@@ -369,7 +376,7 @@ export function EnDirecto() {
         m.pausaHasta = Date.now() + m.espera
         m.espera = Math.min(m.espera * 2, 60000)
         const nombre = (e as Error).name
-        const motivoFallo = nombre === 'TimeoutError' || nombre === 'AbortError' ? 'ha tardado más de 25 s' : (e as Error).message.slice(0, 80)
+        const motivoFallo = nombre === 'TimeoutError' || nombre === 'AbortError' ? 'ha tardado más de 25 s' : (e as Error).message.slice(0, 80).replace(/[.\s]+$/, '')
         setHud((h) => ({ ...h, ia: `IA no disponible: ${motivoFallo}. Reintento en ${Math.round((m.pausaHasta - Date.now()) / 1000)} s`, iaEstado: 'error' }))
       } finally {
         m.enVuelo--
@@ -690,7 +697,7 @@ export function EnDirecto() {
           <h1>Resumen del escaneo</h1>
           <p className="bien" role="status">
             {hallazgos.length
-              ? `${hallazgos.length} barreras distintas (${gravedades.bloquea} bloquean, ${gravedades.dificulta} dificultan, ${gravedades.aviso} avisos); ${enPanelAhora} ya están en el panel${enMovil ? `, ${enMovil} guardadas en el móvil hasta que vuelva la conexión` : ''}${sinUbicacion ? `, ${sinUbicacion} sin ubicación (no se pueden enviar)` : ''}.`
+              ? `${plural(hallazgos.length, 'barrera distinta', 'barreras distintas')} (${plural(gravedades.bloquea, 'bloquea', 'bloquean')}, ${plural(gravedades.dificulta, 'dificulta', 'dificultan')}, ${plural(gravedades.aviso, 'aviso', 'avisos')}); ${enPanelAhora} ${enPanelAhora === 1 ? 'ya está' : 'ya están'} en el panel${enMovil ? `, ${plural(enMovil, 'guardada', 'guardadas')} en el móvil hasta que vuelva la conexión` : ''}${sinUbicacion ? `, ${sinUbicacion} sin ubicación (no se pueden enviar)` : ''}.`
               : 'La IA no ha encontrado barreras claras en este recorrido.'}
           </p>
           <ul className="escaner-cifras">
@@ -782,7 +789,7 @@ export function EnDirecto() {
       <section className={`escaner-hoja ${hojaAbierta ? 'abierta' : ''}`} aria-label="Hallazgos">
         <button className="escaner-resumen" aria-expanded={hojaAbierta} onClick={() => setHojaAbierta((x) => !x)}>
           <strong>{hallazgos.length} {hallazgos.length === 1 ? 'barrera' : 'barreras'}</strong>
-          <span>{gravedades.bloquea} bloquean · {enPanelAhora} en el panel{enMovil ? ` · ${enMovil} en el móvil` : ''}{sinUbicacion ? ` · ${sinUbicacion} sin ubicación` : ''} · {hud.enviados} a la IA · ≈{coste.toFixed(3).replace('.', ',')} $/min</span>
+          <span>{plural(gravedades.bloquea, 'bloquea', 'bloquean')} · {enPanelAhora} en el panel{enMovil ? ` · ${enMovil} en el móvil` : ''}{sinUbicacion ? ` · ${sinUbicacion} sin ubicación` : ''} · {hud.enviados} a la IA · ≈{coste.toFixed(3).replace('.', ',')} $/min</span>
         </button>
         {hojaAbierta && (
           <div className="escaner-hoja-cuerpo">

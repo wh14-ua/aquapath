@@ -248,11 +248,13 @@ const leerCola = (): Reporte[] => {
     return []
   }
 }
-const escribirCola = (c: Reporte[]) => {
+/** Guarda la cola; false si el móvil no tiene sitio (y entonces nada se da por guardado). */
+const escribirCola = (c: Reporte[]): boolean => {
   try {
     localStorage.setItem(COLA, JSON.stringify(c.slice(-30)))
+    return true
   } catch {
-    // sin almacenamiento: el aviso se pierde y se dice al usuario
+    return false
   }
 }
 export const pendientes = () => leerCola().length
@@ -263,7 +265,8 @@ export async function reportarOGuardar(p: Reporte): Promise<ResultadoReporte | '
     return await reportar(p)
   } catch (e) {
     if (!reintentable(e)) throw e
-    escribirCola([...leerCola(), p])
+    // Sin sitio en el móvil no se puede guardar: se dice, en vez de darlo por guardado.
+    if (!escribirCola([...leerCola(), p])) throw new Error('No se ha podido enviar ni guardar el aviso en el móvil (no queda espacio). Inténtalo de nuevo con conexión.')
     return 'en_cola'
   }
 }
@@ -278,23 +281,44 @@ export function reintentable(e: unknown): boolean {
   return estado === 408 || estado === 429 || estado >= 500
 }
 
-/** Reintenta los avisos guardados. Devuelve cuántos se han enviado. */
-export async function enviarPendientes(): Promise<number> {
-  const cola = leerCola()
-  if (!cola.length) return 0
-  const quedan: Reporte[] = []
-  let enviados = 0
-  for (const r of cola) {
-    try {
-      await reportar(r)
-      enviados++
-    } catch (e) {
-      // Sin conexión, saturado o caído: se queda para el próximo intento. Rechazado por sus datos: no se reintenta.
-      if (reintentable(e)) quedan.push(r)
+/** Resultado del último reenvío de la cola: para decir la verdad sobre lo que estaba guardado. */
+export interface Reenvio {
+  enviados: number
+  /** Rechazados por el servidor por sus datos: no se reintentan y hay que decirlo. */
+  descartados: number
+  quedan: number
+  hora: number
+}
+let ultimo: Reenvio | null = null
+export const ultimoReenvio = () => ultimo
+let enCurso: Promise<number> | null = null
+
+/** Reintenta los avisos guardados, de uno en uno y con un solo reenvío a la vez. Devuelve cuántos se han enviado. */
+export function enviarPendientes(): Promise<number> {
+  if (enCurso) return enCurso
+  enCurso = (async () => {
+    const cola = leerCola()
+    if (!cola.length) return 0
+    const quedan: Reporte[] = []
+    let enviados = 0
+    let descartados = 0
+    for (const r of cola) {
+      try {
+        await reportar(r)
+        enviados++
+      } catch (e) {
+        // Sin conexión, saturado o caído: se queda para el próximo intento. Rechazado por sus datos: no se reintenta.
+        if (reintentable(e)) quedan.push(r)
+        else descartados++
+      }
     }
-  }
-  escribirCola(quedan)
-  return enviados
+    // Lo que se haya guardado mientras se reenviaba no se pierde.
+    const resto = [...quedan, ...leerCola().slice(cola.length)]
+    escribirCola(resto)
+    ultimo = { enviados, descartados, quedan: resto.length, hora: Date.now() }
+    return enviados
+  })().finally(() => (enCurso = null))
+  return enCurso
 }
 
 // ---------- Gestión (código de acceso) ----------

@@ -222,7 +222,9 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
               ) : (
                 <p className={enviado < 0 ? 'duda' : 'bien'} role="status">
                   {enviado < 0
-                    ? 'Sin conexión: el aviso queda guardado en tu móvil y se enviará solo cuando vuelva la cobertura.'
+                    ? navigator.onLine
+                      ? 'El servidor no responde ahora mismo: el aviso queda guardado en tu móvil y se reintentará solo en unos minutos.'
+                      : 'Sin conexión: el aviso queda guardado en tu móvil y se enviará solo cuando vuelva la cobertura.'
                     : repetidos
                       ? `Aviso enviado (${enviado}). ${repetidos === enviado ? 'Ya nos habían avisado de esto aquí' : `${repetidos} ya estaban avisados aquí`}: lo anotamos otra vez para el personal de la obra. Sigue como «sin confirmar» hasta que lo revise.`
                       : `Aviso enviado (${enviado}). Ya aparece como «sin confirmar» para quien pase por aquí. El personal de la obra lo revisará.`}
@@ -267,7 +269,9 @@ function SinFoto(p: { enviar: (b: Partial<BarreraDetectada>[]) => void; enviando
     return (
       <p className={p.enviado < 0 ? 'duda' : 'bien'} role="status">
         {p.enviado < 0
-          ? 'Sin conexión: el aviso queda guardado y se enviará al volver la cobertura.'
+          ? navigator.onLine
+            ? 'El servidor no responde ahora mismo: el aviso queda guardado y se reintentará solo en unos minutos.'
+            : 'Sin conexión: el aviso queda guardado y se enviará al volver la cobertura.'
           : p.repetido
             ? 'Aviso enviado. Ya nos habían avisado de esto aquí: lo anotamos otra vez para el personal de la obra.'
             : 'Aviso enviado. El personal de la obra lo revisará.'}

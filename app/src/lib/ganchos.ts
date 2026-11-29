@@ -1,7 +1,7 @@
 // Estado compartido de la app: datos en tiempo real, perfil guardado y GPS.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hayNube } from './config'
-import { alCambiar, enviarPendientes, leerObras, leerObstaculos } from './datos'
+import { alCambiar, enviarPendientes, leerObras, leerObstaculos, pendientes, ultimoReenvio } from './datos'
 import { guardarPreferencia, leerPreferencia, seguirPosicion, type EstadoGps, type Posicion } from './dispositivo'
 import { PERFIL_INICIAL } from './perfil'
 import type { Obra, Obstaculo, Perfil } from './tipos'
@@ -19,6 +19,8 @@ export interface Datos {
   guardadosDe: number | null
   /** El tiempo real ha anunciado un cambio que aún no ha llegado: los datos de ahora ya se sabe que están viejos. */
   actualizando: boolean
+  /** Algún aviso guardado sin conexión no se ha podido enviar después (el servidor lo rechazó): hay que decirlo. */
+  avisoCola: string | null
   recargar: () => void
 }
 
@@ -30,6 +32,7 @@ export function useDatos(incluirResueltos = false): Datos {
   const [error, setError] = useState<string | null>(null)
   const [recibido, setRecibido] = useState<number | null>(null)
   const [novedad, setNovedad] = useState<string | null>(null)
+  const [avisoCola, setAvisoCola] = useState<string | null>(null)
   const [guardadosDe, setGuardadosDe] = useState<number | null>(null)
   const pendiente = useRef<number | null>(null)
   // Cambios anunciados por el tiempo real y hasta cuál están ya en los datos: una recarga que empieza después de un
@@ -96,7 +99,13 @@ export function useDatos(incluirResueltos = false): Datos {
       pendiente.current = window.setTimeout(() => void recargar(), 300)
     })
     // Al volver la conexión o la app al primer plano: se envían los avisos guardados y se recarga.
-    const reenviar = () => void enviarPendientes().then((n) => n && setNovedad('obstaculos'))
+    const reenviar = () =>
+      void enviarPendientes().then((n) => {
+        if (n) setNovedad('obstaculos')
+        const u = ultimoReenvio()
+        if (u?.descartados && Date.now() - u.hora < 5000)
+          setAvisoCola(`${u.descartados === 1 ? 'Un aviso guardado no se ha podido enviar' : `${u.descartados} avisos guardados no se han podido enviar`}: el servidor lo ha rechazado. Si el obstáculo sigue ahí, vuelve a avisar.`)
+      })
     reenviar()
     addEventListener('online', reenviar)
     const alVolver = () => {
@@ -105,7 +114,11 @@ export function useDatos(incluirResueltos = false): Datos {
       void recargar()
     }
     document.addEventListener('visibilitychange', alVolver)
-    const cada = window.setInterval(() => void recargar(), 60_000)
+    const cada = window.setInterval(() => {
+      void recargar()
+      // Con conexión pero con el servidor saturado (429) no llega ningún «online»: se reintenta cada minuto.
+      if (pendientes() && navigator.onLine) reenviar()
+    }, 60_000)
     return () => {
       quitar()
       document.removeEventListener('visibilitychange', alVolver)
@@ -120,7 +133,7 @@ export function useDatos(incluirResueltos = false): Datos {
     return () => window.clearTimeout(t)
   }, [novedad])
 
-  return { obras, obstaculos, cargando, error, recibido, novedad, guardadosDe, actualizando, recargar: () => void recargar() }
+  return { obras, obstaculos, cargando, error, recibido, novedad, guardadosDe, actualizando, avisoCola, recargar: () => void recargar() }
 }
 
 const CLAVE_PERFIL = 'aquapath.perfil'

@@ -129,8 +129,11 @@ export function confianzaPorCategoria(resultado: any): Map<string, number> {
 
 // ---------- Duplicados ----------
 
-/** Un aviso de la misma categoría a 10 m o menos de otro activo es el mismo obstáculo. */
+/** Un aviso de la misma categoría a 10 m o menos de otro activo es el mismo obstáculo (20 m si la barrera ocupa un tramo). */
 export const RADIO_DUPLICADO_M = 10
+/** Barreras que ocupan un tramo (zanja, valla, acera cortada, máquinas…): se avisan desde puntos distintos de la misma obra. */
+const EXTENSAS = ['zanja', 'valla', 'acera_cortada', 'maquinaria', 'senalizacion_insuficiente', 'sin_paso_alternativo', 'estrechamiento']
+export const radioDuplicado = (categoria: string) => (EXTENSAS.includes(categoria) ? 20 : RADIO_DUPLICADO_M)
 export const MARCA_PRUEBA = '[PRUEBA AUTOMÁTICA]'
 const RANGO: Record<string, number> = { aviso: 0, dificulta: 1, bloquea: 2 }
 
@@ -176,14 +179,43 @@ export function duplicadoDe(
     .filter((e) => (prueba ? e.descripcion === nueva.descripcion : !(e.descripcion ?? '').includes(MARCA_PRUEBA)))
     .filter((e) => RANGO[e.gravedad] >= RANGO[nueva.gravedad] && cubre(e.necesidades ?? [], nueva.necesidades))
     .map((e) => ({ e, d: distanciaM([e.lon, e.lat], posicion) }))
-    .filter((x) => x.d <= RADIO_DUPLICADO_M)
+    .filter((x) => x.d <= radioDuplicado(nueva.categoria))
     .sort((a, b) => a.d - b.d)
   return candidatos[0]?.e ?? null
 }
 
 /** Caja de búsqueda (grados) que contiene el círculo de RADIO_DUPLICADO_M alrededor de un punto, con margen. */
-export function cajaBusqueda(lon: number, lat: number, radioM = RADIO_DUPLICADO_M * 2) {
+export function cajaBusqueda(lon: number, lat: number, radioM = 40) {
   const dLat = radioM / 111_320
   const dLon = radioM / (111_320 * Math.max(0.1, Math.cos((lat * Math.PI) / 180)))
   return { lonMin: lon - dLon, lonMax: lon + dLon, latMin: lat - dLat, latMax: lat + dLat }
+}
+
+// ---------- Evidencia de un análisis (foto e IA) en un aviso ----------
+
+/** Punto [lon, lat] de un valor PostGIS en EWKB hexadecimal (como lo devuelve la API), o null. */
+export function puntoDeEwkb(hex: unknown): [number, number] | null {
+  if (typeof hex !== 'string' || !/^[0-9a-f]+$/i.test(hex) || hex.length < 42) return null
+  const b = new Uint8Array(hex.match(/../g)!.map((x) => parseInt(x, 16)))
+  const v = new DataView(b.buffer)
+  const le = b[0] === 1
+  const tipo = v.getUint32(1, le)
+  if ((tipo & 0xff) !== 1) return null
+  const o = tipo & 0x20000000 ? 9 : 5
+  if (b.length < o + 16) return null
+  const x = v.getFloat64(o, le)
+  const y = v.getFloat64(o + 8, le)
+  return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null
+}
+
+/**
+ * ¿Sirve este análisis como evidencia de un aviso en (lon, lat)? Solo si es reciente (1 h) y se hizo cerca (≤150 m);
+ * un análisis sin posición, solo si es muy reciente (15 min). Así nadie puede colgar la foto de otra inspección,
+ * leída con su id público, en cualquier punto de la ciudad.
+ */
+export function evidenciaValida(insp: { creado: string; posicion: [number, number] | null }, lon: number, lat: number, ahora = Date.now()): boolean {
+  const edad = ahora - new Date(insp.creado).getTime()
+  if (!(edad >= 0)) return false
+  if (insp.posicion) return edad < 3_600_000 && distanciaM(insp.posicion, [lon, lat]) <= 150
+  return edad < 900_000
 }

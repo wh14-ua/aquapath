@@ -4,7 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.119.2'
 import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts'
 import {
   cadenaModelos, cajaBusqueda, CATEGORIAS, confianzaPorCategoria, describirCabeceras, duplicadoDe, type Existente, filaObstaculo, GRAVEDADES,
-  ipDe as ipDeCabeceras, NECESIDADES, PLAZO_CADENA_MS, plazoIntento, RADIO_DUPLICADO_M, RESERVA,
+  evidenciaValida, ipDe as ipDeCabeceras, NECESIDADES, PLAZO_CADENA_MS, plazoIntento, puntoDeEwkb, radioDuplicado, RESERVA,
 } from './reglas.ts'
 
 const CORS = {
@@ -335,9 +335,9 @@ async function escanear(req: Request, cuerpo: any) {
   const lon = num(cuerpo?.lon, -180, 180)
   const [porIp, porIpDia, porDia] = await Promise.all([ajuste(db, 'limite_escaneo_ip_hora'), ajuste(db, 'limite_escaneo_ip_dia'), ajuste(db, 'limite_escaneo_dia')])
   await limitar(db, ip, 'escanear', Number(porIp) || 600, '1 hour')
-  // Una sola IP no puede gastar el cupo diario de todos (≈2,5 h de escaneo seguido como mucho).
-  await limitar(db, ip, 'escanear_dia', Number(porIpDia) || 900, '1 day')
-  await limitar(db, 'global', 'escanear', Number(porDia) || 2000, '1 day')
+  // Una sola IP no puede gastar el cupo diario de todos (≈40 min de escaneo seguido como mucho; hacen falta 6 IP).
+  await limitar(db, ip, 'escanear_dia', Number(porIpDia) || 400, '1 day')
+  await limitar(db, 'global', 'escanear', Number(porDia) || 2400, '1 day')
   const clave = await claveGemini(db)
   const contexto = [
     lat != null && lon != null ? `Ubicación aproximada: ${lat.toFixed(5)}, ${lon.toFixed(5)} (Alicante).` : 'Sin ubicación.',
@@ -403,8 +403,9 @@ async function reportar(req: Request, cuerpo: any) {
   let confianzaIa: Map<string, number> | null = null
   let evidenciaReciente = false
   if (typeof cuerpo?.inspeccionId === 'string') {
-    const { data } = await db.from('inspecciones').select('id, foto_path, resultado, creado').eq('id', cuerpo.inspeccionId).maybeSingle()
-    if (data) {
+    const { data } = await db.from('inspecciones').select('id, foto_path, resultado, creado, posicion').eq('id', cuerpo.inspeccionId).maybeSingle()
+    // Solo vale como evidencia un análisis reciente y hecho cerca del aviso (ver evidenciaValida).
+    if (data && evidenciaValida({ creado: data.creado, posicion: puntoDeEwkb(data.posicion) }, lon, lat)) {
       inspeccionId = data.id
       fotoPath = data.foto_path
       confianzaIa = confianzaPorCategoria(data.resultado)
@@ -450,7 +451,7 @@ async function reportar(req: Request, cuerpo: any) {
     ...creados.map((o) => ({ obstaculo_id: o.id, accion: 'detectado', autor: origen, detalle: { inspeccionId } })),
     ...filas.flatMap((f, i) => {
       const e = repetidos[i]
-      return e ? [{ obstaculo_id: e.id, accion: 'visto_de_nuevo', autor: origen, detalle: { inspeccionId, gravedad: f.gravedad, descripcion: f.descripcion.slice(0, 200), radioDuplicadoM: RADIO_DUPLICADO_M } }] : []
+      return e ? [{ obstaculo_id: e.id, accion: 'visto_de_nuevo', autor: origen, detalle: { inspeccionId, gravedad: f.gravedad, descripcion: f.descripcion.slice(0, 200), radioDuplicadoM: radioDuplicado(f.categoria) } }] : []
     }),
   ]
   const { error: e2 } = await db.from('historial').insert(historial)

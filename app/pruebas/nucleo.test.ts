@@ -135,13 +135,13 @@ describe('calcularRutas con Valhalla simulado', () => {
 describe('instrucciones de Valhalla en castellano claro', () => {
   it('la acera no es la calzada y no quedan restos en inglés', async () => {
     const { limpiarInstruccion } = await import('../src/lib/rutas')
-    expect(limpiarInstruccion('Camine hacia el este por la calzada.')).toBe('Camine hacia el este por la acera.')
-    expect(limpiarInstruccion('Gire a la izquierda hacia the crosswalk.')).toBe('Gire a la izquierda hacia el paso de peatones.')
+    expect(limpiarInstruccion('Camine hacia el este por la calzada.')).toBe('Camina hacia el este por la acera.')
+    expect(limpiarInstruccion('Gire a la izquierda hacia the crosswalk.')).toBe('Gira a la izquierda hacia el paso de peatones.')
   })
   it('el nombre bilingüe de la calle se dice una vez, en castellano', async () => {
     const { limpiarInstruccion, nombreCalle } = await import('../src/lib/rutas')
     expect(nombreCalle('Carrer dels Reis Catòlics/Calle Reyes Católicos/Carrer dels Reis Catòlics / Calle Reyes Católicos')).toBe('Calle Reyes Católicos')
-    expect(limpiarInstruccion('Gire a la derecha hacia Carrer de Portugal/Calle Portugal/Carrer de Portugal / Calle Portugal.')).toBe('Gire a la derecha hacia Calle Portugal.')
+    expect(limpiarInstruccion('Gire a la derecha hacia Carrer de Portugal/Calle Portugal/Carrer de Portugal / Calle Portugal.')).toBe('Gira a la derecha hacia Calle Portugal.')
   })
 })
 
@@ -385,5 +385,16 @@ describe('avisos sin conexión: no se pierden si el servidor está saturado o ca
     expect(reintentable(Object.assign(new Error('Error del servidor.'), { estado: 500 }))).toBe(true)
     expect(reintentable(Object.assign(new Error('La IA no responde'), { estado: 504 }))).toBe(true)
     expect(reintentable(Object.assign(new Error('Ningún obstáculo tiene una categoría válida.'), { estado: 400 }))).toBe(false)
+  })
+})
+
+describe('instrucciones de tú, como el resto de la app', () => {
+  it('convierte los verbos de Valhalla sin tocar sustantivos ni preposiciones', async () => {
+    const { limpiarInstruccion } = await import('../src/lib/rutas')
+    expect(limpiarInstruccion('Continúe recto y gire a la derecha. Su destino está a la izquierda.')).toBe('Continúa recto y gira a la derecha. Tu destino está a la izquierda.')
+    expect(limpiarInstruccion('Manténgase a la derecha para tomar la acera.')).toBe('Mantente a la derecha para tomar la acera.')
+    expect(limpiarInstruccion('Entre en la plaza y siga por el cruce.')).toBe('Entra en la plaza y sigue por el cruce.')
+    expect(limpiarInstruccion('Pase entre los bancos hasta el cruce.')).toBe('Pase entre los bancos hasta el cruce.')
+    expect(limpiarInstruccion('Ha llegado a su destino.')).toBe('Has llegado a tu destino.')
   })
 })

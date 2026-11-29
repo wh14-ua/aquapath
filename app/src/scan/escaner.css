@@ -203,7 +203,7 @@
 }
 .escaner-pestanas button {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
   border-radius: 12px;
   border: 2px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.08);

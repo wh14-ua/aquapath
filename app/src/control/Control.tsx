@@ -145,11 +145,14 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const [autor, setAutor] = useState(() => localStorage.getItem('aquapath.autor') ?? '')
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
   const [cortes, setCortes] = useState<CorteAgua[]>([])
+  const [cortesFallan, setCortesFallan] = useState(false)
   // Las finalizadas no cuentan en las rutas, pero se pueden consultar y reabrir (D-17).
   const [finalizadas, setFinalizadas] = useState<Obra[]>([])
   const [verFinalizadas, setVerFinalizadas] = useState(false)
   useEffect(() => {
-    void cortesDeAgua().then(setCortes).catch(() => {})
+    void cortesDeAgua()
+      .then(setCortes)
+      .catch(() => setCortesFallan(true))
   }, [])
   useEffect(() => {
     void leerObrasFinalizadas().then(setFinalizadas).catch(() => {})
@@ -337,7 +340,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
                 </button>
               </li>
             ))}
-            {!cortes.length && <li className="nota">Ninguno publicado ahora mismo.</li>}
+            {!cortes.length && <li className="nota">{cortesFallan ? 'No se han podido cargar ahora los cortes de agua de Aguas de Alicante (su servicio no responde).' : 'Ninguno publicado ahora mismo.'}</li>}
           </ul>
           <h3 style={{ marginTop: '1.2rem' }}>Últimos análisis de la IA</h3>
           <ul className="lista">

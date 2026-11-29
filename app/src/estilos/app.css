@@ -139,7 +139,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 }
 .hoja.alta { max-height: 86vh; }
 .hoja.plegada { max-height: 26vh; }
-.asa-boton { display: block; width: 100%; min-height: 32px; padding: 12px 0 8px; border: 0; background: transparent; cursor: pointer; position: sticky; top: 0; z-index: 1; background: var(--papel); }
+.asa-boton { display: block; width: 100%; min-height: 48px; padding: 12px 0 8px; border: 0; background: transparent; cursor: pointer; position: sticky; top: 0; z-index: 1; background: var(--papel); }
 .asa-boton .asa { margin: 0 auto; }
 .hoja .asa { width: 44px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--borde); }
 .hoja-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; }
@@ -270,7 +270,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
   .panel-columna + .panel-columna { border-left: 0; border-top: 1px solid var(--borde); }
 }
 .pestanas { display: flex; gap: 0.4rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
-.pestanas button { min-height: 44px; padding: 0.4rem 0.8rem; font: inherit; font-weight: 700; border-radius: 999px; border: 2px solid var(--borde); background: var(--papel); color: var(--tinta); cursor: pointer; }
+.pestanas button { min-height: 48px; padding: 0.4rem 0.8rem; font: inherit; font-weight: 700; border-radius: 999px; border: 2px solid var(--borde); background: var(--papel); color: var(--tinta); cursor: pointer; }
 .pestanas button[aria-selected='true'] { background: var(--mar); border-color: var(--mar); color: #fff; }
 .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
 .cifra { padding: 0.6rem; border-radius: 12px; background: var(--asfalto); }
@@ -303,3 +303,11 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .pasos li { display: grid; grid-template-columns: 52px 1fr; gap: 0.8rem; align-items: center; min-height: 56px; }
 .pictograma { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--mar-claro); color: var(--mar); }
 .pictograma svg { width: 32px; height: 32px; }
+
+/* Atajo al buscador para teclado y lector de pantalla: visible solo con el foco. */
+.saltar { position: absolute; left: -9999px; top: 8px; z-index: 50; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 3px solid var(--obra); background: var(--mar); color: #fff; font: inherit; font-weight: 700; }
+.saltar:focus { left: 12px; }
+/* Los enlaces del personal, con objetivo táctil de 48 px. */
+.enlaces-personal a { display: inline-block; min-height: 48px; padding: 12px 4px; }
+/* Un fieldset no se ensancha más que su caja (a 360 px se salía 3 px). */
+fieldset { min-width: 0; }
