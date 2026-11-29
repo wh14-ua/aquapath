@@ -5,6 +5,7 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import { Preferences } from '@capacitor/preferences'
 import { SpeechRecognition } from '@capacitor-community/speech-recognition'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
+import { config } from './config'
 import type { LonLat } from './tipos'
 
 export const esNativo = () => Capacitor.isNativePlatform()
@@ -91,26 +92,88 @@ export function seguirBrujula(alCambiar: (grados: number) => void): () => void {
 }
 
 // ---------- Voz ----------
+// En móviles sin los servicios de Google (ROM china de Xiaomi, Huawei) o sin voz en español instalada, la voz y el
+// reconocimiento pasan a la función «voz» del servidor: el texto se convierte en audio y la grabación en texto.
+
+async function invocarVoz<T>(cuerpo: unknown): Promise<T> {
+  const r = await fetch(`${config.supabaseUrl}/functions/v1/voz`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: config.supabaseClave, Authorization: `Bearer ${config.supabaseClave}` },
+    body: JSON.stringify(cuerpo),
+    signal: AbortSignal.timeout(20_000),
+  })
+  const datos = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(datos.error ?? `Error ${r.status}`)
+  return datos as T
+}
+
+let vozNativaEspanol: boolean | null = null
+async function hayVozNativaEnEspanol() {
+  if (vozNativaEspanol == null) vozNativaEspanol = await TextToSpeech.isLanguageSupported({ lang: 'es-ES' }).then((r) => r.supported).catch(() => false)
+  return vozNativaEspanol
+}
+
+let audioServidor: HTMLAudioElement | null = null
+/** Audio ya generado por texto: las instrucciones y avisos se repiten mucho. */
+const audiosHechos = new Map<string, string>()
+
+async function decirConServidor(texto: string, rapido?: boolean) {
+  let url = audiosHechos.get(texto)
+  if (!url) {
+    const r = await invocarVoz<{ audio: string; tipo: string }>({ accion: 'hablar', texto })
+    url = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0))], { type: r.tipo }))
+    audiosHechos.set(texto, url)
+    if (audiosHechos.size > 40) {
+      const [primero, vieja] = audiosHechos.entries().next().value!
+      URL.revokeObjectURL(vieja)
+      audiosHechos.delete(primero)
+    }
+  }
+  audioServidor?.pause()
+  const audio = new Audio(url)
+  audio.playbackRate = rapido ? 1.1 : 1
+  audioServidor = audio
+  hablando = true
+  await new Promise<void>((ok) => {
+    audio.onended = () => ok()
+    audio.onerror = () => ok()
+    audio.play().catch(() => ok())
+  })
+  if (audioServidor === audio) hablando = false
+}
 
 let hablando = false
 export async function decir(texto: string, opciones: { rapido?: boolean } = {}) {
   if (!texto) return
   try {
     if (esNativo()) {
-      await TextToSpeech.stop().catch(() => {})
-      hablando = true
-      await TextToSpeech.speak({ text: texto, lang: 'es-ES', rate: opciones.rapido ? 1.1 : 0.95, pitch: 1, volume: 1, category: 'playback' })
-      hablando = false
+      if (await hayVozNativaEnEspanol()) {
+        await TextToSpeech.stop().catch(() => {})
+        hablando = true
+        try {
+          await TextToSpeech.speak({ text: texto, lang: 'es-ES', rate: opciones.rapido ? 1.1 : 0.95, pitch: 1, volume: 1, category: 'playback' })
+          hablando = false
+          return
+        } catch {
+          // El motor de voz del sistema falla: voz del servidor.
+          hablando = false
+        }
+      }
+      return await decirConServidor(texto, opciones.rapido)
+    }
+    const voces = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []
+    const voz = voces.find((v) => v.lang.startsWith('es'))
+    // Sin voces cargadas todavía no se sabe: se prueba la del navegador. Con voces y ninguna en español: la del servidor.
+    if ('speechSynthesis' in window && (voz || !voces.length)) {
+      speechSynthesis.cancel()
+      const u = new SpeechSynthesisUtterance(texto)
+      u.lang = 'es-ES'
+      u.rate = opciones.rapido ? 1.1 : 0.95
+      if (voz) u.voice = voz
+      speechSynthesis.speak(u)
       return
     }
-    if (!('speechSynthesis' in window)) return
-    speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(texto)
-    u.lang = 'es-ES'
-    u.rate = opciones.rapido ? 1.1 : 0.95
-    const voz = speechSynthesis.getVoices().find((v) => v.lang.startsWith('es'))
-    if (voz) u.voice = voz
-    speechSynthesis.speak(u)
+    await decirConServidor(texto, opciones.rapido)
   } catch {
     hablando = false
   }
@@ -118,42 +181,107 @@ export async function decir(texto: string, opciones: { rapido?: boolean } = {}) 
 
 export async function callar() {
   hablando = false
+  audioServidor?.pause()
   if (esNativo()) await TextToSpeech.stop().catch(() => {})
   else if ('speechSynthesis' in window) speechSynthesis.cancel()
 }
 
 export const estaHablando = () => hablando
 
-/** Escucha una frase y devuelve el texto. null si no hay reconocimiento de voz o no se entendió. */
+const aBase64 = (b: Blob) =>
+  new Promise<string>((ok) => {
+    const lector = new FileReader()
+    lector.onload = () => ok(String(lector.result).split(',')[1] ?? '')
+    lector.readAsDataURL(b)
+  })
+
+/** Graba con el micrófono hasta que la persona se calla (o 7 s) y lo transcribe en el servidor. */
+async function escucharConServidor(segundosMax = 7): Promise<string | null> {
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return null
+  let flujo: MediaStream
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+  } catch {
+    return null
+  }
+  const tipo = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)) ?? ''
+  const grabadora = new MediaRecorder(flujo, tipo ? { mimeType: tipo, audioBitsPerSecond: 24000 } : undefined)
+  const trozos: Blob[] = []
+  grabadora.ondataavailable = (e) => e.data.size && trozos.push(e.data)
+  const ctx = new AudioContext()
+  const analizador = ctx.createAnalyser()
+  analizador.fftSize = 1024
+  ctx.createMediaStreamSource(flujo).connect(analizador)
+  const muestras = new Uint8Array(analizador.fftSize)
+  const inicio = performance.now()
+  let hablado = false
+  let ultimoSonido = inicio
+  await new Promise<void>((ok) => {
+    grabadora.onstop = () => ok()
+    grabadora.start(250)
+    const mirar = () => {
+      if (grabadora.state !== 'recording') return
+      analizador.getByteTimeDomainData(muestras)
+      let suma = 0
+      for (const v of muestras) suma += (v - 128) ** 2
+      const ahora = performance.now()
+      if (Math.sqrt(suma / muestras.length) > 6) {
+        hablado = true
+        ultimoSonido = ahora
+      }
+      // Fin: 1,2 s de silencio después de hablar, 5 s sin decir nada o el máximo.
+      if ((hablado && ahora - ultimoSonido > 1200) || (!hablado && ahora - inicio > 5000) || ahora - inicio > segundosMax * 1000) grabadora.stop()
+      else window.setTimeout(mirar, 100)
+    }
+    mirar()
+  })
+  flujo.getTracks().forEach((t) => t.stop())
+  void ctx.close()
+  if (!hablado || !trozos.length) return null
+  const audio = new Blob(trozos, { type: grabadora.mimeType || tipo || 'audio/webm' })
+  try {
+    const r = await invocarVoz<{ texto: string }>({ accion: 'transcribir', audio: await aBase64(audio), tipo: audio.type })
+    return r.texto || null
+  } catch {
+    return null
+  }
+}
+
+/** Escucha una frase y devuelve el texto. null si no hay forma de escuchar o no se entendió. */
 export async function escuchar(): Promise<string | null> {
   if (esNativo()) {
     try {
       const { available } = await SpeechRecognition.available()
-      if (!available) return null
-      const p = await SpeechRecognition.requestPermissions()
-      if (p.speechRecognition !== 'granted') return null
-      const r = await SpeechRecognition.start({ language: 'es-ES', maxResults: 1, prompt: '¿A dónde quieres ir?', partialResults: false, popup: true })
-      return r.matches?.[0] ?? null
+      if (available) {
+        const p = await SpeechRecognition.requestPermissions()
+        if (p.speechRecognition !== 'granted') return null
+        const r = await SpeechRecognition.start({ language: 'es-ES', maxResults: 1, prompt: '¿A dónde quieres ir?', partialResults: false, popup: true })
+        if (r.matches?.[0]) return r.matches[0]
+      }
     } catch {
-      return null
+      // Sin servicio de reconocimiento del sistema (móviles sin Google): se graba y se transcribe en el servidor.
     }
+    return escucharConServidor()
   }
   const Rec = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition
-  if (!Rec) return null
-  return new Promise((ok) => {
+  if (!Rec) return escucharConServidor()
+  const resultado = await new Promise<string | null | 'servidor'>((ok) => {
     const rec = new Rec()
     rec.lang = 'es-ES'
     rec.interimResults = false
     rec.maxAlternatives = 1
     let texto: string | null = null
     rec.onresult = (e: any) => (texto = e.results?.[0]?.[0]?.transcript ?? null)
-    rec.onerror = () => ok(null)
+    // Sin red o sin servicio de voz del navegador: se graba y se transcribe en el servidor.
+    rec.onerror = (e: any) => ok(e?.error === 'not-allowed' || e?.error === 'no-speech' || e?.error === 'aborted' ? null : 'servidor')
     rec.onend = () => ok(texto)
     rec.start()
   })
+  return resultado === 'servidor' ? escucharConServidor() : resultado
 }
 
-export const hayEscucha = () => esNativo() || Boolean((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition)
+export const hayEscucha = () =>
+  esNativo() || Boolean((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition) || (Boolean(navigator.mediaDevices?.getUserMedia) && typeof MediaRecorder !== 'undefined')
 
 // ---------- Vibración ----------
 
