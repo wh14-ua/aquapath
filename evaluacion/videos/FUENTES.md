@@ -7,6 +7,7 @@ Todos los clips están a 640x360, 10 fps y sin audio. Los `.y4m` sirven para la 
 | `desarrollo_hof_bismarckstrasse.mp4` | **desarrollo** | 20,0 s | 200 |
 | `indep_chicago_acera_cerrada.y4m` y `.mp4` | **independiente** | 17,5 s | 175 |
 | `indep_liubliana_zanja_excavadora.y4m` y `.mp4` | **independiente** | 20,0 s | 200 |
+| `indep_saintetienne_zanja.mp4` (el `.y4m` se genera) | **independiente** (juez 4) | 20,0 s | 200 |
 
 **Regla de uso:** los prompts, umbrales y filtros se ajustan solo con el vídeo de desarrollo. Los independientes sirven únicamente para medir. Si se ajusta algo mirando sus resultados, dejan de ser independientes y hay que buscar otros.
 
@@ -70,6 +71,20 @@ google-chrome --use-fake-ui-for-media-stream --use-fake-device-for-media-stream 
 - bordillo: D, C, L
 - persona: L (C y D solo de lejos)
 - **Sin cubrir:** andamio y escalera.
+
+## 4. Independiente (juez 4, 30-11-2026): Saint-Étienne (Francia), obra del tranvía, 03-08-2022
+- **Página:** https://commons.wikimedia.org/wiki/File:Retrait_d%27une_ancienne_canalisation_sur_le_chantier_de_tram.webm
+- **Autor:** Touam (Hervé Agnoux). **Licencia:** CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+- **Descarga:** derivado 480p VP9 de Commons (el original es de 1920x1080 y dura 171,8 s). **Recorte:** segundos 24 a 44.
+- **Por qué:** lo eligió el juez 4 a las 00:10 del 30/11, después de la última compilación evaluada; quien construye no lo había visto. Es una obra de canalización, como las de Aguas de Alicante.
+- **Qué se ve** (fotogramas cada 2 s, `salidas/2026-11-30_0010/juez4/etiquetas_saintetienne.jpg`): zanja abierta con tierra, excavadora amarilla con la cuchara sobre la zanja, tubos rosas apilados en el suelo, vallado azul con malla naranja al fondo, un panel rojiblanco a la derecha (de 4 a 14 s) y operarios con chaleco. Evidentes para el juez: la zanja, la máquina, los tubos en el suelo y el vallado.
+- **Limitaciones:** la cámara está quieta y mira la obra desde fuera, no recorre una acera.
+- **Cómo se generó:**
+```bash
+ffmpeg -ss 24 -t 20 -i stetienne_480.webm -vf "scale=640:360,fps=10" -an -c:v libx264 -pix_fmt yuv420p indep_saintetienne_zanja.mp4
+ffmpeg -i indep_saintetienne_zanja.mp4 -pix_fmt yuv420p -f yuv4mpegpipe indep_saintetienne_zanja.y4m   # no se versiona
+```
+- **sha256 (primeros 16 caracteres):** mp4 `06f9fc6579a1691a`.
 
 ## Cómo se generaron (reproducible)
 ```bash

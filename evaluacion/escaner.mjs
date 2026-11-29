@@ -294,7 +294,9 @@ async function escaneoReal(videoY4m, k) {
   await espera(1500)
   // Reportes que hayan llegado tras «Terminar».
   const ids = [...new Set(estadoFinal.idsPanel ?? [])]
-  const idsTodos = [...new Set([...ids, ...(await p.evaluate(() => window.__escaner?.idsPanel ?? []).catch(() => []))])]
+  // También los avisos cuya respuesta llega después de «Terminar» (la IA respondió tarde): si no, quedan sin descartar.
+  await espera(4000)
+  const idsTodos = [...new Set([...ids, ...(await p.evaluate(() => window.__escaner?.idsPanel ?? []).catch(() => [])), ...reportes.flatMap((r) => r.nuevos)])]
   await comprobarRest(idsTodos, 8000)
   const filasPanel = idsTodos.length ? await rest(`obstaculos_mapa?id=in.(${idsTodos.join(',')})&select=id,estado,categoria,gravedad,confianza,origen,descripcion,creado,lon,lat`) : []
   // Privacidad: qué expone la lectura pública de las inspecciones del escaneo.
@@ -308,7 +310,7 @@ async function escaneoReal(videoY4m, k) {
   // ---- Limpieza ----
   const descartes = []
   for (const id of idsTodos) {
-    const r = await control('rechazar', { id, nota: `${ETIQUETA} juez 3 · escaner.mjs (${nombre})` })
+    const r = await control('rechazar', { id, nota: `${ETIQUETA} juez · escaner.mjs (${nombre})` })
     descartes.push({ id: id.slice(0, 8), status: r.status })
   }
 

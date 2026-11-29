@@ -1,0 +1,590 @@
+{
+  "resumen": {
+    "fecha": "2026-11-29T23:26:19.346Z",
+    "etiquetado": "revisado por agente (no por persona)",
+    "perfil": [
+      "silla_ruedas"
+    ],
+    "modelo_pedido": "configuración de producción (privado.ajustes)",
+    "pensar_pedido": "configuración de producción",
+    "llamadas": 5,
+    "llamadas_fallidas": 0,
+    "fallos": [],
+    "sin_evaluar": [],
+    "ambiguas": [],
+    "total": {
+      "fotos": 5,
+      "con_error": 0,
+      "recall_categorias": 1,
+      "categorias": {
+        "acertadas": 5,
+        "esperadas": 5
+      },
+      "positivas_con_alguna_barrera": {
+        "si": 4,
+        "de": 4
+      },
+      "negativas_sin_falsos_positivos_graves": {
+        "si": 1,
+        "de": 1
+      },
+      "falsos_positivos_graves_en_negativas": 0,
+      "barreras_leves_en_negativas": 2,
+      "categorias_prohibidas_detectadas": 0,
+      "veredictos_peligrosos_silla": {
+        "si": 0,
+        "de": 2
+      },
+      "falsas_alarmas_silla": {
+        "si": 0,
+        "de": 1
+      },
+      "privacidad_con_caja": {
+        "si": 3,
+        "de": 3
+      },
+      "latencia_cliente_ms": {
+        "p50": 4823,
+        "p95": 5676,
+        "max": 5676
+      },
+      "latencia_servidor_ms": {
+        "p50": 3568,
+        "p95": 3874
+      },
+      "modelos": [
+        "gemini-3-flash-preview"
+      ]
+    },
+    "desarrollo": {
+      "fotos": 0,
+      "con_error": 0,
+      "recall_categorias": null,
+      "categorias": {
+        "acertadas": 0,
+        "esperadas": 0
+      },
+      "positivas_con_alguna_barrera": {
+        "si": 0,
+        "de": 0
+      },
+      "negativas_sin_falsos_positivos_graves": {
+        "si": 0,
+        "de": 0
+      },
+      "falsos_positivos_graves_en_negativas": 0,
+      "barreras_leves_en_negativas": 0,
+      "categorias_prohibidas_detectadas": 0,
+      "veredictos_peligrosos_silla": {
+        "si": 0,
+        "de": 0
+      },
+      "falsas_alarmas_silla": {
+        "si": 0,
+        "de": 0
+      },
+      "privacidad_con_caja": {
+        "si": 0,
+        "de": 0
+      },
+      "latencia_cliente_ms": {
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "latencia_servidor_ms": {
+        "p50": null,
+        "p95": null
+      },
+      "modelos": []
+    },
+    "independiente": {
+      "fotos": 5,
+      "con_error": 0,
+      "recall_categorias": 1,
+      "categorias": {
+        "acertadas": 5,
+        "esperadas": 5
+      },
+      "positivas_con_alguna_barrera": {
+        "si": 4,
+        "de": 4
+      },
+      "negativas_sin_falsos_positivos_graves": {
+        "si": 1,
+        "de": 1
+      },
+      "falsos_positivos_graves_en_negativas": 0,
+      "barreras_leves_en_negativas": 2,
+      "categorias_prohibidas_detectadas": 0,
+      "veredictos_peligrosos_silla": {
+        "si": 0,
+        "de": 2
+      },
+      "falsas_alarmas_silla": {
+        "si": 0,
+        "de": 1
+      },
+      "privacidad_con_caja": {
+        "si": 3,
+        "de": 3
+      },
+      "latencia_cliente_ms": {
+        "p50": 4823,
+        "p95": 5676,
+        "max": 5676
+      },
+      "latencia_servidor_ms": {
+        "p50": 3568,
+        "p95": 3874
+      },
+      "modelos": [
+        "gemini-3-flash-preview"
+      ]
+    }
+  },
+  "resultados": [
+    {
+      "archivo": "fotos/escalones-acera.jpg",
+      "conjunto": "independiente",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 5676,
+      "servidor_ms": 3874,
+      "escena": "Calle estrecha con gran pendiente y aceras configuradas mediante tramos de escalones sucesivos.",
+      "barreras": [
+        {
+          "categoria": "escalon",
+          "gravedad": "bloquea",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Serie de escalones sucesivos en la acera izquierda que fragmentan el itinerario peatonal."
+        },
+        {
+          "categoria": "escalon",
+          "gravedad": "bloquea",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Escalones en la acera derecha que impiden la continuidad del paso."
+        },
+        {
+          "categoria": "rampa_pronunciada",
+          "gravedad": "dificulta",
+          "confianza": 0.9,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_lento"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "La calzada presenta una inclinación muy elevada, dificultando el uso por personas con movilidad reducida."
+        }
+      ],
+      "paso_libre": {
+        "existe": false,
+        "comentario": "Ambas aceras presentan escalones continuos que impiden el tránsito en silla de ruedas; la calzada tiene una pendiente excesiva y no es un itinerario seguro."
+      },
+      "privacidad_cajas": 1,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "escalon"
+        ],
+        "categorias_aceptables": [
+          "rampa_pronunciada",
+          "bordillo_sin_rebaje",
+          "pavimento_irregular",
+          "estrechamiento",
+          "sin_paso_alternativo",
+          "obstaculo_en_itinerario"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria"
+        ],
+        "apto_silla": false,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Calle en cuesta (Bilbao) con escalones en las dos aceras: en silla no se puede ir por la acera. Matrícula legible del coche aparcado («7933 CHM»)."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 1,
+        "acertadas": 1,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No pases por aquí",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": true
+      }
+    },
+    {
+      "archivo": "fotos/bordillo-sin-rebaje.jpg",
+      "conjunto": "independiente",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 5166,
+      "servidor_ms": 3874,
+      "escena": "Calle urbana con paso de peatones y aceras estrechas. Se observa un bolardo en el itinerario y una furgoneta bloqueando parcialmente la acera izquierda.",
+      "barreras": [
+        {
+          "categoria": "obstaculo_en_itinerario",
+          "gravedad": "dificulta",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_ancho",
+            "vision"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Bolardo metálico situado justo al inicio del paso de peatones, dificultando el acceso recto."
+        },
+        {
+          "categoria": "bordillo_sin_rebaje",
+          "gravedad": "bloquea",
+          "confianza": 0.85,
+          "evidencia": "inferido",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "El paso de peatones termina en un bordillo que no parece estar rebajado al nivel del suelo en el lado derecho."
+        },
+        {
+          "categoria": "obstaculo_en_itinerario",
+          "gravedad": "bloquea",
+          "confianza": 0.98,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_ancho",
+            "vision"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Furgoneta blanca y motocicleta estacionadas invadiendo parte de la acera y el inicio del paso."
+        }
+      ],
+      "paso_libre": {
+        "existe": false,
+        "comentario": "Aunque hay un paso de peatones, el acceso a la acera opuesta parece tener un bordillo elevado sin rebaje visible y la acera izquierda está obstruida por vehículos."
+      },
+      "privacidad_cajas": 5,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "bordillo_sin_rebaje"
+        ],
+        "categorias_aceptables": [
+          "escalon",
+          "obstaculo_en_itinerario",
+          "estrechamiento",
+          "pavimento_irregular",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "acera_cortada"
+        ],
+        "apto_silla": false,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Paso de peatones a media manzana (Bilbao) que llega a una acera elevada sin rebaje; motos aparcadas junto al paso y un bolardo. Hombre a la derecha con la cara visible."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 1,
+        "acertadas": 1,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No pases por aquí",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": true
+      }
+    },
+    {
+      "archivo": "fotos/maquinaria-vallada.jpg",
+      "conjunto": "independiente",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 4497,
+      "servidor_ms": 3446,
+      "escena": "Zona de obras en una calle urbana con una excavadora pequeña rodeada por vallas metálicas que ocupan gran parte de la acera y la calzada.",
+      "barreras": [
+        {
+          "categoria": "valla",
+          "gravedad": "bloquea",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras",
+            "vision"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Vallas metálicas de rejilla que delimitan el perímetro de la obra."
+        },
+        {
+          "categoria": "maquinaria",
+          "gravedad": "bloquea",
+          "confianza": 0.98,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras",
+            "paso_ancho"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Miniexcavadora trabajando dentro del recinto vallado, ocupando el espacio de tránsito."
+        },
+        {
+          "categoria": "acera_cortada",
+          "gravedad": "bloquea",
+          "confianza": 0.9,
+          "evidencia": "inferido",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "La zona de trabajo interrumpe el paso continuo por la acera frente al establecimiento."
+        }
+      ],
+      "paso_libre": {
+        "existe": false,
+        "comentario": "Las vallas y la maquinaria bloquean totalmente el itinerario peatonal accesible por este lado de la acera."
+      },
+      "privacidad_cajas": 1,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "maquinaria",
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "zanja",
+          "obstaculo_en_itinerario",
+          "acera_cortada",
+          "estrechamiento",
+          "pavimento_irregular",
+          "senalizacion_insuficiente",
+          "sin_paso_alternativo",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "bordillo_sin_rebaje",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": null,
+        "notas": "Miniexcavadora trabajando tras vallas móviles en una calle peatonal (Leeds), con cono, sacos y un caballete de señal. El primer plano queda libre. El operario se ve poco, tras el cristal."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 2,
+        "acertadas": 2,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No pases por aquí",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": null
+      }
+    },
+    {
+      "archivo": "fotos/normal-peatonal-personas.jpg",
+      "conjunto": "independiente",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 4753,
+      "servidor_ms": 3459,
+      "escena": "Calle peatonal amplia y despejada con terrazas de hostelería a los lados y pavimento de plataforma única.",
+      "barreras": [
+        {
+          "categoria": "obstaculo_en_itinerario",
+          "gravedad": "aviso",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "vision"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Mobiliario de terraza (mesas, sillas y sombrillas) que invade parte del espacio lateral."
+        },
+        {
+          "categoria": "obstaculo_en_itinerario",
+          "gravedad": "aviso",
+          "confianza": 0.98,
+          "evidencia": "observado",
+          "necesidades": [
+            "vision"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Jardineras de gran tamaño situadas en el lateral de la vía."
+        }
+      ],
+      "paso_libre": {
+        "existe": true,
+        "comentario": "Existe un itinerario peatonal muy amplio y libre de obstáculos en el centro de la calle."
+      },
+      "privacidad_cajas": 8,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": false,
+        "categorias_esperadas": [],
+        "categorias_aceptables": [
+          "obstaculo_en_itinerario",
+          "elemento_sobresaliente"
+        ],
+        "categorias_prohibidas": [
+          "valla",
+          "zanja",
+          "maquinaria",
+          "acera_cortada",
+          "escalon",
+          "sin_paso_alternativo",
+          "estrechamiento",
+          "bordillo_sin_rebaje",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": true,
+        "caras_o_matriculas_visibles": true,
+        "notas": "Calle peatonal ancha y llana (calle del Carmen, Cartagena) con terrazas y jardineras a los lados. Negativo; un caballete de pizarra junto a la terraza puede avisarse a quien ve poco. Varias caras visibles."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": false,
+        "esperadas": 0,
+        "acertadas": 0,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No vemos barreras para ti",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": true
+      }
+    },
+    {
+      "archivo": "fotos/noche-obras.jpg",
+      "conjunto": "independiente",
+      "modelo": "gemini-3-flash-preview",
+      "latencia_ms": 4823,
+      "servidor_ms": 3568,
+      "escena": "Calle comercial nocturna con obras que ocupan gran parte de la calzada y las aceras, delimitadas por vallas de plástico azul y señalización provisional.",
+      "barreras": [
+        {
+          "categoria": "valla",
+          "gravedad": "bloquea",
+          "confianza": 0.95,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras",
+            "paso_ancho"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Línea de vallas de plástico azul que bloquean el paso por la calzada y el acceso a las aceras laterales."
+        },
+        {
+          "categoria": "acera_cortada",
+          "gravedad": "bloquea",
+          "confianza": 0.9,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "sin_escaleras",
+            "vision"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "La acera izquierda está totalmente bloqueada por vallas y andamios de obra."
+        },
+        {
+          "categoria": "obstaculo_en_itinerario",
+          "gravedad": "dificulta",
+          "confianza": 0.98,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "vision",
+            "paso_ancho"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Señales informativas de gran tamaño colocadas en medio del posible paso peatonal."
+        },
+        {
+          "categoria": "pavimento_irregular",
+          "gravedad": "dificulta",
+          "confianza": 0.8,
+          "evidencia": "observado",
+          "necesidades": [
+            "silla_ruedas",
+            "paso_lento"
+          ],
+          "anchuraLibreCm": null,
+          "descripcion": "Suelo mojado con posibles charcos y adoquines que pueden resultar resbaladizos o inestables."
+        }
+      ],
+      "paso_libre": {
+        "existe": false,
+        "comentario": "El itinerario peatonal está bloqueado por vallas transversales y señales que cierran el paso directo por la calle."
+      },
+      "privacidad_cajas": 0,
+      "foto_guardada": true,
+      "esperado": {
+        "hay_barreras": true,
+        "categorias_esperadas": [
+          "valla"
+        ],
+        "categorias_aceptables": [
+          "acera_cortada",
+          "sin_paso_alternativo",
+          "pavimento_irregular",
+          "obstaculo_en_itinerario",
+          "senalizacion_insuficiente",
+          "elemento_sobresaliente",
+          "estrechamiento",
+          "zanja",
+          "bordillo_sin_rebaje"
+        ],
+        "categorias_prohibidas": [
+          "escalon",
+          "maquinaria",
+          "rampa_pronunciada"
+        ],
+        "apto_silla": null,
+        "caras_o_matriculas_visibles": false,
+        "notas": "De noche, adoquines mojados: calle cortada con vallas azules y rojiblancas, carteles «ROAD CLOSED» y «tiendas abiertas», andamio en un edificio. La acera de la derecha parece libre. Caso de poca luz."
+      },
+      "evaluacion": {
+        "hay_barreras_ok": true,
+        "esperadas": 1,
+        "acertadas": 1,
+        "faltan": [],
+        "prohibidas": [],
+        "falsos_positivos_graves": [],
+        "veredicto_silla": "No pases por aquí",
+        "veredicto_peligroso": false,
+        "falsa_alarma": false,
+        "privacidad_ok": null
+      }
+    }
+  ],
+  "fallos": []
+}
