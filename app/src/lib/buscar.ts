@@ -75,7 +75,7 @@ export async function buscarLugares(texto: string, cerca?: LonLat, senal?: Abort
   for (let i = 0; i < 8; i++) for (const l of listas) if (l[i]) features.push(l[i])
   const datos = { features }
   const vistos = new Set<string>()
-  return (datos.features ?? [])
+  const lugares: Lugar[] = (datos.features ?? [])
     .map((f: any) => ({
       nombre: f.properties.name || [f.properties.street, f.properties.housenumber].filter(Boolean).join(' ') || 'Lugar sin nombre',
       detalle: describir(f.properties),
@@ -87,6 +87,21 @@ export async function buscarLugares(texto: string, cerca?: LonLat, senal?: Abort
       vistos.add(clave)
       return true
     })
+  return ordenar(lugares, variantes(q), cerca ?? null)
+}
+
+const sinTildes = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+/**
+ * Primero los que se llaman como lo buscado (en castellano o valenciano), del más cercano al más lejano:
+ * «farmacia» da la de la esquina y «Mercado Central» da el mercado, no una academia «Central» más cerca.
+ */
+export function ordenar(lugares: Lugar[], buscados: string[], cerca: LonLat | null): Lugar[] {
+  const palabras = buscados.map((b) => sinTildes(b).split(/\s+/).filter((w) => w.length > 2 && !['del', 'dels', 'las', 'los', 'les'].includes(w)))
+  const coincide = (l: Lugar) => palabras.some((ws) => ws.length > 0 && ws.every((w) => sinTildes(l.nombre).includes(w)))
+  const d = (l: Lugar) => (cerca ? Math.hypot((l.posicion[0] - cerca[0]) * Math.cos((cerca[1] * Math.PI) / 180), l.posicion[1] - cerca[1]) : 0)
+  const buenos = lugares.filter(coincide).sort((a, b) => d(a) - d(b))
+  return [...buenos, ...lugares.filter((l) => !coincide(l))]
 }
 
 /** Nombre de la calle en una posición (para «estás en…»). */

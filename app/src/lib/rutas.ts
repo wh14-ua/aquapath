@@ -234,23 +234,43 @@ export interface ResultadoRutas {
   evitados: Obstaculo[]
 }
 
-/** Calcula rutas reales. Primero evita todo lo que afecta a la persona; si no hay camino, solo lo que bloquea. */
+/** Metros alrededor de la salida y la llegada en los que un obstáculo puede anular el tramo donde está la persona. */
+const JUNTO_A_EXTREMO_M = 50
+
+/**
+ * Calcula rutas reales. Primero evita todo lo que afecta a la persona; si no hay camino, solo lo que bloquea.
+ * Valhalla excluye calles enteras: un obstáculo junto a la persona (que suele avisar desde allí) puede dejarla
+ * «encerrada». Último intento: sin excluir lo que está junto a la salida o la llegada, y se descarta cualquier
+ * ruta que pase por ello. Nunca se devuelve una ruta que atraviese un obstáculo que bloquea.
+ */
 export async function calcularRutas(origen: LonLat, destino: LonLat, perfil: Perfil, datos: DatosRuta, senal?: AbortSignal): Promise<ResultadoRutas> {
   const obras = datos.obras.filter((o) => o.estado === 'activa').map((o) => anilloObra(o, margenRuidoM(perfil)))
+  const junto = (o: Obstaculo) => distanciaALineaM(o.posicion, [origen, origen]) < JUNTO_A_EXTREMO_M || distanciaALineaM(o.posicion, [destino, destino]) < JUNTO_A_EXTREMO_M
+  const intentos = [
+    { estricto: true, cerca: true },
+    { estricto: false, cerca: true },
+    { estricto: false, cerca: false },
+  ]
   let relajada = false
-  for (const estricto of [true, false]) {
-    const evitados = aEvitar(datos.obstaculos, perfil, estricto)
+  for (const { estricto, cerca } of intentos) {
+    const todos = aEvitar(datos.obstaculos, perfil, estricto)
+    const evitados = cerca ? todos : todos.filter((o) => !junto(o))
+    const vigilar = cerca ? [] : todos.filter(junto)
+    if (!cerca && !vigilar.length) break
     const exclusiones = [...obras, ...evitados.map((o) => anillo(o))]
     try {
       const d = await pedirValhalla(peticion(origen, destino, perfil, exclusiones), senal)
       const viajes = [d.trip, ...(d.alternates ?? []).map((a: any) => a.trip)].filter(Boolean)
       let rutas = viajes.map((t: any, i: number) => aRuta(t, `r${i}`))
-      rutas = rutas.map((r) => ({ ...r, tramos: clasificar(r, datos), avisos: avisosDe(r, datos, perfil, evitados) }))
+      // Lo que no se ha podido excluir no se puede atravesar: esas rutas se descartan.
+      rutas = rutas.filter((r) => vigilar.every((o) => distanciaALineaM(o.posicion, r.geometria) > o.radioM + 2))
+      if (!rutas.length) throw new ErrorDeRuta('sin_ruta', 'Todas las rutas pasan por un obstáculo junto a la salida o la llegada')
+      rutas = rutas.map((r) => ({ ...r, tramos: clasificar(r, datos), avisos: avisosDe(r, datos, perfil, [...evitados, ...vigilar]) }))
       if (tiene(perfil, 'distancia_corta')) rutas.sort((a, b) => a.distanciaM - b.distanciaM)
-      return { rutas, relajada, evitados }
+      return { rutas, relajada, evitados: [...evitados, ...vigilar] }
     } catch (e) {
-      if (e instanceof ErrorDeRuta && e.tipo === 'sin_ruta' && estricto) {
-        relajada = true
+      if (e instanceof ErrorDeRuta && e.tipo === 'sin_ruta') {
+        relajada = relajada || estricto
         continue
       }
       if (e instanceof TypeError) throw new ErrorDeRuta('sin_conexion', 'Sin conexión con el servicio de rutas')
@@ -258,6 +278,11 @@ export async function calcularRutas(origen: LonLat, destino: LonLat, perfil: Per
     }
   }
   throw new ErrorDeRuta('sin_ruta', 'No hay ruta')
+}
+
+/** Obstáculos confirmados que bloquean y están junto a un punto: para explicar por qué no hay ruta. */
+export function bloqueosJunto(p: LonLat, datos: DatosRuta, perfil: Perfil): Obstaculo[] {
+  return aEvitar(datos.obstaculos, perfil, false).filter((o) => distanciaALineaM(o.posicion, [p, p]) < JUNTO_A_EXTREMO_M)
 }
 
 export function duracionHablada(s: number): string {

@@ -162,3 +162,46 @@ describe('búsqueda bilingüe', () => {
     expect(variantes('farmacia')).toEqual(['farmacia'])
   })
 })
+
+describe('obstáculo junto a la persona', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const viaje = (shape: string, m: number) => ({ summary: { length: m / 1000, time: 120 }, legs: [{ shape, maneuvers: [{ type: 1, instruction: 'Camine', length: m / 1000, time: 120, begin_shape_index: 0 }] }] })
+  it('si solo hay ruta sin excluirlo, se acepta únicamente si no pasa por él', async () => {
+    // La ruta (decodificada) va de (-120.2, 38.5) a (-120.95, 40.7): el obstáculo está lejos de ella pero junto a la salida.
+    let n = 0
+    vi.stubGlobal('fetch', async () => {
+      n++
+      if (n < 3) return new Response(JSON.stringify({ error_code: 442, error: 'No path could be found' }), { status: 400 })
+      return new Response(JSON.stringify({ trip: viaje('_izlhA~rlgdF_{geC~ywl@', 300) }))
+    })
+    const origen: [number, number] = [-120.2, 38.5]
+    const zanja = obstaculo({ id: 'z', categoria: 'zanja', necesidades: [], posicion: [-120.2003, 38.4998], radioM: 4 })
+    const r = await calcularRutas(origen, [-120.95, 40.7], perfil([]), { obstaculos: [zanja], obras: [] })
+    expect(n).toBe(3)
+    expect(r.rutas).toHaveLength(1)
+  })
+  it('nunca devuelve una ruta que atraviesa el obstáculo que no se pudo excluir', async () => {
+    let n = 0
+    vi.stubGlobal('fetch', async () => {
+      n++
+      if (n < 3) return new Response(JSON.stringify({ error_code: 442, error: 'No path could be found' }), { status: 400 })
+      return new Response(JSON.stringify({ trip: viaje('_izlhA~rlgdF_{geC~ywl@', 300) }))
+    })
+    const enElCamino = obstaculo({ id: 'z', categoria: 'zanja', necesidades: [], posicion: [-120.2, 38.5], radioM: 4 })
+    await expect(calcularRutas([-120.2001, 38.5001], [-120.95, 40.7], perfil([]), { obstaculos: [enElCamino], obras: [] })).rejects.toBeInstanceOf(ErrorDeRuta)
+  })
+})
+
+describe('orden de los resultados de búsqueda', () => {
+  const l = (nombre: string, lon: number) => ({ nombre, detalle: '', posicion: [lon, 38.34] as [number, number] })
+  it('«farmacia»: primero la más cercana', async () => {
+    const { ordenar, variantes } = await import('../src/lib/buscar')
+    const r = ordenar([l('Farmacia Lejos', -0.45), l('Farmacia Cerca', -0.4905)], variantes('farmacia'), [-0.49, 38.34])
+    expect(r[0].nombre).toBe('Farmacia Cerca')
+  })
+  it('«Mercado Central»: el mercado antes que una academia «Central» más cercana', async () => {
+    const { ordenar, variantes } = await import('../src/lib/buscar')
+    const r = ordenar([l('Central Park Idiomas', -0.4901), l("Mercat Central d'Alacant", -0.486)], variantes('Mercado Central'), [-0.49, 38.34])
+    expect(r[0].nombre).toBe("Mercat Central d'Alacant")
+  })
+})

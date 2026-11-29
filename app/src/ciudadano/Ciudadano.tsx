@@ -10,7 +10,7 @@ import { callar, decir, escuchar, hayEscucha, vibrar } from '../lib/dispositivo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoEstado, textoGravedad } from '../lib/obstaculos'
 import { resumenPerfil, tiene } from '../lib/perfil'
-import { calcularRutas, distanciaCorta, distanciaHablada, duracionHablada, ErrorDeRuta, resumenEvidencia, type ResultadoRutas } from '../lib/rutas'
+import { bloqueosJunto, calcularRutas, distanciaCorta, distanciaHablada, duracionHablada, ErrorDeRuta, resumenEvidencia, type ResultadoRutas } from '../lib/rutas'
 import type { LonLat, Lugar, Perfil, Ruta } from '../lib/tipos'
 import { Avisar } from './Avisar'
 
@@ -117,9 +117,10 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       return { r }
     } catch (e) {
       const tipo = e instanceof ErrorDeRuta ? e.tipo : 'servicio'
+      const cerca = tipo === 'sin_ruta' ? [...bloqueosJunto(desde, datos, perfil), ...bloqueosJunto(lugar.posicion, datos, perfil)] : []
       const error =
         tipo === 'sin_ruta'
-          ? 'No encontramos un camino que puedas hacer evitando las obras y obstáculos confirmados.'
+          ? `No encontramos un camino que puedas hacer evitando las obras y obstáculos confirmados.${cerca.length ? ` Lo que corta el paso: ${[...new Set(cerca.map((o) => NOMBRE_CATEGORIA[o.categoria].toLowerCase()))].join(', ')}, a menos de 50 metros.` : ''} Pide ayuda al personal de la obra o elige otro destino.`
           : tipo === 'sin_conexion'
             ? 'Sin conexión con el servicio de rutas. Revisa los datos móviles.'
             : 'El servicio de rutas no responde ahora mismo. Inténtalo en un momento.'
