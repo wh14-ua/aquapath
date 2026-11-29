@@ -15,6 +15,7 @@ import { resumenPerfil, tiene } from '../lib/perfil'
 import {
   actualizarAvisos,
   bloqueosJunto,
+  calcularAlDia,
   calcularRutas,
   distanciaCorta,
   distanciaHablada,
@@ -99,7 +100,9 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const conocidos = useRef<Set<string>>(new Set())
   /** La ruta mostrada se calculó sin obras ni obstáculos (aún no habían llegado o no se pudieron cargar). */
   const [sinDatos, setSinDatos] = useState(false)
-  const [esperandoDatos, setEsperandoDatos] = useState(false)
+  /** Se calculó sin esperar a cambios ya anunciados por el tiempo real (la recarga tardaba demasiado). */
+  const [cambiosPendientes, setCambiosPendientes] = useState(false)
+  const [esperandoDatos, setEsperandoDatos] = useState<'carga' | 'cambios' | null>(null)
   const saltarEspera = useRef(false)
   const [avisoGps, setAvisoGps] = useState<string | null>(null)
   const vigiaGps = useRef(VIGIA_GPS_INICIAL)
@@ -154,7 +157,8 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   // La ruta mostrada (o la que se está siguiendo) frente a lo que llega: primera carga, tiempo real o sondeo cada 60 s.
   // Si algo nuevo la corta y afecta a la persona, se avisa (pantalla, voz y vibración) y se busca otro camino.
   useEffect(() => {
-    if ((estado !== 'ruta' && estado !== 'navegando') || !resultado || !destino || calculando || datos.cargando) return
+    // Con una recarga anunciada en curso se espera a que llegue: revisar con lo de antes no sirve.
+    if ((estado !== 'ruta' && estado !== 'navegando') || !resultado || !destino || calculando || datos.cargando || datos.actualizando) return
     if (datos.error && datos.guardadosDe == null) return
     const navegandoAhora = estado === 'navegando'
     const r = resultado.rutas[elegida] ?? resultado.rutas[0]
@@ -162,10 +166,11 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     const d = { obras: datos.obras, obstaculos: datos.obstaculos }
     const restos = navegandoAhora ? [r.geometria.slice(Math.max(0, r.pasos[pasoActual]?.indiceInicio ?? 0))] : resultado.rutas.map((x) => x.geometria)
     const revisiones = restos.map((g) => revisarRuta(g, conocidos.current, d, perfil))
-    if (!revisiones.some((x) => x.cambia) && !sinDatos) return
+    if (!revisiones.some((x) => x.cambia) && !sinDatos && !cambiosPendientes) return
     conocidos.current = huellaDatos(d)
-    const eraSinDatos = sinDatos
+    const eraSinDatos = sinDatos || cambiosPendientes
     setSinDatos(false)
+    setCambiosPendientes(false)
     const conObras = revisiones.filter((x) => x.corta.obras.length)
     const corta = {
       obras: unicos<Obra>(revisiones.flatMap((x) => x.corta.obras)),
@@ -194,10 +199,10 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       void vibrar('aviso')
       if (perfil.voz) void decir(texto)
     } else if (eraSinDatos && !datos.error) {
-      setMensaje({ texto: 'Ya tenemos las obras y los obstáculos: tu ruta no cambia.', tipo: 'info' })
-      if (perfil.voz) void decir('Ya tenemos las obras y los obstáculos. Tu ruta no cambia.')
+      setMensaje({ texto: 'Ya tenemos las obras y los obstáculos al día: tu ruta no cambia.', tipo: 'info' })
+      if (perfil.voz) void decir('Ya tenemos las obras y los obstáculos al día. Tu ruta no cambia.')
     } else if (reciente) setMensaje({ texto: `${NOVEDAD}: no cambia tu ruta.`, tipo: 'info' })
-  }, [datos.obras, datos.obstaculos, datos.cargando, estado, resultado, calculando])
+  }, [datos.obras, datos.obstaculos, datos.cargando, datos.actualizando, estado, resultado, calculando])
 
   // Precisión del GPS durante la navegación: un aviso cuando empeora y otro cuando se recupera, nunca en bucle.
   useEffect(() => {
@@ -264,32 +269,35 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     if (!desde) {
       const error = 'Necesitamos tu punto de salida. Activa la ubicación o toca en el mapa desde dónde sales.'
       setCalculando(false) // un cálculo anterior que siga en marcha ya no lo hará
-      setEsperandoDatos(false)
+      setEsperandoDatos(null)
       setErrorRuta(error)
       return { error }
     }
     setCalculando(true)
     try {
-      // Red lenta: sin las obras y obstáculos la ruta podría cruzarlas. Se esperan un poco antes de calcular sin ellos.
-      if (datosRef.current.cargando) {
-        saltarEspera.current = false
-        setEsperandoDatos(true)
-        const limite = Date.now() + ESPERA_DATOS_MS
-        while (datosRef.current.cargando && Date.now() < limite && !saltarEspera.current && vigente()) await pausa(200)
-        if (vigente()) setEsperandoDatos(false)
-      }
-      if (!vigente()) return { error: CANCELADO }
-      const d = datosRef.current
-      const r = await calcularRutas(desde, lugar.posicion, perfil, { obstaculos: d.obstaculos, obras: d.obras })
-      if (!vigente()) return { error: CANCELADO }
-      const faltan = d.cargando || (Boolean(d.error) && d.guardadosDe == null)
+      // Red lenta o cambios recién anunciados: la ruta se calcula con los datos al día (D-12, D-22). Se esperan un poco;
+      // si no llegan, se calcula con lo que hay y se dice. Nunca se muestra una ruta hecha con datos ya viejos.
+      saltarEspera.current = false
+      const al = await calcularAlDia({
+        leer: () => datosRef.current,
+        calcular: (d) => calcularRutas(desde, lugar.posicion, perfil, d),
+        perfil,
+        limiteMs: ESPERA_DATOS_MS,
+        sigue: vigente,
+        saltar: () => saltarEspera.current,
+        alEsperar: (m) => vigente() && setEsperandoDatos(m),
+      })
+      if (!al || !vigente()) return { error: CANCELADO }
+      const { r, datos: d, pendiente } = al
+      const faltan = pendiente === 'carga' || (Boolean(datosRef.current.error) && datosRef.current.guardadosDe == null)
       conocidos.current = huellaDatos(d)
       setSinDatos(faltan)
+      setCambiosPendientes(!faltan && pendiente === 'cambios')
       setResultado(r)
       setElegida(0)
       const primera = r.rutas[0]
       if (hablar && perfil.voz && primera) {
-        const texto = `${duracionHablada(primera.duracionS)} hasta ${lugar.nombre}, ${distanciaHablada(primera.distanciaM)}.${r.relajada ? ' No hemos podido evitar todo lo que te dificulta.' : ''}${r.ruido ? ' No hay forma de evitar el ruido de la obra.' : ''}${faltan ? ' Atención: esta ruta no tiene en cuenta las obras ni los obstáculos.' : ''}`
+        const texto = `${duracionHablada(primera.duracionS)} hasta ${lugar.nombre}, ${distanciaHablada(primera.distanciaM)}.${r.relajada ? ' No hemos podido evitar todo lo que te dificulta.' : ''}${r.ruido ? ' No hay forma de evitar el ruido de la obra.' : ''}${faltan ? ' Atención: esta ruta no tiene en cuenta las obras ni los obstáculos.' : pendiente === 'cambios' ? ' Atención: hay cambios recientes que esta ruta aún no tiene en cuenta.' : ''}`
         void (tras ? decirTras(texto) : decir(texto))
       }
       return { r }
@@ -311,7 +319,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     } finally {
       if (vigente()) {
         setCalculando(false)
-        setEsperandoDatos(false)
+        setEsperandoDatos(null)
       }
     }
   }
@@ -508,8 +516,9 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     void callar()
     turno.current++ // lo que se esté calculando ya no se muestra
     setCalculando(false)
-    setEsperandoDatos(false)
+    setEsperandoDatos(null)
     setSinDatos(false)
+    setCambiosPendientes(false)
     setEstado('inicio')
     setResultado(null)
     setDestino(null)
@@ -644,7 +653,8 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       )}
 
       <div className="botones-mapa" style={{ bottom: hojaPlegada ? 'calc(26vh + 12px)' : 'calc(50vh + 12px)' }}>
-        {gps.posicion && (
+        {/* Al navegar el mapa ya sigue a la persona: el botón sobra y deja sitio a la instrucción con letra grande. */}
+        {gps.posicion && estado !== 'navegando' && (
           <button className="redondo" aria-label="Centrar en mi ubicación" onClick={() => setCentrarEn({ punto: gps.posicion!.punto, zoom: 17.5, clave: Date.now() })}>
             <IconoUbicacion />
           </button>
@@ -761,7 +771,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
             </div>
             {esperandoDatos ? (
               <div role="status">
-                <p>Cargando obras y obstáculos para que la ruta los evite…</p>
+                <p>{esperandoDatos === 'cambios' ? 'Hay cambios recientes en obras u obstáculos: los esperamos para que la ruta los tenga en cuenta…' : 'Cargando obras y obstáculos para que la ruta los evite…'}</p>
                 <button className="boton ancho" onClick={() => (saltarEspera.current = true)}>
                   Calcular sin esperar
                 </button>
@@ -785,6 +795,11 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 {datos.guardadosDe
                   ? `Sin conexión con AquaPath: la ruta usa las obras y obstáculos conocidos hace ${Math.max(1, Math.round((Date.now() - datos.guardadosDe) / 60000))} min. Puede haber cambios: ve con cuidado.`
                   : 'No se han podido cargar las obras ni los obstáculos: esta ruta NO los tiene en cuenta. Ve con mucho cuidado o espera a tener conexión.'}
+              </p>
+            )}
+            {resultado && !datos.error && cambiosPendientes && (
+              <p className="alerta" role="alert">
+                Hay cambios recientes en obras u obstáculos que esta ruta aún NO tiene en cuenta. Ve con cuidado. La revisamos en cuanto lleguen.
               </p>
             )}
             {resultado && !datos.error && sinDatos && (
@@ -875,6 +890,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 {datos.error ? 'No se han podido cargar las obras ni los obstáculos: esta ruta NO los tiene en cuenta.' : 'Aún no han llegado las obras ni los obstáculos: esta ruta NO los tiene en cuenta.'}
               </p>
             )}
+            {cambiosPendientes && !sinDatos && <p className="alerta">Hay cambios recientes en obras u obstáculos que esta ruta aún NO tiene en cuenta.</p>}
             <div className="fila" style={{ marginTop: '0.6rem' }}>
               <button className="boton" onClick={() => void decir(tiene(perfil, 'lectura_facil') ? paso.facil : paso.instruccion)}>
                 <IconoAltavoz /> Repetir

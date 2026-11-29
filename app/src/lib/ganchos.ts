@@ -17,6 +17,8 @@ export interface Datos {
   novedad: string | null
   /** Sin servidor: momento de los últimos datos guardados que se están usando (null si no hay). */
   guardadosDe: number | null
+  /** El tiempo real ha anunciado un cambio que aún no ha llegado: los datos de ahora ya se sabe que están viejos. */
+  actualizando: boolean
   recargar: () => void
 }
 
@@ -30,6 +32,13 @@ export function useDatos(incluirResueltos = false): Datos {
   const [novedad, setNovedad] = useState<string | null>(null)
   const [guardadosDe, setGuardadosDe] = useState<number | null>(null)
   const pendiente = useRef<number | null>(null)
+  // Cambios anunciados por el tiempo real y hasta cuál están ya en los datos: una recarga que empieza después de un
+  // anuncio lo incluye. Mientras falte alguno, «actualizando» (una ruta no debe calcularse con lo de antes).
+  const anunciados = useRef(0)
+  const incluidos = useRef(0)
+  const pedidas = useRef(0)
+  const aplicada = useRef(0)
+  const [actualizando, setActualizando] = useState(false)
 
   const recargar = useCallback(async () => {
     if (!hayNube()) {
@@ -37,8 +46,13 @@ export function useDatos(incluirResueltos = false): Datos {
       setError('Esta versión no tiene servidor configurado.')
       return
     }
+    const hasta = anunciados.current
+    const esta = ++pedidas.current
     try {
       const [a, b] = await Promise.all([leerObras(), leerObstaculos(incluirResueltos)])
+      // Una recarga que empezó antes y llega tarde no pisa datos más nuevos.
+      if (esta < aplicada.current) return
+      aplicada.current = esta
       setObras(a)
       setObstaculos(b)
       setError(null)
@@ -50,6 +64,7 @@ export function useDatos(incluirResueltos = false): Datos {
         // sin almacenamiento
       }
     } catch {
+      if (esta < aplicada.current) return // ya hay datos más nuevos que este fallo
       // Sin servidor: se usan las últimas obras y obstáculos conocidos, y se dice de cuándo son.
       try {
         const c = JSON.parse(localStorage.getItem(CACHE) ?? 'null')
@@ -64,12 +79,17 @@ export function useDatos(incluirResueltos = false): Datos {
       setError('No se pueden cargar los datos. Revisa la conexión.')
     } finally {
       setCargando(false)
+      // Si falla, también se da por resuelto: el error ya lo dice (y se usan los datos guardados).
+      incluidos.current = Math.max(incluidos.current, hasta)
+      setActualizando(incluidos.current < anunciados.current)
     }
   }, [incluirResueltos])
 
   useEffect(() => {
     void recargar()
     const quitar = alCambiar((tabla) => {
+      anunciados.current++
+      setActualizando(true)
       setNovedad(tabla)
       // Agrupa ráfagas de cambios en una sola recarga.
       if (pendiente.current) window.clearTimeout(pendiente.current)
@@ -100,7 +120,7 @@ export function useDatos(incluirResueltos = false): Datos {
     return () => window.clearTimeout(t)
   }, [novedad])
 
-  return { obras, obstaculos, cargando, error, recibido, novedad, guardadosDe, recargar: () => void recargar() }
+  return { obras, obstaculos, cargando, error, recibido, novedad, guardadosDe, actualizando, recargar: () => void recargar() }
 }
 
 const CLAVE_PERFIL = 'aquapath.perfil'
