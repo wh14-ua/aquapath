@@ -176,6 +176,8 @@ interface OpcionesModelo {
   /** Primero este y después los de MODELOS y la reserva. */
   preferido?: string | null
   nivel?: string | null
+  /** Resolución con la que el modelo ve la imagen (MEDIUM en el escáner: más rápido y barato). */
+  resolucion?: string | null
 }
 
 async function preguntarGemini(clave: string, imagenB64: string, contexto: string, op: OpcionesModelo = {}) {
@@ -199,7 +201,7 @@ async function preguntarGemini(clave: string, imagenB64: string, contexto: strin
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SISTEMA }] },
           contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: imagenB64 } }, { text: contexto }] }],
-          generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA, temperature: 0.2, maxOutputTokens: 4096, thinkingConfig: pensamiento(modelo, nivel) },
+          generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA, temperature: 0.2, maxOutputTokens: 4096, thinkingConfig: pensamiento(modelo, nivel), ...(op.resolucion ? { mediaResolution: op.resolucion } : {}) },
         }),
         signal: AbortSignal.timeout(plazo),
       })
@@ -320,6 +322,52 @@ async function analizar(req: Request, cuerpo: any) {
 }
 
 /**
+ * Escáner en directo: un fotograma clave cada pocos segundos. Límite propio (no gasta el de las fotos de la ciudadanía),
+ * razonamiento bajo y resolución media para ir más rápido y barato. El fotograma solo se guarda, difuminado, si tiene
+ * barreras que sirvan de evidencia; si no, no queda ni registro.
+ */
+async function escanear(req: Request, cuerpo: any) {
+  const db = admin()
+  const ip = ipDe(req)
+  const imagen = String(cuerpo?.imagen ?? '').replace(/^data:image\/\w+;base64,/, '')
+  if (!imagen || imagen.length > 1_400_000) throw new Fallo(400, 'Falta el fotograma o pesa demasiado (máximo 1 MB).')
+  const lat = num(cuerpo?.lat, -90, 90)
+  const lon = num(cuerpo?.lon, -180, 180)
+  const [porIp, porDia] = await Promise.all([ajuste(db, 'limite_escaneo_ip_hora'), ajuste(db, 'limite_escaneo_dia')])
+  await limitar(db, ip, 'escanear', Number(porIp) || 600, '1 hour')
+  await limitar(db, 'global', 'escanear', Number(porDia) || 2000, '1 day')
+  const clave = await claveGemini(db)
+  const contexto = [
+    lat != null && lon != null ? `Ubicación aproximada: ${lat.toFixed(5)}, ${lon.toFixed(5)} (Alicante).` : 'Sin ubicación.',
+    cuerpo?.rumbo != null ? `La cámara mira hacia ${Math.round(Number(cuerpo.rumbo))}° (0 = norte).` : '',
+    'Fotograma de un escaneo en directo de una obra: la cámara se mueve. Informa solo de barreras claras y visibles.',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const preferido = (await ajuste(db, 'modelo_escaneo')) ?? (await ajuste(db, 'modelo_ia'))
+  const analisis = await preguntarGemini(clave, imagen, contexto, { preferido, nivel: 'bajo', resolucion: 'MEDIA_RESOLUTION_MEDIUM' })
+  if (!analisis.barreras.length) return { inspeccionId: null, fotoPath: null, fotoUrl: null, analisis }
+  const { data: insp, error } = await db
+    .from('inspecciones')
+    .insert({ estado: 'lista', resultado: analisis, posicion: lat != null && lon != null ? `SRID=4326;POINT(${lon} ${lat})` : null, rumbo: num(cuerpo?.rumbo, 0, 360), obra_id: cuerpo?.obraId ?? null, modelo: analisis.modelo, duracion_ms: analisis.duracionMs })
+    .select('id')
+    .single()
+  if (error) throw new Fallo(500, 'No se pudo registrar el fotograma.')
+  let fotoPath: string | null = null
+  try {
+    const limpia = await difuminar(b64aBytes(imagen), analisis.privacidad as any)
+    fotoPath = `inspecciones/${insp.id}.jpg`
+    const { error: e2 } = await db.storage.from('evidencias').upload(fotoPath, limpia, { contentType: 'image/jpeg', upsert: true })
+    if (e2) fotoPath = null
+  } catch {
+    fotoPath = null // sin difuminado no se guarda la foto
+  }
+  if (fotoPath) await db.from('inspecciones').update({ foto_path: fotoPath }).eq('id', insp.id)
+  const fotoUrl = fotoPath ? db.storage.from('evidencias').getPublicUrl(fotoPath).data.publicUrl : null
+  return { inspeccionId: insp.id, fotoPath, fotoUrl, analisis }
+}
+
+/**
  * ¿Lleva un código de gestión válido? Mismas reglas que la función «control»: 8 códigos fallidos en 15 min
  * bloquean la IP (entonces ni se comprueba). Un código incorrecto no impide el aviso: se guarda como ciudadano.
  */
@@ -426,6 +474,8 @@ Deno.serve(async (req) => {
     switch (cuerpo?.accion) {
       case 'analizar':
         return json(await analizar(req, cuerpo))
+      case 'escanear':
+        return json(await escanear(req, cuerpo))
       case 'reportar':
         return json(await reportar(req, cuerpo), 201)
       case 'modelos':

@@ -245,10 +245,12 @@ export function EnDirecto() {
             marcar({ sync: 'enviado', backendId: 'en_cola' })
             avisar(`${NOMBRE_CATEGORIA[h.categoria]}: guardado en el móvil; se enviará al volver la conexión.`)
           } else {
+            const reutilizados = new Set(r.reutilizados ?? [])
             marcar({ sync: 'enviado', backendId: r.ids[0] ?? 'enviado' })
             est.current.enPanel++
-            est.current.idsPanel.push(...r.ids)
-            avisar(`${NOMBRE_CATEGORIA[h.categoria]} enviado al panel.`)
+            // Solo los creados ahora: si el servidor lo juntó con uno que ya había, ese no es de esta sesión.
+            est.current.idsPanel.push(...r.ids.filter((id) => !reutilizados.has(id)))
+            avisar(reutilizados.size ? `${NOMBRE_CATEGORIA[h.categoria]}: ya estaba en el panel; se ha anotado que se ha vuelto a ver.` : `${NOMBRE_CATEGORIA[h.categoria]} enviado al panel.`)
           }
         } catch {
           marcar({ sync: 'error' })
