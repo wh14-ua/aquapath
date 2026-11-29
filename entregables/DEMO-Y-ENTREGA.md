@@ -11,6 +11,8 @@ Entrega online: **lunes 30/11 a las 13:00**. Pitch: martes 1/12, 10:00, Parque C
 
 Funciona con datos móviles: mapas (OpenFreeMap), rutas (Valhalla/OpenStreetMap), IA (Gemini en Supabase) y datos compartidos (Supabase, París) están en internet; el portátil no hace falta.
 
+**Riesgo principal de la demo: la cuota de la IA.** Con el nivel gratuito de Gemini, el 29/11 se agotó la cuota diaria tras unas 60 fotos y el modelo de reserva estuvo saturado. La cuota se reinicia a las 9:00 (hora de España). Para no depender de ello: activa la facturación de la clave en https://aistudio.google.com/apikey («Set up billing»; ≈0,3 céntimos por foto, menos de 0,50 € la demo). Si la IA falla en directo, la app lo dice y ofrece «Volver a intentarlo», «Hacer otra foto» y «Avisar sin foto».
+
 **Panel de gestión**: en la app, abajo del todo, «¿Trabajas en la obra? → Panel de gestión», o en el portátil: `cd app && npm run build && npm run preview` y abrir `http://localhost:4173/#/control`. El **código de gestión** está en `app/.env.local` (línea `AQUAPATH_CODIGO_GESTION`); no lo compartas en el vídeo.
 
 ## 2. Dónde grabar
@@ -41,6 +43,7 @@ Antes de grabar: llega sobre las 8:30, comprueba que las vallas están, graba de
 | 1:55 | Panel | Obra → «Qué cambiar en esta obra» | Actuaciones ordenadas por prioridad y a quién afecta |
 | 2:10 | Panel en la acera alternativa | «Registrar itinerario comprobado» tocando el recorrido que has recorrido | Ese tramo pasa a verde: comprobado en persona (48 h) |
 | 2:20 | Móvil | Perfil → «Veo poco o nada» y «Prefiero instrucciones sencillas» | Voz y lectura fácil: «Gira a la derecha. Luego sigue unos 50 metros.» |
+| 2:30 | Panel | «Cortes de agua programados» (servicio público de Aguas de Alicante) | Dónde habrá cuadrilla hoy: anticipar la próxima barrera |
 
 Cierre (voz en off): «Datos reales, IA que detecta, personas que confirman y rutas que se recalculan. Lo que no está comprobado, AquaPath lo dice.»
 
@@ -64,7 +67,9 @@ Registro por persona: necesidades, tiempos, errores, ayudas, citas. Con lector d
 
 **Operativo, pendiente de validación física**: GPS en la calle (precisión entre aceras), voz (TTS) y reconocimiento de voz en un móvil real, TalkBack, uso con personas, el APK en un móvil físico.
 
-**Experimental**: reconstrucción 3D (ver `experimentos/3d/INFORME.md`), estimación de anchuras por la IA (solo orientativa; la medida que cuenta es la de cinta).
+**Experimental**: vista 2.5D en Scan (profundidad relativa con Depth Anything V2 calculada en el propio móvil, sin medidas); vídeo en Scan (fotogramas extraídos en el móvil y analizados uno a uno); reconstrucción 3D en CPU con COLMAP + OpenMVS sobre un vídeo real de obra (40/40 imágenes registradas, error 0,48 px, ≈10 min, **sin escala métrica**: ver `experimentos/3d/INFORME.md`; para grabar mañana un vídeo y reconstruirlo: `experimentos/3d/reconstruir.sh video.mp4`); estimación de anchuras por la IA (solo orientativa; la medida que cuenta es la de cinta).
+
+**Fuente externa real**: cortes de agua programados de Aguas de Alicante (su servicio ArcGIS público, no es una integración oficial) en el mapa, en «Cerca de ti» y en el panel.
 
 **No implementado**: NaviLens oficial, integración con los sistemas de Aguas o del Ayuntamiento (las obras se registran a mano o desde el listado público), mapas sin conexión, iOS.
 
@@ -80,3 +85,38 @@ IA: `gemini-3-flash-preview` a 0,50 $/M tokens de entrada y 3 $/M de salida ([pr
 | 100.000 | 2.200 $ | ≈ 600 $ | ≈ 300 € + mapas ≈ 100 € | **≈ 3.200 €/mes (0,03 €/usuario)** |
 
 Una inspección de obra con Scan (≈20 fotos, análisis minucioso) ≈ 0,12 $. El servidor público de Valhalla no es para producción: con más de unos cientos de usuarios hay que montar uno propio.
+
+## 7. Pitch (4 minutos)
+
+1. **El problema (30 s)**: una acera vallada en Reyes Católicos. Quien va en silla de ruedas, ve poco o no oye se entera cuando ya está delante. Y Aguas de Alicante se entera tarde de lo que su obra provoca.
+2. **Qué hace AquaPath (60 s)**: el vídeo de la demo. Foto → IA → veredicto para tus necesidades → aviso que llega al panel en un segundo → el personal lo confirma con cinta métrica → las rutas de todo el mundo lo evitan al momento.
+3. **Por qué es distinto (45 s)**: (a) cada tramo dice su evidencia: comprobado en persona, solo mapa o avisos sin confirmar; nunca promete accesibilidad que nadie ha comprobado; (b) la IA detecta y propone qué cambiar en la obra; decide una persona; (c) la herramienta es también de Aguas: «Qué cambiar en esta obra», cambios entre inspecciones y sus propios cortes de agua programados para anticipar la próxima barrera.
+4. **Accesibilidad para todos (30 s)**: perfiles por necesidades combinables, voz, vibración, lectura fácil con pictogramas, contraste alto, texto grande; sin depender del mapa ni de un solo canal.
+5. **Viabilidad (30 s)**: tecnologías abiertas (OpenStreetMap, Valhalla, MapLibre, Supabase); ≈0,3 céntimos por foto; ≈90 €/mes para 1.000 usuarios. APK ya instalable; misma base para web e iOS.
+6. **Qué falta y cómo lo haríamos (30 s)**: pruebas con personas y con el personal de obra (protocolo preparado), integración con las órdenes de trabajo de Aguas, servidor de rutas propio, medida métrica en 3D con marcador o ARCore.
+
+## 8. Tecnologías y licencias
+
+| Pieza | Para qué | Licencia |
+|---|---|---|
+| React, Vite, TypeScript | App web y APK | MIT · Apache-2.0 |
+| Capacitor y plugins (GPS, cámara, voz, vibración) | App Android nativa | MIT |
+| MapLibre GL JS | Mapa | BSD-3-Clause |
+| OpenFreeMap / OpenMapTiles + OpenStreetMap | Teselas y datos del mapa | Datos ODbL © OpenStreetMap contributors |
+| Valhalla (servidor público de FOSSGIS) | Rutas peatonales y en silla de ruedas, exclusión de obras | MIT (software); uso del servidor público según su política |
+| Photon (komoot) | Búsqueda de destinos | Apache-2.0 (software); API pública de uso razonable |
+| Turf.js | Geometría (zonas, distancias) | MIT |
+| Supabase (PostgreSQL + PostGIS, Storage, Realtime, Edge Functions) | Backend | Apache-2.0 (cliente) · PostGIS GPL-2.0 (servidor) |
+| Gemini (Google) | Análisis de fotos y asistente | Servicio comercial (Términos de la API de Gemini) |
+| transformers.js + ONNX Runtime Web + Depth Anything V2 small | Profundidad en el móvil | Apache-2.0 · MIT · Apache-2.0 |
+| imagescript | Pixelado de caras y matrículas | MIT |
+| Atkinson Hyperlegible Next | Tipografía | OFL-1.1 |
+| COLMAP · OpenMVS (experimento 3D) | Reconstrucción 3D | BSD-3-Clause · AGPL-3.0 (ojo si se ofrece como servicio) |
+| Playwright, axe-core, Vitest | Evaluación | Apache-2.0 · MPL-2.0 · MIT |
+| Aguas de Alicante, ArcGIS «CortesProgramadosWeb» | Cortes de agua programados | Servicio público de su visor; no es una API documentada: pedir permiso para uso continuado |
+
+## 9. iPhone
+
+No hay app de iPhone instalable: Capacitor genera el proyecto iOS con el mismo código (`npx cap add ios`), pero compilarlo e instalarlo exige un Mac con Xcode y, para TestFlight, una cuenta de Apple Developer (99 $/año). La versión web funciona en el navegador del iPhone (GPS, cámara y mapa), con las limitaciones de voz de Safari.
+
+Capturas reales en `entregables/capturas/` (APK en el emulador Android 15, Chrome real y el panel).
