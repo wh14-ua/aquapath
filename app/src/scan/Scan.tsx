@@ -21,7 +21,7 @@ interface Captura {
 }
 
 /** Vista 2.5D experimental: profundidad relativa calculada en el propio móvil. */
-function Vista25D({ url, barreras }: { url: string; barreras: { caja: [number, number, number, number] | null; categoria: string }[] }) {
+export function Vista25D({ url, barreras }: { url: string; barreras: { caja: [number, number, number, number] | null; categoria: string }[] }) {
   const [p, setP] = useState<Profundidad | null>(null)
   const [estado, setEstado] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)

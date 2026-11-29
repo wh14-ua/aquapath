@@ -11,6 +11,7 @@ import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoConfianza } from '../lib/obstaculos'
 import type { AnalisisFoto, Gravedad, LonLat } from '../lib/tipos'
 import { Analizador, CLASES, cerrarDetector, detectar, iniciarDetector, seguir, type Metricas, type Pista } from '../lib/vision'
+import { Vista25D } from './Scan'
 import './escaner.css'
 
 type Fase = 'inicio' | 'preparando' | 'activo' | 'error' | 'resumen'
@@ -653,6 +654,7 @@ export function EnDirecto() {
               <p><strong>Afecta a:</strong> {textoAfecta(h.necesidades)}</p>
               {h.recomendacion && <p className="nota">Qué hacer: {h.recomendacion}</p>}
               <p className="nota">Visto {h.vistas} {h.vistas === 1 ? 'vez' : 'veces'} · confianza de la IA {textoConfianza(h.confianza)} · {TEXTO_SYNC[h.sync]}</p>
+              {h.evidencia.fotoUrl && <Vista25D url={h.evidencia.fotoUrl} barreras={[{ caja: h.evidencia.caja, categoria: h.categoria }]} />}
               {codigo && h.backendId && h.backendId !== 'en_cola' && h.backendId !== 'enviado' && !confirmados.has(h.id) && (
                 <button
                   className="boton verde"

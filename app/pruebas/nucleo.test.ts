@@ -332,7 +332,8 @@ describe('compatibilidad con iOS antiguos', () => {
     // @ts-expect-error se simula un WKWebView de iOS 15
     delete AbortSignal.timeout
     try {
-      await import('../src/lib/compat?ios15')
+      vi.resetModules()
+      await import('../src/lib/compat')
       const a = new AbortController()
       const s = AbortSignal.any([a.signal, AbortSignal.timeout(10_000)])
       expect(s.aborted).toBe(false)
