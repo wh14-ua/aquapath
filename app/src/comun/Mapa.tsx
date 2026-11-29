@@ -105,8 +105,24 @@ export function Mapa(p: PropsMapa) {
     }
     // Sin WebGL o con el proceso gráfico caído el mapa no llega a cargar: a los 15 s se avisa.
     const vigia = window.setTimeout(() => !listo.current && setSinMapa(true), 15000)
-    const perdido = () => setSinMapa(true)
-    const recuperado = () => setSinMapa(false)
+    let perdidas = 0
+    let quitado = false
+    const quitar = () => {
+      if (quitado) return
+      quitado = true
+      window.clearTimeout(vigia)
+      listo.current = false
+      m.remove()
+      mapa.current = null
+    }
+    const perdido = () => {
+      perdidas++
+      setSinMapa(true)
+      // Una pérdida suelta se recupera (al volver de segundo plano). Si el proceso gráfico se cae una y otra vez, iOS
+      // acaba cerrando la página entera y la deja en blanco: antes de eso se quita el mapa y la app sigue sin él.
+      if (perdidas >= 2) quitar()
+    }
+    const recuperado = () => !quitado && setSinMapa(false)
     m.getCanvas().addEventListener('webglcontextlost', perdido)
     m.getCanvas().addEventListener('webglcontextrestored', recuperado)
     m.on('load', () => {
@@ -167,12 +183,9 @@ export function Mapa(p: PropsMapa) {
       m.on('mouseleave', capa, () => (m.getCanvas().style.cursor = ''))
     }
     return () => {
-      window.clearTimeout(vigia)
       m.getCanvas().removeEventListener('webglcontextlost', perdido)
       m.getCanvas().removeEventListener('webglcontextrestored', recuperado)
-      listo.current = false
-      m.remove()
-      mapa.current = null
+      quitar()
     }
   }, [])
 
