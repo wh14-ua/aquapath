@@ -30,6 +30,13 @@ let detector: ObjectDetector | null = null
 let delegado: 'GPU' | 'CPU' | null = null
 let iniciando: Promise<'GPU' | 'CPU'> | null = null
 
+/**
+ * iPhone y iPad: en WebKit, WebGL depende de un proceso gráfico que, si se cae varias veces, hace que iOS cierre la página.
+ * La visión local va por CPU (WebAssembly SIMD, rápida en los chips de Apple) y WebGL queda solo para el mapa, que se
+ * protege solo (ver Mapa.tsx).
+ */
+const esIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
 /** GPU por software (SwiftShader, llvmpipe: emuladores, máquinas sin gráfica): ahí la CPU va mejor y no congela la pantalla. */
 function gpuPorSoftware(): boolean {
   try {
@@ -53,7 +60,7 @@ const url = (ruta: string) => new URL(ruta, document.baseURI).href
 export function iniciarDetector(soloCpu = false): Promise<'GPU' | 'CPU'> {
   if (detector && delegado && (!soloCpu || delegado === 'CPU')) return Promise.resolve(delegado)
   if (iniciando && !soloCpu) return iniciando
-  iniciando = crearDetector(soloCpu || gpuPorSoftware()).finally(() => (iniciando = null))
+  iniciando = crearDetector(soloCpu || esIOS() || gpuPorSoftware()).finally(() => (iniciando = null))
   return iniciando
 }
 
