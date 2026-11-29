@@ -31,13 +31,14 @@ let delegado: 'GPU' | 'CPU' | null = null
 
 const url = (ruta: string) => new URL(ruta, document.baseURI).href
 
-/** Prepara el detector. Prueba la GPU (WebGL) y, si no hay, la CPU. */
-export async function iniciarDetector(): Promise<'GPU' | 'CPU'> {
-  if (detector && delegado) return delegado
+/** Prepara el detector. Prueba la GPU (WebGL) y, si no hay, la CPU; `soloCpu` cuando la GPU resulta lenta. */
+export async function iniciarDetector(soloCpu = false): Promise<'GPU' | 'CPU'> {
+  if (detector && delegado && (!soloCpu || delegado === 'CPU')) return delegado
+  cerrarDetector()
   const { FilesetResolver, ObjectDetector } = await import('@mediapipe/tasks-vision')
   const fileset = await FilesetResolver.forVisionTasks(url('./mediapipe/wasm'))
   let ultimo: unknown = null
-  for (const d of ['GPU', 'CPU'] as const) {
+  for (const d of soloCpu ? (['CPU'] as const) : (['GPU', 'CPU'] as const)) {
     try {
       detector = await ObjectDetector.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: url('./mediapipe/efficientdet_lite0.tflite'), delegate: d },

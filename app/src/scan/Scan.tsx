@@ -149,7 +149,11 @@ export function Scan() {
           <IconoLogo /> AquaPath Scan
         </div>
         <h1>Inspección de la obra con IA</h1>
-        <p>Recorre la obra y fotografía cada punto del itinerario peatonal: vallas, pasos, rampas, bordillos y señalización. Cada foto se analiza al momento con su ubicación y orientación.</p>
+        <a className="boton principal ancho centrado" href="#/scan/directo">
+          <IconoCamara /> Escanear en directo con la cámara
+        </a>
+        <p className="nota">La cámara queda abierta y la app va reuniendo las barreras mientras recorres la obra, sin repetirlas, y las manda al panel.</p>
+        <p>O, punto a punto: fotografía cada tramo del itinerario peatonal (vallas, pasos, rampas, bordillos y señalización). Cada foto se analiza al momento con su ubicación y orientación.</p>
         <label className="campo">
           Obra
           <select value={obraId} onChange={(e) => setObraId(e.target.value)}>
@@ -166,7 +170,7 @@ export function Scan() {
         <input ref={entrada} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void nueva(e.target.files?.[0]); e.target.value = '' }} />
         <input ref={entradaVideo} type="file" accept="video/*" capture="environment" hidden onChange={(e) => { void nuevoVideo(e.target.files?.[0]); e.target.value = '' }} />
         <div className="columna">
-          <button className="boton principal ancho centrado" onClick={() => entrada.current?.click()}>
+          <button className="boton ancho centrado" onClick={() => entrada.current?.click()}>
             <IconoCamara /> Fotografiar un punto
           </button>
           <button className="boton ancho centrado" disabled={Boolean(extrayendo)} onClick={() => entradaVideo.current?.click()}>

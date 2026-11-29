@@ -18,6 +18,8 @@ export interface EstadoMuestreo {
   brillo: number
   /** Diferencia media con el fotograma anterior (0–255): moverse deprisa emborrona. */
   movimiento: number
+  /** Movimiento mediano reciente: si se camina sin parar, se exige estar por debajo de lo habitual, no la quietud total. */
+  movimientoMediana?: number
   /** Diferencia con el último fotograma enviado (0–255): ¿la escena es nueva? */
   novedad: number
   /** Proporción de píxeles amarillo/naranja de balizamiento. */
@@ -51,7 +53,8 @@ export function decidirEnvio(e: EstadoMuestreo, m = MUESTREO): { enviar: boolean
   if (e.enviosMinuto >= m.maxPorMinuto) return { enviar: false, motivo: 'límite de coste por minuto' }
   if (e.ultimoEnvio && e.ahora - e.ultimoEnvio < m.intervaloMinMs) return { enviar: false, motivo: 'demasiado pronto' }
   if (e.brillo < m.brilloMin) return { enviar: false, motivo: 'poca luz' }
-  if (e.movimiento > m.movimientoMax || (e.nitidezMediana > 0 && e.nitidez < 0.6 * e.nitidezMediana)) return { enviar: false, motivo: 'imagen movida' }
+  const limiteMovimiento = Math.max(m.movimientoMax, 1.25 * (e.movimientoMediana ?? 0))
+  if (e.movimiento > limiteMovimiento || (e.nitidezMediana > 0 && e.nitidez < 0.6 * e.nitidezMediana)) return { enviar: false, motivo: 'imagen movida' }
   if (!e.ultimoEnvio) return { enviar: true, motivo: 'primer fotograma' }
   if (e.rumbo != null && e.rumboUltimo != null && difAngulo(e.rumbo, e.rumboUltimo) >= m.giroMin) return { enviar: true, motivo: 'nueva dirección' }
   if (e.posicion && e.posicionUltima && distanciaM(e.posicion, e.posicionUltima) >= m.desplazamientoMinM) return { enviar: true, motivo: 'te has movido' }
@@ -140,8 +143,11 @@ export function consolidar(hallazgos: Hallazgo[], a: Avistamiento, nuevoId: () =
   return { hallazgos: hallazgos.map((x, k) => (k === i ? h : x)), nuevo: false, hallazgo: h }
 }
 
-/** Se envía al panel cuando hay base suficiente: visto dos veces, muy claro o que bloquea. Una sola vez. */
-export const listoParaEnviar = (h: Hallazgo) => !h.backendId && h.sync !== 'enviando' && (h.vistas >= 2 || h.confianza >= 0.8 || h.gravedad === 'bloquea')
+/**
+ * Se envía al panel una sola vez y cuando hay base suficiente: visto en dos fotogramas, o que bloquea el paso con
+ * confianza alta (eso no puede esperar). Lo visto una sola vez que solo dificulta espera a una segunda vista.
+ */
+export const listoParaEnviar = (h: Hallazgo) => !h.backendId && h.sync !== 'enviando' && (h.vistas >= 2 || (h.gravedad === 'bloquea' && h.confianza >= 0.8))
 
 // ---------- cobertura: hacia dónde se ha mirado ----------
 

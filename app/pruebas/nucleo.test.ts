@@ -256,6 +256,11 @@ describe('escáner en directo: cuándo gastar una llamada a la IA', () => {
     expect(decidirEnvio({ ...base, rumbo: 90, brillo: 10 }).motivo).toBe('poca luz')
     expect(decidirEnvio({ ...base, rumbo: 90, movimiento: 60 }).motivo).toBe('imagen movida')
   })
+  it('caminando sin parar envía los fotogramas menos movidos de lo habitual, no exige quietud total', async () => {
+    const { decidirEnvio } = await import('../src/lib/escaneo')
+    expect(decidirEnvio({ ...base, rumbo: 90, movimiento: 40, movimientoMediana: 45 })).toEqual({ enviar: true, motivo: 'nueva dirección' })
+    expect(decidirEnvio({ ...base, rumbo: 90, movimiento: 70, movimientoMediana: 45 }).motivo).toBe('imagen movida')
+  })
   it('una sola llamada en vuelo y un mínimo de 3,5 s entre envíos', async () => {
     const { decidirEnvio } = await import('../src/lib/escaneo')
     expect(decidirEnvio({ ...base, rumbo: 90, enVuelo: 1 }).enviar).toBe(false)
@@ -295,6 +300,14 @@ describe('escáner en directo: hallazgos sin duplicados', () => {
     r = consolidar(r.hallazgos, av('valla', [-0.49, 38.34], 12, 0.6), id)
     expect(listoParaEnviar(r.hallazgos[0])).toBe(true)
     expect(listoParaEnviar({ ...r.hallazgos[0], backendId: 'x' })).toBe(false)
+  })
+  it('una sola vista: solo va al panel si bloquea con confianza alta', async () => {
+    const { consolidar, listoParaEnviar } = await import('../src/lib/escaneo')
+    const id = () => 'h1'
+    const dificulta = consolidar([], av('valla', [-0.49, 38.34], 10, 0.95), id).hallazgos[0]
+    expect(listoParaEnviar(dificulta)).toBe(false)
+    expect(listoParaEnviar({ ...dificulta, gravedad: 'bloquea', confianza: 0.85 })).toBe(true)
+    expect(listoParaEnviar({ ...dificulta, gravedad: 'bloquea', confianza: 0.6 })).toBe(false)
   })
   it('cobertura: dice qué direcciones faltan por mirar', async () => {
     const { faltan, sectorDe } = await import('../src/lib/escaneo')
