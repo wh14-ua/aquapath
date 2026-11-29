@@ -43,7 +43,8 @@ export async function iniciarDetector(soloCpu = false): Promise<'GPU' | 'CPU'> {
       detector = await ObjectDetector.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: url('./mediapipe/efficientdet_lite0.tflite'), delegate: d },
         runningMode: 'VIDEO',
-        scoreThreshold: 0.35,
+        // Por debajo del 45 % salen detecciones dudosas (carteles como «persona»): en pantalla solo lo claro.
+        scoreThreshold: 0.45,
         maxResults: 12,
       })
       delegado = d
