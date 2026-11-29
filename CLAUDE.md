@@ -10,12 +10,19 @@ app/                    AquaPath 2 (lo que se entrega): React 19 + Vite, Capacit
   src/App.tsx           rutas con almohadilla: #/ ciudadanía · #/scan inspección · #/control panel
   src/ciudadano/        Ciudadano.tsx (mapa, búsqueda, ruta, navegación), Avisar.tsx (foto + IA, aviso), Perfil.tsx
   src/control/          Control.tsx: panel del personal (validar, descartar, obras, itinerarios, GeoJSON)
-  src/scan/Scan.tsx     inspección de una obra con IA
+  src/scan/Scan.tsx     inspección de una obra con IA (fotos y vídeo)
+  src/scan/EnDirecto.tsx escáner en directo (#/scan/directo): cámara, visión local, IA por fotogramas clave, panel
+  src/lib/escaneo.ts    cuándo enviar un fotograma, consolidación sin duplicados, cobertura (con pruebas)
+  src/lib/vision.ts     MediaPipe (EfficientDet-Lite0, local, sin GMS): detección, seguimiento, métricas de imagen
+  src/lib/compat.ts     funciones web de reserva para iOS 15–17.3
+  public/descargar/     página pública de descarga (APK + TestFlight); el APK lo copia el flujo de Pages
   src/lib/              rutas.ts (Valhalla), buscar.ts (Photon), datos.ts (Supabase), obstaculos.ts, perfil.ts, dispositivo.ts
   pruebas/              vitest (nucleo.test.ts)
   android/              proyecto Capacitor
 supabase/functions/ia       analizar (Gemini visión → barreras, privacidad) y reportar (crea obstáculos «detectado»)
 supabase/functions/control  acciones del personal con código de gestión (confirmar, rechazar, resolver, obras…)
+supabase/functions/voz      hablar (texto → WAV) y transcribir (audio → texto) para móviles sin voz ni reconocimiento
+app/ios/ + .github/workflows/ios.yml  iPhone: compila, firma con certificado temporal (API de App Store Connect) y sube a TestFlight
 supabase/migrations/        esquema: obras, obstaculos, inspecciones, historial; privado.ajustes y privado.uso
 evaluacion/             juicio independiente: criterios.md, e2e.mjs, ia/, salidas/ (no se sube), ultima-evaluacion.md
 raíz (src/, servidor/…) app heredada (AquaPath 1). No se toca.
@@ -30,7 +37,9 @@ Servicios externos: mapa MapLibre + OpenFreeMap, rutas Valhalla público (`valha
 | Pruebas unitarias | `cd app && npm test` |
 | Tipos + pruebas (lo que exige el gancho) | `cd app && npm run comprobar` |
 | Servir la compilación | `cd app && npx vite preview --host --port 4173 --strictPort` |
-| APK de depuración | `cd app && npm run android:apk` → `app/android/app/build/outputs/apk/debug/app-debug.apk` |
+| APK de depuración | `cd app && npm run android:apk` → `app/android/app/build/outputs/apk/debug/app-debug.apk` (cópialo a `entregables/AquaPath.apk`: al subirlo, Pages lo publica en la página de descarga) |
+| iPhone a TestFlight | GitHub → Actions → «AquaPath iOS» → Run workflow (secretos `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`) |
+| Escáner con vídeo real | Chrome con `--use-file-for-fake-video-capture=evaluacion/videos/*.y4m` (ver `evaluacion/videos/FUENTES.md`) |
 | Instalar la evaluación (una vez) | `cd evaluacion && npm ci` |
 | Evaluación e2e (Chrome real, ~3–4 min) | `cd evaluacion && npm run e2e` (o `cd app && npm run evaluar`) |
 | Evaluación de la IA (11 llamadas) | `cd evaluacion && npm run ia` (o `cd app && npm run evaluar:ia`) |
@@ -43,7 +52,7 @@ Servicios externos: mapa MapLibre + OpenFreeMap, rutas Valhalla público (`valha
 - Código de gestión: solo su huella (`pin_gestion_sha256` en `privado.ajustes`). El valor está en `app/.env.local` como `AQUAPATH_CODIGO_GESTION`: **nunca** se imprime, se copia ni se sube.
 - `app/.env.local`: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (públicas: acaban en la web y el APK).
 - CI (`.github/workflows/calidad.yml`): tipos, pruebas, compilación y APK como artefacto. Necesita en el repositorio los secretos o variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-- Límites: `ia`/`analizar` 40 por hora y por IP (600 al día en total); `reportar` 30 por hora y por IP; `control` 300 cada 15 min y **8 códigos fallidos en 15 min bloquean la IP** (también para el código correcto).
+- Límites: `ia`/`analizar` 150 por hora y por IP (1.500 al día; ajustes `limite_ia_ip_hora`, `limite_ia_dia`); `ia`/`escanear` 600/h y 2.000/día (`limite_escaneo_ip_hora`, `limite_escaneo_dia`); `voz` 120/h y 3.000/día; `reportar` 30 por hora y por IP; `control` 300 cada 15 min y **8 códigos fallidos en 15 min bloquean la IP** (también para el código correcto).
 
 ## Principios de seguridad del producto
 1. Nunca presentar como segura una ruta no verificada. Cada tramo dice su evidencia: **inspeccionada** (alguien la recorrió en las últimas 48 h), **cartografía** (solo OpenStreetMap) o **incierta** (hay avisos sin confirmar).
