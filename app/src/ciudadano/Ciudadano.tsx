@@ -653,7 +653,8 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       )}
 
       <div className="botones-mapa" style={{ bottom: hojaPlegada ? 'calc(26vh + 12px)' : 'calc(50vh + 12px)' }}>
-        {gps.posicion && (
+        {/* Al navegar el mapa ya sigue a la persona: el botón sobra y deja sitio a la instrucción con letra grande. */}
+        {gps.posicion && estado !== 'navegando' && (
           <button className="redondo" aria-label="Centrar en mi ubicación" onClick={() => setCentrarEn({ punto: gps.posicion!.punto, zoom: 17.5, clave: Date.now() })}>
             <IconoUbicacion />
           </button>
