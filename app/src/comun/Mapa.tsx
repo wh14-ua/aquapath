@@ -204,8 +204,11 @@ export function Mapa(p: PropsMapa) {
       const lon = r.geometria.map((x) => x[0])
       const lat = r.geometria.map((x) => x[1])
       const ancho = window.innerWidth >= 900
+      // absolutePadding: este margen sustituye al del mapa. Sin él, MapLibre lo suma al que dejan centrar y seguir
+      // (relleno), en móvil no cabe (p. ej. 70 + 253 + 100 + 422 > 844 px) y el encuadre no se hace: la ruta no se veía.
       m.fitBounds([[Math.min(...lon), Math.min(...lat)], [Math.max(...lon), Math.max(...lat)]] as LngLatBoundsLike, {
         padding: ancho ? { top: 110, bottom: 60, left: 470, right: 60 } : { top: 100, bottom: Math.round(window.innerHeight * 0.5), left: 40, right: 40 },
+        absolutePadding: true,
         maxZoom: 18,
         duration: document.documentElement.dataset.movimiento === 'reducido' ? 0 : 700,
       })

@@ -8,15 +8,46 @@ import { buscarLugares } from '../lib/buscar'
 import { config, hayNube } from '../lib/config'
 import { reportarOGuardar } from '../lib/datos'
 import { cortesDeAgua, textoCorte, type CorteAgua } from '../lib/fuentes'
-import { callar, decir, escuchar, esNativo, hayEscucha, vibrar } from '../lib/dispositivo'
+import { callar, decir, escuchar, esNativo, estaHablando, hayEscucha, vibrar } from '../lib/dispositivo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoEstado, textoGravedad } from '../lib/obstaculos'
 import { resumenPerfil, tiene } from '../lib/perfil'
-import { bloqueosJunto, calcularRutas, distanciaCorta, distanciaHablada, duracionHablada, ErrorDeRuta, resumenEvidencia, type ResultadoRutas } from '../lib/rutas'
-import type { LonLat, Lugar, Perfil, Ruta } from '../lib/tipos'
+import {
+  actualizarAvisos,
+  bloqueosJunto,
+  calcularRutas,
+  distanciaCorta,
+  distanciaHablada,
+  duracionHablada,
+  ErrorDeRuta,
+  huellaDatos,
+  obrasJunto,
+  resumenEvidencia,
+  revisarRuta,
+  textoCortaRuta,
+  VIGIA_GPS_INICIAL,
+  vigilarGps,
+  type ResultadoRutas,
+} from '../lib/rutas'
+import type { LonLat, Lugar, Obra, Obstaculo, Perfil, Ruta } from '../lib/tipos'
 import { Avisar } from './Avisar'
 
 type Estado = 'inicio' | 'resultados' | 'ruta' | 'navegando' | 'avisar' | 'pasar' | 'asistente'
+
+/** Con red lenta, cuánto se espera a las obras y obstáculos antes de calcular una ruta sin ellos. */
+const ESPERA_DATOS_MS = 10_000
+/** Un cálculo que se ha quedado viejo (la persona ha pedido otra cosa) no se muestra. */
+const CANCELADO = 'cancelado'
+const NOVEDAD = 'Hay información nueva de obstáculos'
+
+const pausa = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
+const unicos = <T extends { id: string }>(xs: T[]) => [...new Map(xs.map((x) => [x.id, x])).values()]
+
+/** Dice algo cuando acabe lo que se está diciendo (máx. 8 s), para no cortar un aviso con la frase siguiente. */
+async function decirTras(texto: string) {
+  for (let i = 0; i < 40 && (estaHablando() || ('speechSynthesis' in window && speechSynthesis.speaking)); i++) await pausa(200)
+  return decir(texto)
+}
 
 /** Interpreta lo que se dice al micrófono. Sin IA: reglas claras y previsibles. */
 export function interpretar(texto: string): { tipo: 'ir'; destino: string } | { tipo: 'pasar' } | { tipo: 'avisar' } | { tipo: 'buscar'; texto: string } {
@@ -58,12 +89,28 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const ultimoRecalculo = useRef(0)
   const avisados = useRef(new Set<string>())
   const tituloHoja = useRef<HTMLHeadingElement>(null)
+  // Lo último que se sabe, para los cálculos que esperan o llegan tarde.
+  const datosRef = useRef(datos)
+  datosRef.current = datos
+  const gpsRef = useRef(gps)
+  gpsRef.current = gps
+  const turno = useRef(0)
+  /** Huella de las obras y obstáculos con los que se calculó la ruta mostrada: lo nuevo se revisa al llegar. */
+  const conocidos = useRef<Set<string>>(new Set())
+  /** La ruta mostrada se calculó sin obras ni obstáculos (aún no habían llegado o no se pudieron cargar). */
+  const [sinDatos, setSinDatos] = useState(false)
+  const [esperandoDatos, setEsperandoDatos] = useState(false)
+  const saltarEspera = useRef(false)
+  const [avisoGps, setAvisoGps] = useState<string | null>(null)
+  const vigiaGps = useRef(VIGIA_GPS_INICIAL)
+  const ultimaNovedad = useRef(0)
+  const ultimoPeligro = useRef(0)
 
   const origen: LonLat | null = origenManual ?? gps.posicion?.punto ?? null
   const ruta: Ruta | undefined = resultado?.rutas[elegida]
 
   useEffect(() => {
-    if (estado !== 'navegando') tituloHoja.current?.focus()
+    tituloHoja.current?.focus()
   }, [estado])
 
   // Botón «atrás» de Android: vuelve un paso en lugar de cerrar la app de golpe.
@@ -94,13 +141,89 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
 
   // Cambios llegados de otros aparatos.
   useEffect(() => {
-    if (datos.novedad === 'obstaculos') setMensaje({ texto: 'Hay información nueva de obstáculos', tipo: 'info' })
+    if (datos.novedad !== 'obstaculos') return
+    ultimaNovedad.current = Date.now()
+    setMensaje({ texto: NOVEDAD, tipo: 'info' })
   }, [datos.novedad])
   useEffect(() => {
     if (!mensaje) return
-    const t = window.setTimeout(() => setMensaje(null), 5000)
+    const t = window.setTimeout(() => setMensaje(null), mensaje.tipo === 'alerta' ? 8000 : 5000)
     return () => window.clearTimeout(t)
   }, [mensaje])
+
+  // La ruta mostrada (o la que se está siguiendo) frente a lo que llega: primera carga, tiempo real o sondeo cada 60 s.
+  // Si algo nuevo la corta y afecta a la persona, se avisa (pantalla, voz y vibración) y se busca otro camino.
+  useEffect(() => {
+    if ((estado !== 'ruta' && estado !== 'navegando') || !resultado || !destino || calculando || datos.cargando) return
+    if (datos.error && datos.guardadosDe == null) return
+    const navegandoAhora = estado === 'navegando'
+    const r = resultado.rutas[elegida] ?? resultado.rutas[0]
+    if (!r) return
+    const d = { obras: datos.obras, obstaculos: datos.obstaculos }
+    const restos = navegandoAhora ? [r.geometria.slice(Math.max(0, r.pasos[pasoActual]?.indiceInicio ?? 0))] : resultado.rutas.map((x) => x.geometria)
+    const revisiones = restos.map((g) => revisarRuta(g, conocidos.current, d, perfil))
+    if (!revisiones.some((x) => x.cambia) && !sinDatos) return
+    conocidos.current = huellaDatos(d)
+    const eraSinDatos = sinDatos
+    setSinDatos(false)
+    const conObras = revisiones.filter((x) => x.corta.obras.length)
+    const corta = {
+      obras: unicos<Obra>(revisiones.flatMap((x) => x.corta.obras)),
+      obstaculos: unicos<Obstaculo>(revisiones.flatMap((x) => x.corta.obstaculos)),
+      soloRuido: conObras.length > 0 && conObras.every((x) => x.corta.soloRuido),
+    }
+    const reciente = Date.now() - ultimaNovedad.current < 6000
+    if (corta.obras.length || corta.obstaculos.length) {
+      const texto = textoCortaRuta(corta)
+      const grave = corta.obstaculos.some((o) => o.gravedad === 'bloquea') || (corta.obras.length > 0 && !corta.soloRuido)
+      setMensaje({ texto: reciente ? `${NOVEDAD}. ${texto}` : texto, tipo: 'alerta' })
+      void vibrar(grave ? 'peligro' : 'aviso')
+      if (perfil.voz) void decir(`Atención. ${texto}`)
+      const motivo = [...corta.obstaculos.map((o) => NOMBRE_CATEGORIA[o.categoria].toLowerCase()), ...corta.obras.map(() => 'la obra')]
+      if (navegandoAhora) void recalcularEnMarcha(gps.posicion?.punto ?? r.pasos[pasoActual]?.inicio ?? origen, 'cortada', `Nueva ruta: evita ${[...new Set(motivo)].join(', ')}.`)
+      else void irA(destino, origen, { tras: true })
+      return
+    }
+    // Nada la corta: se refrescan sus avisos y su evidencia (p. ej. un aviso nuevo sin confirmar) sin pedir otra ruta.
+    setResultado((x) => (x ? actualizarAvisos(x, d, perfil) : x))
+    const nuevos = unicos<Obstaculo>(revisiones.flatMap((x) => x.avisos))
+    if (nuevos.length) {
+      const nombres = [...new Set(nuevos.map((o) => NOMBRE_CATEGORIA[o.categoria].toLowerCase()))].join(', ')
+      const texto = `Nuevo aviso junto a tu ruta: ${nombres}${nuevos.every((o) => o.estado === 'detectado') ? ' (sin confirmar)' : ''}.`
+      setMensaje({ texto: reciente ? `${NOVEDAD}. ${texto}` : texto, tipo: 'info' })
+      void vibrar('aviso')
+      if (perfil.voz) void decir(texto)
+    } else if (eraSinDatos && !datos.error) {
+      setMensaje({ texto: 'Ya tenemos las obras y los obstáculos: tu ruta no cambia.', tipo: 'info' })
+      if (perfil.voz) void decir('Ya tenemos las obras y los obstáculos. Tu ruta no cambia.')
+    } else if (reciente) setMensaje({ texto: `${NOVEDAD}: no cambia tu ruta.`, tipo: 'info' })
+  }, [datos.obras, datos.obstaculos, datos.cargando, estado, resultado, calculando])
+
+  // Precisión del GPS durante la navegación: un aviso cuando empeora y otro cuando se recupera, nunca en bucle.
+  useEffect(() => {
+    vigiaGps.current = VIGIA_GPS_INICIAL
+    setAvisoGps(null)
+    if (estado !== 'navegando') return
+    const t = window.setInterval(() => {
+      const g = gpsRef.current
+      if (!g.posicion) return // sin ninguna posición, la navegación ya lo dice y deja avanzar a mano
+      const precision = g.estado === 'ok' || g.estado === 'impreciso' ? g.posicion.precisionM : null
+      const { vigia, evento } = vigilarGps(vigiaGps.current, precision, Date.now())
+      vigiaGps.current = vigia
+      if (evento === 'empeora') {
+        const texto = precision == null ? 'Sin señal de ubicación: las indicaciones pueden fallar.' : `Ubicación poco precisa (±${Math.round(precision)} m): las indicaciones pueden fallar.`
+        setAvisoGps(texto)
+        setMensaje({ texto, tipo: 'alerta' })
+        void vibrar('aviso')
+        if (perfil.voz) void decir(precision == null ? 'Sin señal de ubicación. Las indicaciones pueden fallar.' : 'Ubicación poco precisa. Las indicaciones pueden fallar.')
+      } else if (evento === 'mejora') {
+        setAvisoGps(null)
+        setMensaje({ texto: 'Ubicación precisa otra vez.', tipo: 'info' })
+        if (perfil.voz) void decir('Ubicación precisa otra vez.')
+      }
+    }, 500)
+    return () => window.clearInterval(t)
+  }, [estado])
 
   // Búsqueda con espera breve mientras se escribe.
   useEffect(() => {
@@ -122,39 +245,104 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     }
   }, [consulta, estado])
 
-  async function irA(lugar: Lugar, desde: LonLat | null = origen, opciones: { mostrar?: boolean; hablar?: boolean } = {}): Promise<{ r?: ResultadoRutas; error?: string }> {
-    const { mostrar = true, hablar = true } = opciones
+  /**
+   * Calcula la ruta con las obras y obstáculos más recientes. `conservar`: la ruta anterior sigue a la vista mientras
+   * tanto (navegación). `tras`: el resumen hablado espera a que acabe el aviso que se está diciendo.
+   */
+  async function irA(
+    lugar: Lugar,
+    desde: LonLat | null = origen,
+    opciones: { mostrar?: boolean; hablar?: boolean; conservar?: boolean; tras?: boolean } = {},
+  ): Promise<{ r?: ResultadoRutas; error?: string }> {
+    const { mostrar = true, hablar = true, conservar = false, tras = false } = opciones
+    const mio = ++turno.current
+    const vigente = () => turno.current === mio
     setDestino(lugar)
     if (mostrar) setEstado('ruta')
     setErrorRuta(null)
-    setResultado(null)
+    if (!conservar) setResultado(null)
     if (!desde) {
       const error = 'Necesitamos tu punto de salida. Activa la ubicación o toca en el mapa desde dónde sales.'
+      setCalculando(false) // un cálculo anterior que siga en marcha ya no lo hará
+      setEsperandoDatos(false)
       setErrorRuta(error)
       return { error }
     }
     setCalculando(true)
     try {
-      const r = await calcularRutas(desde, lugar.posicion, perfil, { obstaculos: datos.obstaculos, obras: datos.obras })
+      // Red lenta: sin las obras y obstáculos la ruta podría cruzarlas. Se esperan un poco antes de calcular sin ellos.
+      if (datosRef.current.cargando) {
+        saltarEspera.current = false
+        setEsperandoDatos(true)
+        const limite = Date.now() + ESPERA_DATOS_MS
+        while (datosRef.current.cargando && Date.now() < limite && !saltarEspera.current && vigente()) await pausa(200)
+        if (vigente()) setEsperandoDatos(false)
+      }
+      if (!vigente()) return { error: CANCELADO }
+      const d = datosRef.current
+      const r = await calcularRutas(desde, lugar.posicion, perfil, { obstaculos: d.obstaculos, obras: d.obras })
+      if (!vigente()) return { error: CANCELADO }
+      const faltan = d.cargando || (Boolean(d.error) && d.guardadosDe == null)
+      conocidos.current = huellaDatos(d)
+      setSinDatos(faltan)
       setResultado(r)
       setElegida(0)
       const primera = r.rutas[0]
-      if (hablar && perfil.voz && primera) void decir(`${duracionHablada(primera.duracionS)} hasta ${lugar.nombre}, ${distanciaHablada(primera.distanciaM)}.${r.relajada ? ' No hemos podido evitar todo lo que te dificulta.' : ''}`)
+      if (hablar && perfil.voz && primera) {
+        const texto = `${duracionHablada(primera.duracionS)} hasta ${lugar.nombre}, ${distanciaHablada(primera.distanciaM)}.${r.relajada ? ' No hemos podido evitar todo lo que te dificulta.' : ''}${r.ruido ? ' No hay forma de evitar el ruido de la obra.' : ''}${faltan ? ' Atención: esta ruta no tiene en cuenta las obras ni los obstáculos.' : ''}`
+        void (tras ? decirTras(texto) : decir(texto))
+      }
       return { r }
     } catch (e) {
+      if (!vigente()) return { error: CANCELADO }
       const tipo = e instanceof ErrorDeRuta ? e.tipo : 'servicio'
-      const cerca = tipo === 'sin_ruta' ? [...bloqueosJunto(desde, datos, perfil), ...bloqueosJunto(lugar.posicion, datos, perfil)] : []
+      const d = { obras: datosRef.current.obras, obstaculos: datosRef.current.obstaculos }
+      const cerca = tipo === 'sin_ruta' ? [...bloqueosJunto(desde, d, perfil), ...bloqueosJunto(lugar.posicion, d, perfil)] : []
+      const obras = tipo === 'sin_ruta' ? unicos<Obra>([...obrasJunto(desde, d), ...obrasJunto(lugar.posicion, d)]) : []
       const error =
         tipo === 'sin_ruta'
-          ? `No encontramos un camino que puedas hacer evitando las obras y obstáculos confirmados.${cerca.length ? ` Lo que corta el paso: ${[...new Set(cerca.map((o) => NOMBRE_CATEGORIA[o.categoria].toLowerCase()))].join(', ')}, a menos de 50 metros.` : ''} Pide ayuda al personal de la obra o elige otro destino.`
+          ? `No encontramos un camino que puedas hacer evitando las obras y obstáculos confirmados.${cerca.length ? ` Lo que corta el paso: ${[...new Set(cerca.map((o) => NOMBRE_CATEGORIA[o.categoria].toLowerCase()))].join(', ')}, a menos de 50 metros.` : ''}${obras.length ? ` Obra junto a la salida o la llegada: ${obras.map((o) => o.nombre).join('; ')}.` : ''} Pide ayuda al personal de la obra o elige otro destino.`
           : tipo === 'sin_conexion'
             ? 'Sin conexión con el servicio de rutas. Revisa los datos móviles.'
             : 'El servicio de rutas no responde ahora mismo. Inténtalo en un momento.'
       setErrorRuta(error)
-      if (hablar && perfil.voz) void decir('No encontramos un camino seguro hasta allí.')
+      if (hablar && perfil.voz) void (tras ? decirTras : decir)('No encontramos un camino seguro hasta allí.')
       return { error }
     } finally {
-      setCalculando(false)
+      if (vigente()) {
+        setCalculando(false)
+        setEsperandoDatos(false)
+      }
+    }
+  }
+
+  /** Durante la navegación: otra ruta desde donde está la persona, sin dejar de guiarla mientras se calcula. */
+  async function recalcularEnMarcha(desde: LonLat | null, rutaVieja: 'cortada' | 'vale', textoOk: string) {
+    if (!destino) return
+    const { r, error } = await irA(destino, desde, { mostrar: false, hablar: false, conservar: true })
+    if (error === CANCELADO || estadoActual.current !== 'navegando') return
+    const primera = r?.rutas[0]
+    if (primera) {
+      setPasoActual(0)
+      setMensaje({ texto: `${textoOk}${r.relajada ? ' No hemos podido evitar todo lo que te dificulta.' : ''}`, tipo: 'info' })
+      const p0 = primera.pasos[0]
+      if (perfil.voz) void decirTras(`${textoOk} ${p0 ? (tiene(perfil, 'lectura_facil') ? p0.facil : p0.instruccion) : ''}`)
+      return
+    }
+    if (rutaVieja === 'cortada') {
+      // La ruta de antes pasa por lo que se acaba de confirmar: no se sigue guiando por ella.
+      void callar()
+      setResultado(null)
+      setEstado('ruta')
+      if (perfil.voz) void decirTras('No encontramos otro camino. No sigas por la ruta de antes. Pide ayuda al personal de la obra o elige otro destino.')
+    } else {
+      // Al salirse de la ruta y sin poder calcular otra (sin conexión): se sigue con la de antes y se dice,
+      // sin borrar un aviso de peligro cercano que se esté mostrando.
+      const texto = 'No hemos podido calcular otra ruta. Vuelve a la ruta marcada.'
+      setErrorRuta(null)
+      const conPeligro = Date.now() - ultimoPeligro.current < 8000
+      setMensaje((m) => (conPeligro && m?.tipo === 'alerta' ? { texto: `${m.texto} ${texto}`, tipo: 'alerta' } : { texto, tipo: 'alerta' }))
+      if (perfil.voz) void decirTras('No hemos podido calcular otra ruta. Vuelve a la ruta marcada.')
     }
   }
 
@@ -268,12 +456,32 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       if (perfil.voz) void decir(`Has llegado a ${destino.nombre}.`)
       return
     }
+    // Avisos de obstáculos cercanos, una sola vez cada uno. Van primero: ni el desvío ni el paso siguiente los tapan.
+    let peligro = false
+    for (const a of ruta.avisos) {
+      if (!a.posicion || !a.obstaculoId || avisados.current.has(a.obstaculoId)) continue
+      let texto: string | null = null
+      if (a.tipo === 'evitado') {
+        // La ruta lo esquiva, pero si la persona se acerca igualmente (se ha saltado el desvío), se le dice.
+        const o = datos.obstaculos.find((x) => x.id === a.obstaculoId)
+        if (o && distanciaM(aqui, a.posicion) <= 25) texto = `Atención: ${NOMBRE_CATEGORIA[o.categoria].toLowerCase()} a menos de 25 metros.`
+      } else if (distanciaM(aqui, a.posicion) < 40) texto = a.texto
+      if (!texto) continue
+      avisados.current.add(a.obstaculoId)
+      peligro = true
+      ultimoPeligro.current = Date.now()
+      setMensaje({ texto, tipo: 'alerta' })
+      void vibrar('peligro')
+      if (perfil.voz) void decir(texto.startsWith('Atención') ? texto : `Atención: ${texto}.`)
+    }
     const fuera = distanciaALineaM(aqui, ruta.geometria) > Math.max(30, gps.posicion.precisionM)
-    if (fuera && Date.now() - ultimoRecalculo.current > 15_000) {
+    if (fuera && !calculando && Date.now() - ultimoRecalculo.current > 15_000) {
       ultimoRecalculo.current = Date.now()
-      setMensaje({ texto: 'Te has salido de la ruta. Buscando otra desde aquí…', tipo: 'alerta' })
-      if (perfil.voz) void decir('Te has salido de la ruta. Buscando otra.')
-      void irA(destino, aqui).then(() => setEstado('navegando'))
+      if (!peligro) {
+        setMensaje({ texto: 'Te has salido de la ruta. Buscando otra desde aquí…', tipo: 'alerta' })
+        if (perfil.voz) void decir('Te has salido de la ruta. Buscando otra.')
+      }
+      void recalcularEnMarcha(aqui, 'vale', 'Nueva ruta desde aquí.')
       return
     }
     // Paso actual: el último cuyo inicio ya hemos dejado atrás (el más cercano por delante).
@@ -283,17 +491,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       setPasoActual(mejor)
       const paso = ruta.pasos[mejor]
       void vibrar('toque')
-      if (perfil.voz) void decir(tiene(perfil, 'lectura_facil') ? paso.facil : paso.instruccion)
-    }
-    // Avisos de obstáculos cercanos, una sola vez cada uno.
-    for (const a of ruta.avisos) {
-      if (!a.posicion || !a.obstaculoId || avisados.current.has(a.obstaculoId) || a.tipo === 'evitado') continue
-      if (distanciaM(aqui, a.posicion) < 40) {
-        avisados.current.add(a.obstaculoId)
-        setMensaje({ texto: a.texto, tipo: 'alerta' })
-        void vibrar('peligro')
-        if (perfil.voz) void decir(`Atención: ${a.texto}.`)
-      }
+      if (perfil.voz) void (peligro ? decirTras : decir)(tiene(perfil, 'lectura_facil') ? paso.facil : paso.instruccion)
     }
   }, [gps.posicion, estado])
 
@@ -308,6 +506,10 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
 
   function cancelarTodo() {
     void callar()
+    turno.current++ // lo que se esté calculando ya no se muestra
+    setCalculando(false)
+    setEsperandoDatos(false)
+    setSinDatos(false)
     setEstado('inicio')
     setResultado(null)
     setDestino(null)
@@ -370,14 +572,27 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       />
 
       {estado === 'navegando' && paso ? (
-        <div className="instruccion" role="status" aria-live="assertive">
-          <div className="flecha">
-            <IconoManiobra tipo={siguiente?.tipo ?? paso.tipo} />
+        // Instrucción y avisos apilados: un aviso nunca tapa la instrucción, y con letra grande todo cabe o se desplaza.
+        <div className="pila-navegacion">
+          {/* Enfocable: con letra muy grande puede hacer falta desplazarla también con el teclado. */}
+          <div className="instruccion" role="status" aria-live="assertive" tabIndex={0}>
+            <div className="flecha">{calculando ? <IconoAviso /> : <IconoManiobra tipo={siguiente?.tipo ?? paso.tipo} />}</div>
+            <div className="instruccion-texto">
+              {calculando ? (
+                <div className="que">Buscando otro camino…</div>
+              ) : (
+                <>
+                  <div className="que">{tiene(perfil, 'lectura_facil') ? (siguiente ?? paso).facil : (siguiente ?? paso).instruccion}</div>
+                  <div className="cuanto">{siguiente ? `En ${distanciaHablada(faltaM)}` : 'Último tramo'}</div>
+                </>
+              )}
+            </div>
           </div>
-          <div>
-            <div className="que">{tiene(perfil, 'lectura_facil') ? (siguiente ?? paso).facil : (siguiente ?? paso).instruccion}</div>
-            <div className="cuanto">{siguiente ? `En ${distanciaHablada(faltaM)}` : 'Último tramo'}</div>
-          </div>
+          {mensaje && (
+            <div className={`aviso-flotante ${mensaje.tipo}`} role={mensaje.tipo === 'alerta' ? 'alert' : 'status'}>
+              {mensaje.texto}
+            </div>
+          )}
         </div>
       ) : (
         <div className="barra-superior">
@@ -417,7 +632,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
         </div>
       )}
 
-      {mensaje && (
+      {mensaje && !(estado === 'navegando' && paso) && (
         <div className={`aviso-flotante ${mensaje.tipo}`} role={mensaje.tipo === 'alerta' ? 'alert' : 'status'}>
           {mensaje.texto}
         </div>
@@ -468,6 +683,11 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
             </p>
             <h2 style={{ marginTop: '0.6rem' }}>Cerca de ti</h2>
             {datos.error && <p className="alerta">{datos.error}</p>}
+            {datos.cargando && !datos.error && (
+              <p className="nota" role="status">
+                Cargando obras y obstáculos…
+              </p>
+            )}
             {!datos.error && !cerca.length && !datos.cargando && <p className="nota">No hay obras ni obstáculos registrados cerca.</p>}
             <ul className="lista">
               {cerca.map((c) => (
@@ -539,7 +759,16 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 <IconoCerrar />
               </button>
             </div>
-            {calculando && <p role="status">Calculando la ruta con tus necesidades…</p>}
+            {esperandoDatos ? (
+              <div role="status">
+                <p>Cargando obras y obstáculos para que la ruta los evite…</p>
+                <button className="boton ancho" onClick={() => (saltarEspera.current = true)}>
+                  Calcular sin esperar
+                </button>
+              </div>
+            ) : (
+              calculando && <p role="status">Calculando la ruta con tus necesidades…</p>
+            )}
             {errorRuta && (
               <div className="alerta" role="alert">
                 {errorRuta}
@@ -556,6 +785,11 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 {datos.guardadosDe
                   ? `Sin conexión con AquaPath: la ruta usa las obras y obstáculos conocidos hace ${Math.max(1, Math.round((Date.now() - datos.guardadosDe) / 60000))} min. Puede haber cambios: ve con cuidado.`
                   : 'No se han podido cargar las obras ni los obstáculos: esta ruta NO los tiene en cuenta. Ve con mucho cuidado o espera a tener conexión.'}
+              </p>
+            )}
+            {resultado && !datos.error && sinDatos && (
+              <p className="alerta" role="alert">
+                Aún no han llegado las obras ni los obstáculos: esta ruta NO los tiene en cuenta. Ve con mucho cuidado. La revisamos en cuanto lleguen.
               </p>
             )}
             {resultado && (
@@ -627,11 +861,20 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
         )}
 
         {estado === 'navegando' && ruta && paso && (
-          <section aria-label="Navegación">
+          <section aria-labelledby="titulo-navegacion">
+            <h2 id="titulo-navegacion" ref={tituloHoja} tabIndex={-1} className="solo-lector">
+              Navegación hasta {destino?.nombre}
+            </h2>
             <p className="nota" style={{ margin: 0 }}>
               Paso {pasoActual + 1} de {ruta.pasos.length} · quedan unos {distanciaCorta(ruta.pasos.slice(pasoActual).reduce((s, x) => s + x.distanciaM, 0))}
             </p>
             {!gps.posicion && <p className="duda">Sin ubicación: avanza los pasos tú mismo.</p>}
+            {gps.posicion && avisoGps && <p className="duda">{avisoGps} Mira a tu alrededor antes de girar.</p>}
+            {sinDatos && (
+              <p className="alerta">
+                {datos.error ? 'No se han podido cargar las obras ni los obstáculos: esta ruta NO los tiene en cuenta.' : 'Aún no han llegado las obras ni los obstáculos: esta ruta NO los tiene en cuenta.'}
+              </p>
+            )}
             <div className="fila" style={{ marginTop: '0.6rem' }}>
               <button className="boton" onClick={() => void decir(tiene(perfil, 'lectura_facil') ? paso.facil : paso.instruccion)}>
                 <IconoAltavoz /> Repetir

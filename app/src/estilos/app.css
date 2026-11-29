@@ -83,7 +83,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 
 /* Acción grande de la portada: icono, verbo y para qué sirve. */
 .accion {
-  display: grid; grid-template-columns: 3rem 1fr; align-items: center; gap: 0.2rem 0.9rem;
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0.2rem 0.9rem; overflow-wrap: anywhere;
   width: 100%; min-height: 76px; padding: 0.8rem 1rem; text-align: left;
   font: inherit; color: var(--tinta); background: var(--papel); border: 2px solid var(--borde); border-radius: 18px; cursor: pointer;
 }
@@ -124,8 +124,9 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
   max-width: calc(100% - 24px); padding: 0.55rem 1rem; border-radius: 16px; text-align: center; background: var(--tinta); color: #fff; font-size: 0.92em; font-weight: 700;
   box-shadow: var(--sombra);
 }
-.aviso-flotante.alerta { background: var(--peligro); }
-.aviso-flotante.info { background: var(--mar); }
+/* Más específico que la clase general .alerta (texto rojo con borde): si no, el aviso rojo salía con el texto rojo, ilegible. */
+.aviso-flotante.alerta { background: var(--peligro); color: #fff; border: 2px solid #fff; padding: 0.55rem 1rem; border-radius: 16px; }
+.aviso-flotante.info { background: var(--mar); color: #fff; }
 
 .botones-mapa { position: absolute; z-index: 4; right: 12px; display: grid; gap: 10px; }
 
@@ -185,16 +186,36 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .resumen-ruta .dist { color: var(--tinta-suave); font-weight: 700; }
 
 /* ---------- navegación ---------- */
-.instruccion {
+/* Instrucción y avisos apilados arriba: el aviso va debajo de la instrucción (nunca encima) y la pila no baja de la
+   mitad de la pantalla, donde empiezan la hoja y sus botones. Con letra muy grande, la instrucción se desplaza. */
+.pila-navegacion {
   position: absolute; z-index: 6; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px;
-  display: grid; grid-template-columns: 64px 1fr; gap: 0.9rem; align-items: center;
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: calc(50vh - 88px - env(safe-area-inset-top));
+  container-type: inline-size;
+}
+.instruccion {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0.9rem; align-items: center;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   padding: 1rem 1.1rem; border-radius: 20px; background: var(--mar); color: #fff; box-shadow: var(--sombra);
 }
+.instruccion:focus-visible { outline-color: #fff; outline-offset: -6px; }
 .instruccion .flecha { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: rgb(255 255 255 / 0.16); }
 .instruccion .flecha svg { width: 42px; height: 42px; }
-.instruccion .que { font-size: 1.35em; font-weight: 800; line-height: 1.2; }
-.instruccion .cuanto { font-size: 1em; opacity: 0.95; margin-top: 0.15rem; }
-@media (min-width: 900px) { .instruccion { left: 452px; right: auto; width: min(560px, calc(100% - 470px)); } }
+.instruccion .que { font-size: 1.35em; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.instruccion .cuanto { font-size: 1em; opacity: 0.95; margin-top: 0.15rem; overflow-wrap: anywhere; }
+/* Si no cabe todo, instrucción y aviso ceden espacio a la vez (y se desplazan): ninguno tapa al otro. */
+.pila-navegacion .aviso-flotante { position: static; transform: none; flex: 0 1 auto; min-height: 2.6em; overflow-y: auto; align-self: center; max-width: 100%; overflow-wrap: anywhere; }
+/* Letra muy grande en pantalla estrecha (p. ej. texto al 200 % en 360–390 px): flecha y distancia arriba, la frase a todo lo ancho. */
+@container (max-width: 15em) {
+  .instruccion { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'flecha cuanto' 'que que'; gap: 0.35rem 0.6rem; padding: 0.8rem 0.9rem; }
+  .instruccion .instruccion-texto { display: contents; }
+  .instruccion .flecha { grid-area: flecha; width: 48px; height: 48px; border-radius: 12px; }
+  .instruccion .flecha svg { width: 32px; height: 32px; }
+  .instruccion .que { grid-area: que; }
+  .instruccion .cuanto { grid-area: cuanto; margin: 0; }
+}
+@media (min-width: 900px) { .pila-navegacion { left: 452px; right: auto; width: min(560px, calc(100% - 470px)); max-height: calc(100vh - 32px); } }
 
 /* ---------- foto analizada ---------- */
 .foto-analizada { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
