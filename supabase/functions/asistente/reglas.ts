@@ -20,11 +20,12 @@ export function describirCabeceras(cabeceras: { get(nombre: string): string | nu
 }
 
 /**
- * Modelos del asistente: ninguno de la cadena de visión de «ia» (gemini-3-flash-preview, 3.5-flash, 3.1-flash-lite,
- * 2.5-flash), porque cada modelo tiene su propia cuota y las preguntas no deben gastar la de «¿Puedo pasar?».
- * El ajuste «modelo_asistente» de privado.ajustes manda sobre el primero.
+ * Modelos del asistente, fuera de la cadena de visión de «ia» (gemini-3-flash-preview, 3.5-flash, 3.1-flash-lite,
+ * 3.8-flash): cada modelo tiene su propia cuota y las preguntas no deben gastar la de «¿Puedo pasar?».
+ * La reserva es un alias (gemini-flash-lite-latest) y solo se usa si falla el primero. gemini-2.5-flash-lite ya no
+ * sirve en este proyecto (29/11: 404). El ajuste «modelo_asistente» de privado.ajustes manda sobre el primero.
  */
-export const MODELOS_ASISTENTE = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite']
+export const MODELOS_ASISTENTE = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest']
 export const cadenaAsistente = (preferido: string | null) => [...new Set([...(preferido ? [preferido] : []), ...MODELOS_ASISTENTE])]
 
 /** Razonamiento mínimo: respuestas cortas y rápidas. Cada familia de modelos lo expresa de una forma. */

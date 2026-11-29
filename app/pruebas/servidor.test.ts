@@ -25,9 +25,12 @@ describe('IP para los límites de uso (las tres funciones usan la misma regla)',
 })
 
 describe('D-2 · cadena de modelos de visión', () => {
-  it('preferido primero, sin repetir, y gemini-2.5-flash (estable) al final', () => {
+  it('preferido primero, sin repetir, y un modelo estable (sin «preview») al final', () => {
     const c = ia.cadenaModelos('gemini-3-flash-preview', ['gemini-3-flash-preview'])
-    expect(c).toEqual(['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'])
+    expect(c).toEqual(['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'])
+    expect(c.at(-1)).not.toMatch(/preview/)
+    // gemini-2.5-flash responde 404 «no longer available to new users» en este proyecto (29/11).
+    expect(c).not.toContain('gemini-2.5-flash')
   })
   it('aunque todos se cuelguen, la cadena entera cabe holgada en los 70 s de la app y todos llegan a probarse', () => {
     for (const preferido of [null, 'gemini-3.6-flash']) {

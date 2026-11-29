@@ -16,7 +16,7 @@ const CORS = {
 /** Modelos principales en orden de preferencia (el ajuste «modelo_ia» o GEMINI_MODEL van antes); la reserva está en reglas.ts. */
 const MODELOS = ['gemini-3-flash-preview']
 /** Los únicos que se pueden pedir desde fuera (evaluación comparativa): nunca un modelo caro. */
-const PERMITIDOS = new Set(['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'])
+const PERMITIDOS = new Set(['gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash'])
 
 const SISTEMA = `Eres el inspector de accesibilidad de AquaPath. Analizas una foto tomada en una calle de Alicante (España), normalmente junto a una obra, para detectar barreras para peatones con discapacidad.
 Reglas:
@@ -180,7 +180,7 @@ interface OpcionesModelo {
 
 async function preguntarGemini(clave: string, imagenB64: string, contexto: string, op: OpcionesModelo = {}) {
   const preferido = op.preferido ?? Deno.env.get('GEMINI_MODEL') ?? null
-  // Preferido → principales → reserva (gemini-2.5-flash, estable, la última). Toda la cadena cabe en PLAZO_CADENA_MS.
+  // Preferido → principales → reserva (la estable, la última). Toda la cadena cabe en PLAZO_CADENA_MS.
   const candidatos = op.solo ? [op.solo] : cadenaModelos(preferido, MODELOS, RESERVA)
   const nivel = op.nivel ?? Deno.env.get('GEMINI_PENSAMIENTO') ?? null
   const inicio = Date.now()

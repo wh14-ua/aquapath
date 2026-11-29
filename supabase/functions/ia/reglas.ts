@@ -29,8 +29,12 @@ export function describirCabeceras(cabeceras: { get(nombre: string): string | nu
 
 // ---------- Cadena de modelos de visión ----------
 
-/** Reserva, en orden, si el principal falla (cuota, saturación o lentitud). gemini-2.5-flash es estable: va la última. */
-export const RESERVA = ['gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash']
+/**
+ * Reserva, en orden, si el principal falla (cuota, saturación o lentitud). La última es una versión estable y sin
+ * «preview»: gemini-3.8-flash, la que recomienda la propia API. gemini-2.5-flash ya no sirve en este proyecto
+ * (29/11: 404 «no longer available to new users»).
+ */
+export const RESERVA = ['gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.8-flash']
 /** La app espera 70 s: la cadena entera cabe en 50 s y quedan 20 s para subir la foto, difuminarla y guardarla. */
 export const PLAZO_CADENA_MS = 50_000
 /** Ningún modelo se espera más de 15 s (antes, 20 s): si tarda más, suele estar saturado y conviene pasar al siguiente. */
