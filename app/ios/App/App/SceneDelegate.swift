@@ -11,6 +11,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = CAPBridgeViewController()
         window?.makeKeyAndVisible()
 
+        #if DEBUG
+        // Solo en compilaciones de prueba (simulador de CI): AQUAPATH_RUTA=/scan/directo abre esa pantalla al arrancar,
+        // sin el diálogo «¿Abrir en AquaPath?» que iOS muestra con los enlaces aquapath://.
+        if let ruta = ProcessInfo.processInfo.environment["AQUAPATH_RUTA"], ruta.range(of: "^/[a-z/]*$", options: .regularExpression) != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+                (self?.window?.rootViewController as? CAPBridgeViewController)?.webView?.evaluateJavaScript("location.hash = '\(ruta)'", completionHandler: nil)
+            }
+        }
+        #endif
+
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 

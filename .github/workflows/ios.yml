@@ -97,35 +97,41 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/simulador.log" 2>&1 || { tail -80 "$RUNNER_TEMP/simulador.log"; exit 1; }
           tail -5 "$RUNNER_TEMP/simulador.log"
-      - name: Abrir en el simulador, con ubicación en Reyes Católicos
+      - name: Abrir en el simulador (iOS más nuevo y más antiguo), con ubicación en Reyes Católicos
         run: |
-          MODELO=$(xcrun simctl list devicetypes | grep -oE "iPhone 1[6-9]( Pro)?|iPhone 2[0-9]( Pro)?" | head -1)
-          RUNTIME=$(xcrun simctl list runtimes | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+" | tail -1)
-          UDID=$(xcrun simctl create AquaPath "$MODELO" "$RUNTIME")
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          APP=$(find "$RUNNER_TEMP/dd" -name "App.app" -path "*iphonesimulator*" | head -1)
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl privacy "$UDID" grant location es.aquapath.app || true
-          xcrun simctl location "$UDID" set 38.34105,-0.49395
-          # Perfil ya elegido (silla de ruedas) para llegar directamente al mapa.
-          xcrun simctl spawn "$UDID" defaults write es.aquapath.app CapacitorStorage.aquapath.perfil -string '{"necesidades":["silla_ruedas"],"configurado":true}'
           mkdir -p capturas
-          xcrun simctl launch "$UDID" es.aquapath.app
-          sleep 30
-          xcrun simctl io "$UDID" screenshot capturas/1-mapa.png
-          # Enlaces aquapath:// (los mismos que un QR en la obra): escáner en directo y panel.
-          xcrun simctl openurl "$UDID" "aquapath://scan/directo"
-          sleep 8
-          xcrun simctl io "$UDID" screenshot capturas/2-escaner.png
-          xcrun simctl openurl "$UDID" "aquapath://scan"
-          sleep 6
-          xcrun simctl io "$UDID" screenshot capturas/3-scan.png
-          xcrun simctl openurl "$UDID" "aquapath://control"
-          sleep 6
-          xcrun simctl io "$UDID" screenshot capturas/4-panel.png
-          xcrun simctl spawn "$UDID" log show --last 3m --predicate 'process == "App"' --style compact > capturas/registro.txt || true
-          grep -iE "error|exception|unhandled" capturas/registro.txt | grep -viE "xpc|boardservices|webprivacy|runningboard|extensionkit" | head -20 || true
+          APP=$(find "$RUNNER_TEMP/dd" -name "App.app" -path "*iphonesimulator*" | head -1)
+          MODELO=$(xcrun simctl list devicetypes | grep -oE "iPhone 1[5-9]( Pro)?|iPhone 2[0-9]( Pro)?" | head -1)
+          xcrun simctl list runtimes | grep -oE "com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]+" | sort -V | uniq > runtimes.txt
+          cat runtimes.txt
+          for RUNTIME in $(tail -1 runtimes.txt) $(head -1 runtimes.txt); do
+            V=$(echo "$RUNTIME" | grep -oE "iOS-[0-9-]+")
+            [ -e "capturas/$V-1-mapa.png" ] && continue
+            UDID=$(xcrun simctl create "AquaPath-$V" "$MODELO" "$RUNTIME")
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl privacy "$UDID" grant location es.aquapath.app || true
+            xcrun simctl location "$UDID" set 38.34105,-0.49395
+            # Perfil ya elegido (silla de ruedas) para llegar directamente al mapa.
+            xcrun simctl spawn "$UDID" defaults write es.aquapath.app CapacitorStorage.aquapath.perfil -string '{"necesidades":["silla_ruedas"],"configurado":true}'
+            xcrun simctl launch "$UDID" es.aquapath.app
+            sleep 35
+            xcrun simctl io "$UDID" screenshot "capturas/$V-1-mapa.png"
+            # Cada pantalla con la ruta de arranque de las compilaciones de prueba (AQUAPATH_RUTA, ver SceneDelegate).
+            N=2
+            for RUTA in /scan/directo /scan /control; do
+              xcrun simctl terminate "$UDID" es.aquapath.app || true
+              SIMCTL_CHILD_AQUAPATH_RUTA="$RUTA" xcrun simctl launch "$UDID" es.aquapath.app
+              sleep 14
+              xcrun simctl io "$UDID" screenshot "capturas/$V-$N$(echo "$RUTA" | tr '/' '-').png"
+              N=$((N + 1))
+            done
+            xcrun simctl spawn "$UDID" log show --last 4m --predicate 'process == "App"' --style compact > "capturas/$V-registro.txt" || true
+            grep -cE "gpuProcessExited" "capturas/$V-registro.txt" | sed "s/^/$V caídas del proceso gráfico: /" || true
+            xcrun simctl shutdown "$UDID" || true
+          done
+          ls capturas
       - uses: actions/upload-artifact@v4
         with:
           name: ios-simulador
