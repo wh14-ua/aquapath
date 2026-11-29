@@ -4,14 +4,19 @@ Entrega online: **lunes 30/11 a las 13:00**. Pitch: martes 1/12, 10:00, Parque C
 
 ## 1. Instalar la app (2 minutos)
 
-1. Pasa `entregables/AquaPath.apk` al móvil Android (cable, Drive o Telegram a ti mismo).
-2. Ábrelo. Android pedirá permitir «Instalar apps desconocidas» para esa app: acéptalo solo para instalar AquaPath.
+**Página pública de descarga (cualquier móvil, sin acceso al repositorio): https://wh14-ua.github.io/aquapath/descargar/** (con QR, tamaño y huella SHA-256 del APK).
+
+**Android** (7 o posterior; también móviles sin servicios de Google, como la ROM china de Xiaomi):
+1. En la página de descarga, «Descargar AquaPath.apk» (o pasa `entregables/AquaPath.apk` por cable, Drive o Telegram).
+2. Ábrelo. Android pedirá permitir «Instalar apps desconocidas» para el navegador: acéptalo solo para instalar AquaPath. En Xiaomi (HyperOS/MIUI) puede salir un análisis de seguridad: «Instalar de todos modos».
 3. Abre **AquaPath** y concede **Ubicación (precisa)**, **Cámara** y **Micrófono** cuando los pida.
 4. Elige tus necesidades (para la demo: «Voy en silla de ruedas») y «Guardar y empezar».
 
+**iPhone** (iOS 15 o posterior), por **TestFlight**: instala TestFlight desde la App Store, abre en el iPhone el correo de invitación «AquaPath Alicante» que llega al Apple ID de la cuenta de desarrollador y pulsa «Ver en TestFlight» → «Instalar». La compilación la firma y sube el flujo «AquaPath iOS» de GitHub Actions (ver §9).
+
 Funciona con datos móviles: mapas (OpenFreeMap), rutas (Valhalla/OpenStreetMap), IA (Gemini en Supabase) y datos compartidos (Supabase, París) están en internet; el portátil no hace falta.
 
-**Riesgo principal de la demo: la cuota de la IA.** Con el nivel gratuito de Gemini, el 29/11 se agotó la cuota diaria tras unas 60 fotos y el modelo de reserva estuvo saturado. La cuota se reinicia a las 9:00 (hora de España). Para no depender de ello: activa la facturación de la clave en https://aistudio.google.com/apikey («Set up billing»; ≈0,3 céntimos por foto, menos de 0,50 € la demo). Si la IA falla en directo, la app lo dice y ofrece «Volver a intentarlo», «Hacer otra foto» y «Avisar sin foto».
+**Riesgo principal de la demo: la IA de Google saturada.** La facturación de Gemini ya está activa (sin cuota diaria), pero el 29/11 entre las 17 y las 19 h el modelo «preview» devolvió errores 503 (saturado) en ráfagas; la función pasa a modelos de reserva. Medido el 29/11: 4–7 s por foto (768–1280 px) y una mediana de 5–6 s por fotograma en el escáner en directo. Si la IA falla en directo, la app lo dice y ofrece «Volver a intentarlo», «Hacer otra foto» y «Avisar sin foto»; el escáner sigue con la visión local y reintenta solo.
 
 **Panel de gestión**: en la app, abajo del todo, «¿Trabajas en la obra? → Panel de gestión», o en el portátil: `cd app && npm run build && npm run preview` y abrir `http://localhost:4173/#/control`. El **código de gestión** está en `app/.env.local` (línea `AQUAPATH_CODIGO_GESTION`); no lo compartas en el vídeo.
 
@@ -38,6 +43,7 @@ Antes de grabar: llega sobre las 8:30, comprueba que las vallas están, graba de
 | 0:45 | Móvil | «Enviar aviso» | «Aviso enviado. Ya aparece como sin confirmar» |
 | 0:52 | Portátil o segundo móvil (panel) | El aviso aparece solo, sin recargar (≈1 s) | Foto con las caras difuminadas, recomendación de la IA («retranquear la valla para dejar 1,50 m…») |
 | 1:05 | Cinta métrica en la acera | Medir el paso libre, escribirlo en «Paso libre medido (cm)» y «Confirmar» | El dato pasa de «estimado por la IA» a «medido con cinta» |
+| 1:12 | Móvil recorriendo la valla (AquaPath Scan → «Escanear en directo») | Caminar despacio junto a la obra girando el móvil hacia cada lado | Cámara abierta, cajas de lo que ve el móvil, «IA: 2 barreras en 5 s», la lista crece sin repetir y la rosa marca qué direcciones faltan; las barreras claras llegan solas al panel |
 | 1:20 | Móvil | Micrófono: «Llévame al Mercado Central sin escaleras» | El asistente busca, calcula y responde en voz: ruta real que **evita la acera cortada**, con «Evitamos: acera cortada» |
 | 1:40 | Móvil | Ver la barra de evidencia y «Empezar» | Línea discontinua = solo datos del mapa; instrucciones grandes paso a paso |
 | 1:55 | Panel | Obra → «Qué cambiar en esta obra» | Actuaciones ordenadas por prioridad y a quién afecta |
@@ -67,11 +73,15 @@ Registro por persona: necesidades, tiempos, errores, ayudas, citas. Con lector d
 
 **Operativo, pendiente de validación física**: GPS en la calle (precisión entre aceras), voz (TTS) y reconocimiento de voz en un móvil real, TalkBack, uso con personas, el APK en un móvil físico.
 
+**Escáner en directo (AquaPath Scan → «Escanear en directo»)**: operativo y medido con la cámara simulada de Chrome alimentada con dos vídeos reales de obra que no se usaron para ajustarlo (ver §10). Pendiente de medir en un móvil físico (fps de la visión local con GPU y batería).
+
+**iPhone**: compilación firmada y procesada por Apple en TestFlight (compilación 2, 29/11) y probada en el simulador de iPhone 17 Pro; pendiente de probar en un iPhone físico (cámara, GPS, voz).
+
 **Experimental**: vista 2.5D en Scan (profundidad relativa con Depth Anything V2 calculada en el propio móvil, sin medidas); vídeo en Scan (fotogramas extraídos en el móvil y analizados uno a uno); reconstrucción 3D en CPU con COLMAP + OpenMVS sobre un vídeo real de obra (40/40 imágenes registradas, error 0,48 px, ≈10 min, **sin escala métrica**: ver `experimentos/3d/INFORME.md`; para grabar mañana un vídeo y reconstruirlo: `experimentos/3d/reconstruir.sh video.mp4`); estimación de anchuras por la IA (solo orientativa; la medida que cuenta es la de cinta).
 
 **Fuente externa real**: cortes de agua programados de Aguas de Alicante (su servicio ArcGIS público, no es una integración oficial) en el mapa, en «Cerca de ti» y en el panel.
 
-**No implementado**: NaviLens oficial, integración con los sistemas de Aguas o del Ayuntamiento (las obras se registran a mano o desde el listado público), mapas sin conexión, iOS.
+**No implementado**: NaviLens oficial, integración con los sistemas de Aguas o del Ayuntamiento (las obras se registran a mano o desde el listado público), mapas sin conexión, reconstrucción 3D en el servidor tras el escaneo (el experimento con COLMAP funciona aparte, en un ordenador), enlace público de TestFlight (necesita la revisión beta de Apple).
 
 ## 6. Coste (estimación)
 
@@ -84,7 +94,7 @@ IA: `gemini-3-flash-preview` a 0,50 $/M tokens de entrada y 3 $/M de salida ([pr
 | 10.000 | 220 $ | ≈ 110 $ | 2 servidores ≈ 80 € | **≈ 400 €/mes** |
 | 100.000 | 2.200 $ | ≈ 600 $ | ≈ 300 € + mapas ≈ 100 € | **≈ 3.200 €/mes (0,03 €/usuario)** |
 
-Una inspección de obra con Scan (≈20 fotos, análisis minucioso) ≈ 0,12 $. El servidor público de Valhalla no es para producción: con más de unos cientos de usuarios hay que montar uno propio.
+Una inspección de obra con Scan (≈20 fotos, análisis minucioso) ≈ 0,12 $. **Escáner en directo: ≈ 0,03 $ por minuto** medido (8,4 fotogramas por minuto a la IA como mucho, ≈0,34 céntimos cada uno); la visión local del móvil no cuesta nada. Un escaneo de 10 minutos ≈ 0,30 $. El servidor público de Valhalla no es para producción: con más de unos cientos de usuarios hay que montar uno propio.
 
 ## 7. Pitch (4 minutos)
 
@@ -92,8 +102,8 @@ Una inspección de obra con Scan (≈20 fotos, análisis minucioso) ≈ 0,12 $. 
 2. **Qué hace AquaPath (60 s)**: el vídeo de la demo. Foto → IA → veredicto para tus necesidades → aviso que llega al panel en un segundo → el personal lo confirma con cinta métrica → las rutas de todo el mundo lo evitan al momento.
 3. **Por qué es distinto (45 s)**: (a) cada tramo dice su evidencia: comprobado en persona, solo mapa o avisos sin confirmar; nunca promete accesibilidad que nadie ha comprobado; (b) la IA detecta y propone qué cambiar en la obra; decide una persona; (c) la herramienta es también de Aguas: «Qué cambiar en esta obra», cambios entre inspecciones y sus propios cortes de agua programados para anticipar la próxima barrera.
 4. **Accesibilidad para todos (30 s)**: perfiles por necesidades combinables, voz, vibración, lectura fácil con pictogramas, contraste alto, texto grande; sin depender del mapa ni de un solo canal.
-5. **Viabilidad (30 s)**: tecnologías abiertas (OpenStreetMap, Valhalla, MapLibre, Supabase); ≈0,3 céntimos por foto; ≈90 €/mes para 1.000 usuarios. APK ya instalable; misma base para web e iOS.
-6. **Qué falta y cómo lo haríamos (30 s)**: pruebas con personas y con el personal de obra (protocolo preparado), integración con las órdenes de trabajo de Aguas, servidor de rutas propio, medida métrica en 3D con marcador o ARCore.
+5. **Viabilidad (30 s)**: tecnologías abiertas (OpenStreetMap, Valhalla, MapLibre, Supabase); ≈0,3 céntimos por foto; ≈90 €/mes para 1.000 usuarios. APK e iPhone (TestFlight) ya instalables desde una página pública; una sola base para web, Android e iOS.
+6. **Qué falta y cómo lo haríamos (30 s)**: pruebas con personas y con el personal de obra (protocolo preparado), integración con las órdenes de trabajo de Aguas, servidor de rutas propio, medida métrica en 3D en servidor (MapAnything o Depth Anything 3) y escáner con guía por voz (Gemini Live).
 
 ## 8. Tecnologías y licencias
 
@@ -109,6 +119,8 @@ Una inspección de obra con Scan (≈20 fotos, análisis minucioso) ≈ 0,12 $. 
 | Supabase (PostgreSQL + PostGIS, Storage, Realtime, Edge Functions) | Backend | Apache-2.0 (cliente) · PostGIS GPL-2.0 (servidor) |
 | Gemini (Google) | Análisis de fotos y asistente | Servicio comercial (Términos de la API de Gemini) |
 | transformers.js + ONNX Runtime Web + Depth Anything V2 small | Profundidad en el móvil | Apache-2.0 · MIT · Apache-2.0 |
+| MediaPipe Tasks Vision 1.2.3 + EfficientDet-Lite0 (int8) | Visión local continua del escáner (personas, vehículos, mobiliario), empaquetada en la app, sin servicios de Google | Apache-2.0 |
+| GitHub Actions (macOS) + API de App Store Connect | Compilar, firmar y subir la app de iPhone a TestFlight sin Mac | Servicio (minutos de Actions del plan) |
 | imagescript | Pixelado de caras y matrículas | MIT |
 | Atkinson Hyperlegible Next | Tipografía | OFL-1.1 |
 | COLMAP · OpenMVS (experimento 3D) | Reconstrucción 3D | BSD-3-Clause · AGPL-3.0 (ojo si se ofrece como servicio) |
@@ -117,6 +129,31 @@ Una inspección de obra con Scan (≈20 fotos, análisis minucioso) ≈ 0,12 $. 
 
 ## 9. iPhone
 
-No hay app de iPhone instalable: Capacitor genera el proyecto iOS con el mismo código (`npx cap add ios`), pero compilarlo e instalarlo exige un Mac con Xcode y, para TestFlight, una cuenta de Apple Developer (99 $/año). La versión web funciona en el navegador del iPhone (GPS, cámara y mapa), con las limitaciones de voz de Safari.
+- **Instalar**: TestFlight (ver §1). Hoy la prueba es **interna**: la ve el Apple ID del equipo de desarrollador (grupo «Equipo AquaPath»). Para que cualquier iPhone la instale con un enlace público (`testflight.apple.com/join/…`) hace falta la **revisión beta de Apple** (suele tardar menos de 24–48 h): en App Store Connect → AquaPath Alicante → TestFlight → «Pruebas externas» → «+», añadir la compilación, rellenar la información de prueba (contacto con teléfono) y «Enviar a revisión»; después, «Activar enlace público».
+- **Nueva compilación**: GitHub → Actions → «AquaPath iOS» → «Run workflow». El flujo comprueba las credenciales, compila en macOS, crea un certificado de distribución **temporal** con la API de App Store Connect, firma, verifica y sube el IPA, espera el procesado de Apple, lo da al grupo interno y revoca el certificado. Secretos: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. Coste: minutos de macOS del plan de GitHub (≈15 min por compilación; en repositorios privados cuentan ×10).
+- **Verificado**: compilación 2 firmada (IPA de 9 MB, perfil App Store), procesada por Apple como «VALID» en ≈2,5 min; arranque en el simulador de iPhone 17 Pro (Xcode 26.6). Info.plist con textos de cámara, ubicación, micrófono, voz, movimiento y galería; manifiesto de privacidad; sin cifrado propio.
+
+## 10. Escáner en directo: cómo funciona, medidas y alternativas
+
+**Arquitectura híbrida** (todo en el móvil salvo la IA y el panel; no usa servicios de Google ni ARCore, que no existen en la ROM china de Xiaomi):
+1. Cámara trasera a pantalla completa (`getUserMedia`), con la pantalla siempre encendida mientras escanea.
+2. **Visión local continua** (MediaPipe EfficientDet-Lite0 en WebAssembly): personas, vehículos y mobiliario con **seguimiento entre fotogramas** y cajas sobre el vídeo. Mide su propio coste: si la GPU del móvil va lenta pasa a CPU, y se pausa antes que congelar la pantalla.
+3. **Selección automática de fotogramas** para la IA: solo si hay luz, no está movido (nitidez, movimiento relativo a la escena, giroscopio) y aporta algo (escena nueva, giro ≥30°, ≥6 m recorridos o balizamiento a la vista), con una llamada a la vez y tope de 10 por minuto.
+4. **IA en la nube** (Gemini por la función `ia`): barreras con cajas, gravedad y a quién afectan; las caras y matrículas se difuminan antes de guardar.
+5. **Consolidación sin duplicados**: mismo tipo, a menos de 12 m y mirando hacia el mismo lado = mismo hallazgo (suma vistas). Va al panel **una sola vez**, como «detectado», cuando se ha visto dos veces o bloquea con confianza alta; sin conexión, se guarda y se envía al volver.
+6. **Cobertura y modelo 2D**: rosa de 8 direcciones (brújula) con lo que falta por mirar, plano del recorrido (GPS) con cada hallazgo en la dirección en que se vio, último fotograma analizado con sus cajas, voz opcional y resumen con métricas al terminar. El personal confirma después, con su código.
+
+**Medidas** (29/11, Chrome real con cámara simulada; vídeos CC de `evaluacion/videos/`, que no se usaron para ajustar):
+
+| Vídeo | Fotogramas a la IA | Latencia (mediana · máx.) | Hallazgos distintos | Avistamientos agrupados | Coste |
+|---|---|---|---|---|---|
+| Chicago, acera cerrada (vallas, bidones, conos) | 7 en 50 s (8,4/min) | 6,0 s · 10,4 s | 7 (valla, acera cortada, sin paso alternativo, paso estrecho…) | 5 | 0,029 $/min |
+| Liubliana, zanja con excavadoras | 7 en 50 s (8,4/min) | 5,3 s · 7,4 s | 4 (zanja, maquinaria, acera cortada, falta señalización) | 15 | 0,029 $/min |
+
+En ese ordenador sin GPU la visión local fue a ≈2 fps (CPU emulada); en un móvil con GPU se espera bastante más: **pendiente de medir en el Xiaomi**. La e2e completa del juez se superó sin regresiones con el escáner integrado.
+
+**APIs comerciales revisadas** (precios del 29/11; detalle y enlaces en `docs/v2/investigacion-escaner.md`): ninguna es claramente mejor para detectar barreras en directo con un JSON fiable.
+- **Gemini Live** (`gemini-3.8-live`): solo responde en audio (el texto llega como transcripción), sesiones de 2 min con vídeo sin compresión y cobra todo el contexto en cada turno: **≈0,20 $/min** más el audio, frente a ≈0,03 $/min de AquaPath. Útil más adelante para una guía por voz.
+- **3D comercial**: KIRI Engine API, 1 $ por captura (mínimo 500 créditos); Niantic Spatial, 50 $/mes por 105.000 créditos (≈58 min de escaneo); Polycam no tiene API pública; Luma cerró la captura 3D. Para AquaPath, el 3D iría en servidor con modelos abiertos (MapAnything o Depth Anything 3, Apache-2.0) cuando haga falta medir.
 
 Capturas reales en `entregables/capturas/` (APK en el emulador Android 15, Chrome real y el panel).
