@@ -20,25 +20,8 @@ export interface Posicion {
 
 export type EstadoGps = 'buscando' | 'ok' | 'denegado' | 'no_disponible' | 'impreciso'
 
-/** Sigue la posición real. Devuelve una función para dejar de seguirla. */
-export async function seguirPosicion(alCambiar: (p: Posicion) => void, alFallar: (e: EstadoGps) => void): Promise<() => void> {
-  if (esNativo()) {
-    try {
-      const permiso = await Geolocation.requestPermissions({ permissions: ['location'] })
-      if (permiso.location === 'denied') {
-        alFallar('denegado')
-        return () => {}
-      }
-      const id = await Geolocation.watchPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 }, (pos, err) => {
-        if (err || !pos) return alFallar(String(err?.message ?? '').includes('denied') ? 'denegado' : 'no_disponible')
-        alCambiar({ punto: [pos.coords.longitude, pos.coords.latitude], precisionM: pos.coords.accuracy, rumbo: pos.coords.heading ?? null, hora: pos.timestamp })
-      })
-      return () => void Geolocation.clearWatch({ id })
-    } catch {
-      alFallar('no_disponible')
-      return () => {}
-    }
-  }
+/** GPS del WebView: usa LocationManager de Android (o CoreLocation en iOS), sin servicios de Google. */
+function seguirConNavegador(alCambiar: (p: Posicion) => void, alFallar: (e: EstadoGps) => void): () => void {
   if (!('geolocation' in navigator)) {
     alFallar('no_disponible')
     return () => {}
@@ -49,6 +32,51 @@ export async function seguirPosicion(alCambiar: (p: Posicion) => void, alFallar:
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 },
   )
   return () => navigator.geolocation.clearWatch(id)
+}
+
+/**
+ * Sigue la posición real. En el APK prueba el plugin nativo, que en Android usa Google Play Services;
+ * en móviles sin ellos (ROM china, Huawei) pasa al GPS del WebView. Devuelve una función para dejar de seguirla.
+ */
+export async function seguirPosicion(alCambiar: (p: Posicion) => void, alFallar: (e: EstadoGps) => void): Promise<() => void> {
+  if (!esNativo()) return seguirConNavegador(alCambiar, alFallar)
+  try {
+    const permiso = await Geolocation.requestPermissions({ permissions: ['location'] })
+    if (permiso.location === 'denied') {
+      alFallar('denegado')
+      return () => {}
+    }
+  } catch {
+    // Sin el plugin (sin Google Play Services): el permiso lo pide el propio WebView.
+    return seguirConNavegador(alCambiar, alFallar)
+  }
+  let alternativa: (() => void) | null = null
+  let recibido = false
+  const pasarANavegador = () => {
+    if (alternativa) return
+    alternativa = seguirConNavegador(alCambiar, alFallar)
+  }
+  let id: string | null = null
+  try {
+    id = await Geolocation.watchPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 3000 }, (pos, err) => {
+      if (err || !pos) {
+        if (String(err?.message ?? '').toLowerCase().includes('denied')) return alFallar('denegado')
+        // Error del proveedor nativo (p. ej., sin Google Play Services): GPS del WebView.
+        return pasarANavegador()
+      }
+      recibido = true
+      alCambiar({ punto: [pos.coords.longitude, pos.coords.latitude], precisionM: pos.coords.accuracy, rumbo: pos.coords.heading ?? null, hora: pos.timestamp })
+    })
+  } catch {
+    pasarANavegador()
+  }
+  // Si en 12 s el plugin no ha dado ninguna posición, también se prueba el GPS del WebView.
+  const espera = window.setTimeout(() => !recibido && pasarANavegador(), 12000)
+  return () => {
+    window.clearTimeout(espera)
+    if (id) void Geolocation.clearWatch({ id })
+    alternativa?.()
+  }
 }
 
 /** Brújula: hacia dónde mira el móvil (0 = norte). Útil para la foto de un obstáculo. */

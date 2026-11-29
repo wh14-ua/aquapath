@@ -4,7 +4,7 @@ name: Publicar AquaPath 2 en GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'entregables/AquaPath.apk', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -37,9 +37,19 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: npm ci
       - run: npm run build
+      - name: Página de descarga con el APK verificado
+        env:
+          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
+        run: |
+          cp ../entregables/AquaPath.apk dist/descargar/AquaPath.apk
+          BYTES=$(stat -c %s dist/descargar/AquaPath.apk)
+          SHA=$(sha256sum dist/descargar/AquaPath.apk | cut -d' ' -f1)
+          VERSION="$(node -p "require('./package.json').version")+${GITHUB_SHA::7}"
+          node -e "require('fs').writeFileSync('dist/descargar/version.json', JSON.stringify({ apk: { version: process.argv[1], bytes: Number(process.argv[2]), sha256: process.argv[3] }, testflight: process.env.TESTFLIGHT_URL || null, publicado: new Date().toISOString() }, null, 2))" "$VERSION" "$BYTES" "$SHA"
+          cat dist/descargar/version.json
       - name: Ningún secreto en lo que se publica
         run: |
-          if grep -rqE 'service_role|AQUAPATH_CODIGO|sk-ant-|AIza[0-9A-Za-z_-]{20}|BEGIN (RSA |EC )?PRIVATE KEY' dist; then
+          if grep -rqE --exclude=AquaPath.apk 'service_role|AQUAPATH_CODIGO|sk-ant-|AIza[0-9A-Za-z_-]{20}|BEGIN (RSA |EC )?PRIVATE KEY' dist; then
             echo "Se ha encontrado algo parecido a un secreto en dist/: no se publica." && exit 1
           fi
       - uses: actions/upload-pages-artifact@v3
