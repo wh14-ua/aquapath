@@ -131,16 +131,20 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 
 /* ---------- hoja inferior ---------- */
 .hoja {
-  position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain;
-  padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); background: var(--papel);
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; max-height: 50vh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 18px calc(18px + env(safe-area-inset-bottom)); background: var(--papel);
   border-radius: var(--radio-hoja) var(--radio-hoja) 0 0; box-shadow: 0 -6px 26px rgb(16 42 67 / 0.16);
 }
 .hoja.alta { max-height: 86vh; }
+.hoja.plegada { max-height: 26vh; }
+.asa-boton { display: block; width: 100%; min-height: 32px; padding: 12px 0 8px; border: 0; background: transparent; cursor: pointer; position: sticky; top: 0; z-index: 1; background: var(--papel); }
+.asa-boton .asa { margin: 0 auto; }
 .hoja .asa { width: 44px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--borde); }
 .hoja-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; }
 @media (min-width: 900px) {
   .hoja { left: 16px; right: auto; top: 86px; bottom: 16px; width: 420px; max-height: none; border-radius: var(--radio-hoja); }
-  .hoja .asa { display: none; }
+  .hoja .asa-boton { display: none; }
+  .hoja.plegada { max-height: none; }
 }
 
 /* ---------- tarjetas y estados ---------- */

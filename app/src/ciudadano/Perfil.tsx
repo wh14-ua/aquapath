@@ -69,6 +69,9 @@ export function Perfil(p: { perfil: TPerfil; guardar: (x: TPerfil) => void; cerr
             </button>
           )}
         </div>
+        <p className="nota" style={{ marginTop: '1.4rem' }}>
+          ¿Trabajas en una obra o en Aguas de Alicante? <a href="#/scan">Inspeccionar una obra</a> · <a href="#/control">Panel de gestión</a>
+        </p>
       </div>
     </div>
   )

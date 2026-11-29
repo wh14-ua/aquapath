@@ -44,6 +44,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const [mensaje, setMensaje] = useState<{ texto: string; tipo: 'info' | 'alerta' } | null>(null)
   const [pasoActual, setPasoActual] = useState(0)
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
+  const [hojaPlegada, setHojaPlegada] = useState(false)
   const [asistente, setAsistente] = useState<{ pregunta: string; pensando: boolean; pasos: PasoAsistente[]; respuesta: string | null; error: string | null } | null>(null)
   const ultimaBusqueda = useRef<Lugar[]>([])
   const ultimoRecalculo = useRef(0)
@@ -399,7 +400,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
         </div>
       )}
 
-      <div className="botones-mapa" style={{ bottom: 'calc(62vh + 12px)' }}>
+      <div className="botones-mapa" style={{ bottom: hojaPlegada ? 'calc(26vh + 12px)' : 'calc(50vh + 12px)' }}>
         {gps.posicion && (
           <button className="redondo" aria-label="Centrar en mi ubicación" onClick={() => setCentrarEn({ punto: gps.posicion!.punto, zoom: 17.5, clave: Date.now() })}>
             <IconoUbicacion />
@@ -407,8 +408,10 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
         )}
       </div>
 
-      <div className={`hoja${estado === 'avisar' || estado === 'pasar' ? ' alta' : ''}`}>
-        <div className="asa" aria-hidden="true" />
+      <div className={`hoja${estado === 'avisar' || estado === 'pasar' ? ' alta' : ''}${hojaPlegada && estado !== 'avisar' && estado !== 'pasar' ? ' plegada' : ''}`}>
+        <button className="asa-boton" aria-expanded={!hojaPlegada} aria-label={hojaPlegada ? 'Mostrar el panel' : 'Ver más mapa'} onClick={() => setHojaPlegada((x) => !x)}>
+          <span className="asa" aria-hidden="true" />
+        </button>
 
         {estado === 'inicio' && (
           <section aria-labelledby="titulo-inicio">
@@ -452,6 +455,9 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 </li>
               ))}
             </ul>
+            <p className="nota" style={{ marginTop: '1rem' }}>
+              ¿Trabajas en la obra? <a href="#/scan">Inspeccionar</a> · <a href="#/control">Panel de gestión</a>
+            </p>
           </section>
         )}
 

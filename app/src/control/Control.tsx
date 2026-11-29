@@ -86,6 +86,23 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const [aviso, setAviso] = useState<string | null>(null)
   const [inspecciones, setInspecciones] = useState<any[]>([])
   const [autor, setAutor] = useState(() => localStorage.getItem('aquapath.autor') ?? '')
+  const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
+
+  // Al elegir algo en la lista, el mapa va a ello.
+  useEffect(() => {
+    if (!sel) return
+    if (sel.tipo === 'obstaculo') {
+      const o = datos.obstaculos.find((x) => x.id === sel.id)
+      if (o) setCentrarEn({ punto: o.posicion, zoom: 18.5, clave: Date.now() })
+    } else {
+      const b = datos.obras.find((x) => x.id === sel.id)
+      if (b?.zona.length) {
+        const lon = b.zona.reduce((a, p) => a + p[0], 0) / b.zona.length
+        const lat = b.zona.reduce((a, p) => a + p[1], 0) / b.zona.length
+        setCentrarEn({ punto: [lon, lat], zoom: 18, clave: Date.now() })
+      }
+    }
+  }, [sel?.id])
 
   useEffect(() => {
     void leerInspecciones(20).then(setInspecciones).catch(() => {})
@@ -224,6 +241,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
             obras={datos.obras}
             obstaculos={visibles}
             seleccionado={sel?.tipo === 'obstaculo' ? sel.id : null}
+            centrarEn={centrarEn}
             dibujo={modo ? dibujo : undefined}
             resumen={`${datos.obras.length} obras y ${visibles.length} obstáculos.`}
             alElegirObstaculo={(id) => !modo && setSel({ tipo: 'obstaculo', id })}
