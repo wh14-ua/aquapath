@@ -7,6 +7,7 @@ import { preguntarAsistente, type PasoAsistente } from '../lib/asistente'
 import { buscarLugares } from '../lib/buscar'
 import { config, hayNube } from '../lib/config'
 import { reportarOGuardar } from '../lib/datos'
+import { cortesDeAgua, textoCorte, type CorteAgua } from '../lib/fuentes'
 import { callar, decir, escuchar, esNativo, hayEscucha, vibrar } from '../lib/dispositivo'
 import { useDatos, useGps } from '../lib/ganchos'
 import { distanciaALineaM, distanciaM, NOMBRE_CATEGORIA, textoEstado, textoGravedad } from '../lib/obstaculos'
@@ -46,6 +47,12 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const [pasoActual, setPasoActual] = useState(0)
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
   const [hojaPlegada, setHojaPlegada] = useState(false)
+  const [cortes, setCortes] = useState<CorteAgua[]>([])
+  useEffect(() => {
+    const ctl = new AbortController()
+    void cortesDeAgua(ctl.signal).then(setCortes).catch(() => {})
+    return () => ctl.abort()
+  }, [])
   const [asistente, setAsistente] = useState<{ pregunta: string; pensando: boolean; pasos: PasoAsistente[]; respuesta: string | null; error: string | null } | null>(null)
   const ultimaBusqueda = useRef<Lugar[]>([])
   const ultimoRecalculo = useRef(0)
@@ -314,9 +321,10 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     const items = [
       ...datos.obras.map((o) => ({ id: o.id, tipo: 'obra' as const, nombre: o.nombre, detalle: `${o.entidad} · hasta ${o.fin ? new Date(o.fin).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : 'fecha sin publicar'}`, punto: o.zona[0], d: distanciaM(ref, o.zona[0]) })),
       ...datos.obstaculos.map((o) => ({ id: o.id, tipo: 'obstaculo' as const, nombre: NOMBRE_CATEGORIA[o.categoria], detalle: `${textoGravedad(o)} · ${textoEstado(o)}`, punto: o.posicion, d: distanciaM(ref, o.posicion) })),
+      ...cortes.filter((c) => distanciaM(ref, c.punto) < 1500).map((c) => ({ id: `corte-${c.id}`, tipo: 'corte' as const, nombre: c.direccion, detalle: `${textoCorte(c)} (Aguas de Alicante)`, punto: c.punto, d: distanciaM(ref, c.punto) })),
     ]
     return items.sort((a, b) => a.d - b.d).slice(0, 6)
-  }, [datos.obras, datos.obstaculos, origen])
+  }, [datos.obras, datos.obstaculos, cortes, origen])
 
   const resumenMapa = ruta
     ? `Ruta de ${distanciaCorta(ruta.distanciaM)} hasta ${destino?.nombre}.`
@@ -341,6 +349,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
       <Mapa
         obras={datos.obras}
         obstaculos={datos.obstaculos}
+        cortes={cortes}
         rutas={resultado?.rutas}
         rutaElegida={elegida}
         posicion={gps.posicion}

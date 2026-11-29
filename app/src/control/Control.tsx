@@ -5,6 +5,7 @@ import { IconoLogo } from '../comun/iconos'
 import { Mapa } from '../comun/Mapa'
 import { comparar, visitas } from '../lib/cambios'
 import { control, leerHistorial, leerInspecciones } from '../lib/datos'
+import { cortesDeAgua, type CorteAgua } from '../lib/fuentes'
 import { useDatos } from '../lib/ganchos'
 import { deLaObra, NOMBRE_CATEGORIA, prioridad, textoEstado, textoGravedad } from '../lib/obstaculos'
 import { NECESIDADES } from '../lib/perfil'
@@ -88,6 +89,10 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const [inspecciones, setInspecciones] = useState<any[]>([])
   const [autor, setAutor] = useState(() => localStorage.getItem('aquapath.autor') ?? '')
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
+  const [cortes, setCortes] = useState<CorteAgua[]>([])
+  useEffect(() => {
+    void cortesDeAgua().then(setCortes).catch(() => {})
+  }, [])
 
   // Al elegir algo en la lista, el mapa va a ello.
   useEffect(() => {
@@ -227,6 +232,19 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
               </ul>
             </>
           )}
+          <h3 style={{ marginTop: '1.2rem' }}>Cortes de agua programados</h3>
+          <p className="nota">Servicio público de Aguas de Alicante (no es una integración oficial). Donde hay corte suele haber cuadrilla y acera ocupada: conviene inspeccionar.</p>
+          <ul className="lista">
+            {cortes.map((c) => (
+              <li key={c.id}>
+                <button className="lista-boton" onClick={() => setCentrarEn({ punto: c.punto, zoom: 18, clave: Date.now() })}>
+                  <strong>{c.direccion}</strong>
+                  <span className="sub">{c.estado} · {c.inicio} – {c.fin}</span>
+                </button>
+              </li>
+            ))}
+            {!cortes.length && <li className="nota">Ninguno publicado ahora mismo.</li>}
+          </ul>
           <h3 style={{ marginTop: '1.2rem' }}>Últimos análisis de la IA</h3>
           <ul className="lista">
             {inspecciones.slice(0, 6).map((i) => (
@@ -241,6 +259,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
           <Mapa
             obras={datos.obras}
             obstaculos={visibles}
+            cortes={cortes}
             seleccionado={sel?.tipo === 'obstaculo' ? sel.id : null}
             centrarEn={centrarEn}
             dibujo={modo ? dibujo : undefined}

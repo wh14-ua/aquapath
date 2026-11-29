@@ -8,11 +8,14 @@ import { circle } from '@turf/turf'
 import { useEffect, useRef } from 'react'
 import { config } from '../lib/config'
 import type { Posicion } from '../lib/dispositivo'
+import type { CorteAgua } from '../lib/fuentes'
 import type { LonLat, Obra, Obstaculo, Ruta } from '../lib/tipos'
 
 export interface PropsMapa {
   obras: Obra[]
   obstaculos: Obstaculo[]
+  /** Cortes de agua programados (Aguas de Alicante): aviso de posible obra. */
+  cortes?: CorteAgua[]
   rutas?: Ruta[]
   rutaElegida?: number
   posicion?: Posicion | null
@@ -97,6 +100,7 @@ export function Mapa(p: PropsMapa) {
       m.addSource('yo', { type: 'geojson', data: vacio })
       m.addSource('destino', { type: 'geojson', data: vacio })
       m.addSource('dibujo', { type: 'geojson', data: vacio })
+      m.addSource('cortes', { type: 'geojson', data: vacio })
       m.addLayer({ id: 'obras-relleno', type: 'fill', source: 'obras', paint: { 'fill-pattern': 'rayas-obra', 'fill-opacity': 0.9 } })
       m.addLayer({ id: 'obras-borde', type: 'line', source: 'obras', paint: { 'line-color': '#1a1a1a', 'line-width': 2 } })
       m.addLayer({ id: 'alternativas', type: 'line', source: 'alternativas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#7b8a99', 'line-width': 5, 'line-opacity': 0.7 } })
@@ -118,6 +122,7 @@ export function Mapa(p: PropsMapa) {
           'circle-stroke-width': ['case', ['get', 'seleccionado'], 5, 2.5],
         },
       })
+      m.addLayer({ id: 'cortes', type: 'circle', source: 'cortes', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 5, 18, 10], 'circle-color': '#1f7ae0', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } })
       m.addLayer({ id: 'destino', type: 'circle', source: 'destino', paint: { 'circle-radius': 11, 'circle-color': '#102a43', 'circle-stroke-color': '#fff', 'circle-stroke-width': 4 } })
       m.addLayer({ id: 'yo-precision', type: 'fill', source: 'yo', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#0a4d8c', 'fill-opacity': 0.12 } })
       m.addLayer({ id: 'yo', type: 'circle', source: 'yo', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 9, 'circle-color': '#0a4d8c', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3.5 } })
@@ -160,6 +165,7 @@ export function Mapa(p: PropsMapa) {
         { ...circle(o.posicion, o.radioM / 1000, { steps: 24, units: 'kilometers' }), properties: { id: o.id, estado: o.estado } },
       ]),
     })
+    fuente('cortes')?.setData({ type: 'FeatureCollection', features: (q.cortes ?? []).map((c) => ({ type: 'Feature', properties: { id: c.id }, geometry: { type: 'Point', coordinates: c.punto } })) })
     const { tramos, otras } = datosRuta(q.rutas ?? [], q.rutaElegida ?? 0)
     fuente('ruta')?.setData(tramos)
     fuente('alternativas')?.setData(otras)
@@ -201,7 +207,7 @@ export function Mapa(p: PropsMapa) {
     if (!r) ultimaRuta.current = ''
   }
 
-  useEffect(pintar, [p.obras, p.obstaculos, p.rutas, p.rutaElegida, p.posicion, p.destino, p.dibujo, p.seleccionado, p.seguir])
+  useEffect(pintar, [p.cortes, p.obras, p.obstaculos, p.rutas, p.rutaElegida, p.posicion, p.destino, p.dibujo, p.seleccionado, p.seguir])
 
   // Seguir a la persona durante la navegación.
   useEffect(() => {
