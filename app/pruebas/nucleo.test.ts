@@ -323,3 +323,26 @@ describe('escáner en directo: hallazgos sin duplicados', () => {
     expect(faltan(new Set([0, 1, 2, 3, 4, 5]))).toEqual(['oeste', 'noroeste'])
   })
 })
+
+describe('compatibilidad con iOS antiguos', () => {
+  it('AbortSignal.any y timeout funcionan aunque falten en la plataforma', async () => {
+    const original = { any: AbortSignal.any, timeout: AbortSignal.timeout }
+    // @ts-expect-error se simula un WKWebView de iOS 15
+    delete AbortSignal.any
+    // @ts-expect-error se simula un WKWebView de iOS 15
+    delete AbortSignal.timeout
+    try {
+      await import('../src/lib/compat?ios15')
+      const a = new AbortController()
+      const s = AbortSignal.any([a.signal, AbortSignal.timeout(10_000)])
+      expect(s.aborted).toBe(false)
+      a.abort()
+      expect(s.aborted).toBe(true)
+      const t = AbortSignal.timeout(5)
+      await new Promise((ok) => setTimeout(ok, 20))
+      expect(t.aborted).toBe(true)
+    } finally {
+      Object.assign(AbortSignal, original)
+    }
+  })
+})
