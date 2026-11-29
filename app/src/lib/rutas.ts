@@ -397,6 +397,73 @@ export function actualizarAvisos(res: ResultadoRutas, datos: DatosRuta, perfil: 
   }
 }
 
+/** Lo que hace falta saber de los datos para calcular con ellos: si aún no han llegado o si hay cambios anunciados. */
+export interface EstadoDatos extends DatosRuta {
+  cargando: boolean
+  actualizando: boolean
+}
+
+/**
+ * Calcula una ruta solo con datos al día (D-22). Si la primera carga o una recarga anunciada por el tiempo real están
+ * en curso, las espera (hasta `limiteMs`); si mientras se calculaba llegó o se anunció algo nuevo que corta la ruta, no
+ * la da por buena y la calcula otra vez antes de devolverla. Así nunca se muestra una ruta hecha con datos que ya se
+ * sabe que han cambiado. `pendiente`: se agotó la espera y aún faltan la primera carga o cambios anunciados.
+ * Devuelve null si la petición se cancela (`sigue` da false).
+ */
+export async function calcularAlDia(o: {
+  leer: () => EstadoDatos
+  calcular: (d: DatosRuta) => Promise<ResultadoRutas>
+  perfil: Perfil
+  limiteMs: number
+  sigue?: () => boolean
+  /** La persona ha pulsado «Calcular sin esperar». */
+  saltar?: () => boolean
+  alEsperar?: (motivo: 'carga' | 'cambios' | null) => void
+  esperar?: (ms: number) => Promise<void>
+  ahora?: () => number
+}): Promise<{ r: ResultadoRutas; datos: DatosRuta; pendiente: 'carga' | 'cambios' | null } | null> {
+  const esperar = o.esperar ?? ((ms: number) => new Promise<void>((ok) => setTimeout(ok, ms)))
+  const ahora = o.ahora ?? Date.now
+  const sigue = o.sigue ?? (() => true)
+  const limite = ahora() + o.limiteMs
+  const motivo = (e: EstadoDatos) => (e.cargando ? 'carga' : e.actualizando ? 'cambios' : null)
+  const aguardar = async () => {
+    if (!motivo(o.leer())) return
+    o.alEsperar?.(motivo(o.leer()))
+    while (motivo(o.leer()) && ahora() < limite && !o.saltar?.() && sigue()) await esperar(200)
+    o.alEsperar?.(null)
+  }
+  const instantanea = (): DatosRuta => {
+    const e = o.leer()
+    return { obras: e.obras, obstaculos: e.obstaculos }
+  }
+  await aguardar()
+  if (!sigue()) return null
+  let datos = instantanea()
+  let r = await o.calcular(datos)
+  for (let vuelta = 0; vuelta < 3; vuelta++) {
+    if (!sigue()) return null
+    await aguardar() // lo que se anunció mientras se calculaba
+    if (!sigue()) return null
+    const nuevos = instantanea()
+    const conocidos = huellaDatos(datos)
+    const corta = r.rutas.some((x) => {
+      const c = revisarRuta(x.geometria, conocidos, nuevos, o.perfil).corta
+      return c.obras.length + c.obstaculos.length > 0
+    })
+    if (!corta) {
+      // Lo nuevo (si lo hay) no la corta: se queda, con los avisos y la evidencia de ahora.
+      r = actualizarAvisos(r, nuevos, o.perfil)
+      datos = nuevos
+      break
+    }
+    datos = nuevos
+    r = await o.calcular(datos)
+  }
+  if (!sigue()) return null
+  return { r, datos, pendiente: motivo(o.leer()) }
+}
+
 // ---------- precisión del GPS durante la navegación ----------
 
 export const UMBRAL_GPS_M = 60
