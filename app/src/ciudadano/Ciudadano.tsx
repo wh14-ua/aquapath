@@ -471,7 +471,18 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
     }
     // Avisos de obstáculos cercanos, una sola vez cada uno.
     for (const a of ruta.avisos) {
-      if (!a.posicion || !a.obstaculoId || avisados.current.has(a.obstaculoId) || a.tipo === 'evitado') continue
+      if (!a.posicion || !a.obstaculoId || avisados.current.has(a.obstaculoId)) continue
+      if (a.tipo === 'evitado') {
+        // La ruta lo esquiva, pero si la persona se acerca igualmente (se ha saltado el desvío), se le dice.
+        const o = datos.obstaculos.find((x) => x.id === a.obstaculoId)
+        if (!o || distanciaM(aqui, a.posicion) > 25) continue
+        avisados.current.add(a.obstaculoId)
+        const texto = `Atención: ${NOMBRE_CATEGORIA[o.categoria].toLowerCase()} a menos de 25 metros.`
+        setMensaje({ texto, tipo: 'alerta' })
+        void vibrar('peligro')
+        if (perfil.voz) void decir(texto)
+        continue
+      }
       if (distanciaM(aqui, a.posicion) < 40) {
         avisados.current.add(a.obstaculoId)
         setMensaje({ texto: a.texto, tipo: 'alerta' })
