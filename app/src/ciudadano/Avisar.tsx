@@ -82,15 +82,16 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
     }
   }
 
-  /** La IA tarda: la persona deja de esperar y sigue por otro lado. */
-  function dejarDeEsperar(despues: 'sin_foto' | 'otro_camino') {
+  /** La IA tarda: la persona deja de esperar y vuelve al principio, avisa sin foto o busca otro camino. */
+  function dejarDeEsperar(despues: 'inicio' | 'sin_foto' | 'otro_camino') {
     ronda.current++
     cancelar.current?.abort()
     setAnalizando(false)
     if (despues === 'otro_camino') return p.buscarOtro()
     setFoto(null)
     setError(null)
-    setSinFoto(true)
+    setSinFoto(despues === 'sin_foto')
+    titulo.current?.focus() // el botón pulsado desaparece: el foco no se pierde
   }
 
   async function enviar(barreras: Partial<BarreraDetectada>[]) {
@@ -129,7 +130,19 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
         </button>
       </div>
 
-      <input ref={entrada} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void elegirFoto(e.target.files?.[0])} />
+      <input
+        ref={entrada}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          const archivo = e.target.files?.[0]
+          // Se vacía para que elegir otra vez la misma foto (tras cancelar o un error) vuelva a analizarla.
+          e.target.value = ''
+          void elegirFoto(archivo)
+        }}
+      />
 
       {!foto && !sinFoto && (
         <div className="columna">
@@ -172,7 +185,8 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
                   </button>
                 </div>
               )}
-              <button className="boton" onClick={() => cancelar.current?.abort()}>
+              {/* Cancelar vuelve al principio (hacer otra foto o avisar), nunca a una pantalla sin salida. */}
+              <button className="boton" onClick={() => dejarDeEsperar('inicio')}>
                 Cancelar
               </button>
             </div>
