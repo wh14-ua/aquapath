@@ -152,6 +152,8 @@ Una inspección de obra con Scan (≈20 fotos, análisis minucioso) ≈ 0,12 $. 
 | Chicago, acera cerrada (vallas, bidones, conos) | 7 en 50 s (8,4/min) | 6,0 s · 10,4 s | 7 (valla, acera cortada, sin paso alternativo, paso estrecho…) | 5 | 0,029 $/min |
 | Liubliana, zanja con excavadoras | 7 en 50 s (8,4/min) | 5,3 s · 7,4 s | 4 (zanja, maquinaria, acera cortada, falta señalización) | 15 | 0,029 $/min |
 
+**Medidas del juez independiente** (ronda 4, 30/11 00:10–00:40, `evaluacion/escaner.mjs` con 4 vídeos, uno de ellos —Saint-Étienne— nunca visto por quien construye): cámara siempre activa (≥4,73 s de vídeo por cada 5 s), primer envío a la IA a los 1,6 s, 96/96 fotogramas respondidos con mediana de 3,8–4,4 s, ≤10 fotogramas por minuto, precisión del 86–100 %, **12/12 barreras evidentes detectadas**, todo lo detectado en el panel en 77–501 ms (sin errores 429), tarea más larga del navegador ≤341 ms; coste ≈0,036–0,039 $/min según la app. Nota global de la ronda 4: **63/100, no rechazado** (`evaluacion/ultima-evaluacion.md`); sus defectos D-23c, D-26, D-28, D-29, D-30, D-31 y D-32 se corrigieron después (30/11, 00:45).
+
 En ese ordenador sin GPU la visión local fue a ≈2 fps (CPU emulada); en un móvil con GPU se espera bastante más: **pendiente de medir en el Xiaomi**. La e2e completa del juez se superó sin regresiones con el escáner integrado.
 
 **APIs comerciales revisadas** (precios del 29/11; detalle y enlaces en `docs/v2/investigacion-escaner.md`): ninguna es claramente mejor para detectar barreras en directo con un JSON fiable.
