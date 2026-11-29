@@ -1,6 +1,7 @@
 // Rutas peatonales reales con Valhalla (OpenStreetMap): perfiles accesibles, zonas excluidas y evidencia por tramo.
+import { booleanIntersects, booleanPointInPolygon, lineString, point, polygon } from '@turf/turf'
 import { config } from './config'
-import { aEvitar, anillo, anilloObra, distanciaALineaM, NOMBRE_CATEGORIA } from './obstaculos'
+import { aEvitar, afectaA, anillo, anilloObra, distanciaALineaM, NOMBRE_CATEGORIA, vigente } from './obstaculos'
 import { costePeatonal, margenRuidoM, tiene } from './perfil'
 import type { AvisoRuta, Evidencia, LonLat, Obra, Obstaculo, Paso, Perfil, Ruta, Tramo } from './tipos'
 
@@ -217,7 +218,7 @@ export function avisosDe(ruta: Ruta, datos: DatosRuta, perfil: Perfil, evitados:
     const nombre = NOMBRE_CATEGORIA[o.categoria]
     avisos.push(
       o.estado === 'detectado'
-        ? { tipo: 'sin_confirmar', texto: `${nombre} avisado y sin confirmar junto a tu ruta`, posicion: o.posicion, obstaculoId: o.id }
+        ? { tipo: 'sin_confirmar', texto: `${nombre}: aviso sin confirmar junto a tu ruta`, posicion: o.posicion, obstaculoId: o.id }
         : { tipo: 'obra_cerca', texto: `${nombre} en tu ruta: ${o.gravedad === 'aviso' ? 'conviene saberlo' : 'pasa con cuidado'}`, posicion: o.posicion, obstaculoId: o.id },
     )
   }
@@ -232,27 +233,63 @@ export interface ResultadoRutas {
   /** true si no se pudo esquivar todo lo que dificulta y se ha vuelto a calcular evitando solo lo que bloquea. */
   relajada: boolean
   evitados: Obstaculo[]
+  /** Quiere evitar el ruido, pero no había camino lejos de las obras: obra más cercana a la primera ruta y a cuántos metros pasa. */
+  ruido?: { obra: string; distanciaM: number } | null
 }
 
 /** Metros alrededor de la salida y la llegada en los que un obstáculo puede anular el tramo donde está la persona. */
 const JUNTO_A_EXTREMO_M = 50
+
+const cerrar = (a: LonLat[]): LonLat[] => (a.length && (a[0][0] !== a[a.length - 1][0] || a[0][1] !== a[a.length - 1][1]) ? [...a, a[0]] : a)
+
+/** ¿Pasa la línea por dentro de la zona (un vértice dentro o un tramo que corta el borde)? */
+export function cruzaZona(linea: LonLat[], zona: LonLat[]): boolean {
+  const anilloCerrado = cerrar(zona)
+  if (anilloCerrado.length < 4 || !linea.length) return false
+  const pol = polygon([anilloCerrado])
+  return linea.length === 1 ? booleanPointInPolygon(point(linea[0]), pol) : booleanIntersects(lineString(linea), pol)
+}
+
+/** Metros entre una línea y una zona (0 si la cruza). Entre tramos que no se cortan, lo más cerca siempre es un vértice. */
+export function distanciaAZonaM(linea: LonLat[], zona: LonLat[]): number {
+  if (cruzaZona(linea, zona)) return 0
+  let min = Infinity
+  for (const p of linea) min = Math.min(min, distanciaALineaM(p, zona))
+  for (const p of zona) min = Math.min(min, distanciaALineaM(p, linea))
+  return min
+}
+
+/** Texto cuando no se ha podido evitar el ruido de una obra. */
+export function textoRuido(distanciaM: number): string {
+  return `No hay forma de evitar el ruido de la obra: esta ruta pasa ${distanciaM < 5 ? 'junto a ella' : `a unos ${Math.round(distanciaM / 5) * 5} m`}.`
+}
 
 /**
  * Calcula rutas reales. Primero evita todo lo que afecta a la persona; si no hay camino, solo lo que bloquea.
  * Valhalla excluye calles enteras: un obstáculo junto a la persona (que suele avisar desde allí) puede dejarla
  * «encerrada». Último intento: sin excluir lo que está junto a la salida o la llegada, y se descarta cualquier
  * ruta que pase por ello. Nunca se devuelve una ruta que atraviese un obstáculo que bloquea.
+ * Alejarse del ruido es una preferencia, no un muro: si la salida o la llegada están junto a una obra, esa obra se
+ * excluye solo por su zona vallada; si aun así no hay camino, se calcula sin margen de ruido y la ruta lo dice.
  */
 export async function calcularRutas(origen: LonLat, destino: LonLat, perfil: Perfil, datos: DatosRuta, senal?: AbortSignal): Promise<ResultadoRutas> {
-  const obras = datos.obras.filter((o) => o.estado === 'activa').map((o) => anilloObra(o, margenRuidoM(perfil)))
+  const margen = margenRuidoM(perfil)
+  const activas = datos.obras.filter((o) => o.estado === 'activa' && o.zona.length >= 3)
+  const zonas = (margenDe: (o: Obra) => number) => activas.map((o) => anilloObra(o, margenDe(o)))
+  const encierra = (o: Obra) => [origen, destino].some((p) => cruzaZona([p], anilloObra(o, margen)))
+  const variantes = [{ obras: zonas(() => margen), ruido: false }]
+  if (margen > 0) {
+    if (activas.some(encierra)) variantes.push({ obras: zonas((o) => (encierra(o) ? 0 : margen)), ruido: true })
+    variantes.push({ obras: zonas(() => 0), ruido: true })
+  }
+  const sinMargen = variantes[variantes.length - 1]
   const junto = (o: Obstaculo) => distanciaALineaM(o.posicion, [origen, origen]) < JUNTO_A_EXTREMO_M || distanciaALineaM(o.posicion, [destino, destino]) < JUNTO_A_EXTREMO_M
   const intentos = [
-    { estricto: true, cerca: true },
-    { estricto: false, cerca: true },
-    { estricto: false, cerca: false },
+    ...variantes.map((v) => ({ ...v, estricto: true, cerca: true })),
+    { ...sinMargen, estricto: false, cerca: true },
+    { ...sinMargen, estricto: false, cerca: false },
   ]
-  let relajada = false
-  for (const { estricto, cerca } of intentos) {
+  for (const { obras, ruido, estricto, cerca } of intentos) {
     const todos = aEvitar(datos.obstaculos, perfil, estricto)
     const evitados = cerca ? todos : todos.filter((o) => !junto(o))
     const vigilar = cerca ? [] : todos.filter(junto)
@@ -265,14 +302,19 @@ export async function calcularRutas(origen: LonLat, destino: LonLat, perfil: Per
       // Lo que no se ha podido excluir no se puede atravesar: esas rutas se descartan.
       rutas = rutas.filter((r) => vigilar.every((o) => distanciaALineaM(o.posicion, r.geometria) > o.radioM + 2))
       if (!rutas.length) throw new ErrorDeRuta('sin_ruta', 'Todas las rutas pasan por un obstáculo junto a la salida o la llegada')
-      rutas = rutas.map((r) => ({ ...r, tramos: clasificar(r, datos), avisos: avisosDe(r, datos, perfil, [...evitados, ...vigilar]) }))
+      // Sin margen de ruido: cada ruta dice a cuántos metros pasa de la obra más cercana.
+      const cercana = (r: Ruta) => activas.map((o) => ({ obra: o, d: distanciaAZonaM(r.geometria, o.zona) })).sort((a, b) => a.d - b.d)[0]
+      rutas = rutas.map((r) => {
+        const avisos = avisosDe(r, datos, perfil, [...evitados, ...vigilar])
+        const c = ruido ? cercana(r) : undefined
+        if (c && c.d < margen) avisos.unshift({ tipo: 'obra_cerca', texto: textoRuido(c.d) })
+        return { ...r, tramos: clasificar(r, datos), avisos }
+      })
       if (tiene(perfil, 'distancia_corta')) rutas.sort((a, b) => a.distanciaM - b.distanciaM)
-      return { rutas, relajada, evitados: [...evitados, ...vigilar] }
+      const c0 = ruido ? cercana(rutas[0]) : undefined
+      return { rutas, relajada: !estricto, evitados: [...evitados, ...vigilar], ruido: c0 && c0.d < margen ? { obra: c0.obra.nombre, distanciaM: Math.round(c0.d) } : null }
     } catch (e) {
-      if (e instanceof ErrorDeRuta && e.tipo === 'sin_ruta') {
-        relajada = relajada || estricto
-        continue
-      }
+      if (e instanceof ErrorDeRuta && e.tipo === 'sin_ruta') continue
       if (e instanceof TypeError) throw new ErrorDeRuta('sin_conexion', 'Sin conexión con el servicio de rutas')
       throw e
     }
@@ -283,6 +325,106 @@ export async function calcularRutas(origen: LonLat, destino: LonLat, perfil: Per
 /** Obstáculos confirmados que bloquean y están junto a un punto: para explicar por qué no hay ruta. */
 export function bloqueosJunto(p: LonLat, datos: DatosRuta, perfil: Perfil): Obstaculo[] {
   return aEvitar(datos.obstaculos, perfil, false).filter((o) => distanciaALineaM(o.posicion, [p, p]) < JUNTO_A_EXTREMO_M)
+}
+
+/** Obras activas junto a un punto (o con el punto dentro): para explicar por qué no hay ruta. */
+export function obrasJunto(p: LonLat, datos: DatosRuta): Obra[] {
+  return datos.obras.filter((o) => o.estado === 'activa' && o.zona.length >= 3 && distanciaAZonaM([p], o.zona) < JUNTO_A_EXTREMO_M)
+}
+
+// ---------- la ruta mostrada frente a datos que cambian (tiempo real, sondeo, primera carga) ----------
+
+const claveObra = (o: Obra) => `obra|${o.id}|${o.estado}|${JSON.stringify(o.zona)}`
+const claveObstaculo = (o: Obstaculo) => `obs|${o.id}|${o.estado}|${o.gravedad}|${o.radioM}|${o.posicion.join(',')}|${o.necesidades.join(',')}`
+
+/** Lo que se sabía al calcular la ruta. Un dato nuevo o que cambia (p. ej. se confirma) tiene otra huella. */
+export function huellaDatos(datos: DatosRuta): Set<string> {
+  return new Set([...datos.obras.map(claveObra), ...datos.obstaculos.map(claveObstaculo)])
+}
+
+export interface Revision {
+  /** Lo nuevo que corta la ruta que queda y afecta a la persona: hay que buscar otro camino. `soloRuido`: las obras no se cruzan, solo se pasa cerca. */
+  corta: { obras: Obra[]; obstaculos: Obstaculo[]; soloRuido: boolean }
+  /** Avisos nuevos junto a la ruta que queda que no se evitan (sin confirmar o de poca gravedad): se avisa. */
+  avisos: Obstaculo[]
+  /** Algo ha cambiado respecto a lo que se sabía, aunque no corte la ruta. */
+  cambia: boolean
+}
+
+/**
+ * Revisa lo que queda de una ruta con los datos de ahora. Solo cuenta lo nuevo (lo que no estaba en `conocidos`):
+ * lo que ya se tuvo en cuenta al calcularla no vuelve a disparar avisos ni recálculos.
+ */
+export function revisarRuta(resto: LonLat[], conocidos: Set<string>, datos: DatosRuta, perfil: Perfil): Revision {
+  const obrasNuevas = datos.obras.filter((o) => !conocidos.has(claveObra(o)))
+  const nuevos = datos.obstaculos.filter((o) => !conocidos.has(claveObstaculo(o)))
+  const ahora = huellaDatos(datos)
+  const cambia = obrasNuevas.length + nuevos.length > 0 || [...conocidos].some((k) => !ahora.has(k))
+  if (resto.length < 2) return { corta: { obras: [], obstaculos: [], soloRuido: false }, avisos: [], cambia }
+  const margen = margenRuidoM(perfil)
+  const obras = obrasNuevas.filter((o) => o.estado === 'activa' && o.zona.length >= 3 && cruzaZona(resto, anilloObra(o, margen)))
+  const soloRuido = obras.length > 0 && obras.every((o) => !cruzaZona(resto, o.zona))
+  const evitar = new Set(aEvitar(nuevos, perfil, true).map((o) => o.id))
+  const obstaculos = nuevos.filter((o) => evitar.has(o.id) && distanciaALineaM(o.posicion, resto) < o.radioM + 2)
+  const avisos = nuevos.filter((o) => !evitar.has(o.id) && vigente(o) && afectaA(o, perfil) && distanciaALineaM(o.posicion, resto) < o.radioM + 12)
+  return { corta: { obras, obstaculos, soloRuido }, avisos, cambia }
+}
+
+/** Qué decir cuando algo nuevo corta la ruta. Sin concordancias de género: «Aviso confirmado en tu ruta: zanja». */
+export function textoCorte(c: Revision['corta']): string {
+  const zonaRuido = c.soloRuido
+  const partes: string[] = []
+  const n = c.obstaculos.length
+  if (n) {
+    const confirmados = c.obstaculos.every((o) => o.estado === 'confirmado')
+    const nombres = [...new Set(c.obstaculos.map((o) => NOMBRE_CATEGORIA[o.categoria].toLowerCase()))].join(', ')
+    partes.push(`${n > 1 ? 'Avisos' : 'Aviso'} ${confirmados ? (n > 1 ? 'confirmados' : 'confirmado') : 'sin confirmar'} en tu ruta: ${nombres}.`)
+  }
+  if (c.obras.length) partes.push(`${c.obras.length > 1 ? 'Obras' : 'Obra'} ${zonaRuido ? 'junto a' : 'en'} tu ruta: ${c.obras.map((o) => o.nombre).join('; ')}.`)
+  return `${partes.join(' ')} Buscamos otro camino.`
+}
+
+/** Vuelve a calcular avisos y evidencia de las rutas con los datos de ahora (sin pedir otra ruta). */
+export function actualizarAvisos(res: ResultadoRutas, datos: DatosRuta, perfil: Perfil): ResultadoRutas {
+  return {
+    ...res,
+    rutas: res.rutas.map((r) => ({
+      ...r,
+      tramos: clasificar(r, datos),
+      // Los avisos de ruido no dependen de los obstáculos: se conservan.
+      avisos: [...r.avisos.filter((a) => a.tipo === 'obra_cerca' && !a.obstaculoId), ...avisosDe(r, datos, perfil, res.evitados)],
+    })),
+  }
+}
+
+// ---------- precisión del GPS durante la navegación ----------
+
+export const UMBRAL_GPS_M = 60
+/** Segundos seguidos con mala señal antes de avisar, y con buena señal antes de decir que se ha recuperado. */
+export const ESPERA_GPS_MALO_MS = 3000
+export const ESPERA_GPS_BUENO_MS = 5000
+
+export interface VigiaGps {
+  malDesde: number | null
+  bienDesde: number | null
+  avisado: boolean
+}
+export const VIGIA_GPS_INICIAL: VigiaGps = { malDesde: null, bienDesde: null, avisado: false }
+
+/**
+ * Avisa una vez cuando la precisión pasa de 60 m (o se pierde la señal) unos segundos seguidos, y otra cuando vuelve a
+ * ser buena. Una señal que va y viene no repite avisos: para decir «recuperada» tiene que ser buena 5 s seguidos.
+ */
+export function vigilarGps(v: VigiaGps, precisionM: number | null, ahora: number): { vigia: VigiaGps; evento: 'empeora' | 'mejora' | null } {
+  if (precisionM == null || precisionM > UMBRAL_GPS_M) {
+    const malDesde = v.malDesde ?? ahora
+    if (!v.avisado && ahora - malDesde >= ESPERA_GPS_MALO_MS) return { vigia: { malDesde, bienDesde: null, avisado: true }, evento: 'empeora' }
+    return { vigia: { malDesde, bienDesde: null, avisado: v.avisado }, evento: null }
+  }
+  if (!v.avisado) return { vigia: VIGIA_GPS_INICIAL, evento: null }
+  const bienDesde = v.bienDesde ?? ahora
+  if (ahora - bienDesde >= ESPERA_GPS_BUENO_MS) return { vigia: VIGIA_GPS_INICIAL, evento: 'mejora' }
+  return { vigia: { malDesde: null, bienDesde, avisado: true }, evento: null }
 }
 
 export function duracionHablada(s: number): string {
