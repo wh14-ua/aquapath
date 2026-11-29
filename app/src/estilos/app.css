@@ -103,7 +103,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
   display: flex; gap: 8px; align-items: center;
 }
 .buscador {
-  flex: 1; display: flex; align-items: center; gap: 4px; min-height: 58px; padding: 4px 6px 4px 14px;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; min-height: 58px; padding: 4px 6px 4px 14px;
   background: var(--papel); border-radius: 18px; box-shadow: var(--sombra); border: 2px solid transparent;
 }
 .buscador:focus-within { border-color: var(--mar); }
