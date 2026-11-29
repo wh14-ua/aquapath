@@ -225,6 +225,8 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .caja-ia span { position: absolute; top: -2px; left: -2px; padding: 0 6px; font-weight: 800; font-size: 0.85rem; background: var(--obra); color: var(--obra-tinta); border-radius: 4px 0 6px 0; }
 .caja-ia.bloquea span { background: #ff5a4f; color: #fff; }
 .analizando { display: grid; place-items: center; gap: 0.6rem; min-height: 120px; text-align: center; }
+.analizando-fase { display: grid; justify-items: center; gap: 0.35rem; }
+.analizando-salidas { justify-self: stretch; }
 .barrera { display: grid; grid-template-columns: 2rem 1fr; gap: 0.2rem 0.7rem; padding: 0.7rem 0; border-top: 1px solid var(--borde); }
 .barrera .num { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: var(--obra); color: var(--obra-tinta); font-weight: 800; }
 .barrera.bloquea .num { background: var(--peligro); color: #fff; }
@@ -272,6 +274,22 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .campo textarea { min-height: 84px; }
 .prioridad { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; padding: 0.8rem 0; border-top: 1px solid var(--borde); }
 .prioridad .orden { font-size: 1.4em; font-weight: 800; color: var(--mar); min-width: 1.6em; }
+/* D-20: nada del panel se sale por la derecha. Un desplegable con nombres de obra largos o una URL
+   no ensanchan la columna: las rejillas no crecen por su contenido y los textos largos se parten. */
+.panel-columna { min-width: 0; }
+.panel-columna .columna, .panel .campo { grid-template-columns: minmax(0, 1fr); }
+.panel .campo > input, .panel .campo > select, .panel .campo > textarea { width: 100%; min-width: 0; }
+.panel fieldset { min-width: 0; }
+.panel .fila > .campo { min-width: 0; }
+.panel-columna :is(h2, h3, p, li, legend, strong, .sub) { overflow-wrap: anywhere; }
+/* Obras finalizadas: plegadas bajo la lista de obras. */
+.desplegable { margin-top: 0.8rem; }
+.desplegable summary { padding: 0.65rem 0; font-weight: 700; cursor: pointer; } /* con su triángulo: se ve que se despliega */
+.desplegable[open] summary { margin-bottom: 0.4rem; }
+/* Confirmación de acciones que afectan a todo el mundo (finalizar una obra): diálogo modal nativo. */
+.confirmacion { width: min(460px, calc(100vw - 32px)); padding: 1.2rem 1.3rem; border: 2px solid var(--borde); border-radius: 18px; background: var(--papel); color: var(--tinta); box-shadow: var(--sombra); }
+.confirmacion::backdrop { background: rgb(16 42 67 / 0.5); }
+.confirmacion .fila { justify-content: flex-end; margin-top: 0.4rem; }
 
 /* Pasos con pictograma: la flecha dice lo mismo que el texto. */
 .pasos { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.5rem; counter-reset: paso; }

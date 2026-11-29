@@ -1,6 +1,7 @@
 // Función «control» de AquaPath: acciones del personal (validar, rechazar, resolver, registrar obras, inspecciones).
 // Cada petición lleva el código de gestión; solo se guarda su huella en la base de datos.
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2'
+import { cambioDeObra, ESTADOS_OBRA, ipDe as ipDeCabeceras } from './reglas.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -19,7 +20,8 @@ class Fallo extends Error {
   }
 }
 const json = (d: unknown, c = 200) => new Response(JSON.stringify(d), { status: c, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } })
-const ipDe = (req: Request) => (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'desconocida'
+/** IP de quien llama (ver ia/reglas.ts): la misma en «ia» y aquí, para contar juntos los códigos fallidos. */
+const ipDe = (req: Request) => ipDeCabeceras(req.headers)
 const num = (x: unknown, min: number, max: number) => {
   const n = Number(x)
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : null
@@ -148,7 +150,7 @@ async function actuar(req: Request, c: any) {
           nombre,
           descripcion: texto(o.descripcion, 1000) ?? '',
           entidad: texto(o.entidad, 120) ?? 'Aguas de Alicante',
-          estado: ['activa', 'planificada', 'finalizada'].includes(o.estado) ? o.estado : 'activa',
+          estado: ESTADOS_OBRA.includes(o.estado) ? o.estado : 'activa',
           zona: poligono(o.zona),
           inicio: o.inicio || null,
           fin: o.fin || null,
@@ -166,13 +168,31 @@ async function actuar(req: Request, c: any) {
       const f: Record<string, unknown> = {}
       if (o.nombre) f.nombre = texto(o.nombre, 140)
       if (o.descripcion != null) f.descripcion = texto(o.descripcion, 1000)
-      if (['activa', 'planificada', 'finalizada'].includes(o.estado)) f.estado = o.estado
+      if (ESTADOS_OBRA.includes(o.estado)) f.estado = o.estado
       if (o.zona) f.zona = poligono(o.zona)
       if (o.fin !== undefined) f.fin = o.fin || null
       const { error } = await db.from('obras').update(f).eq('id', id)
       if (error) throw new Fallo(400, 'No se pudo guardar la obra.')
       await anotar('obra_editada', { obra_id: id }, o, autor)
       return { ok: true }
+    }
+    case 'finalizar_obra':
+    case 'reabrir_obra': {
+      // Finalizar saca la obra de las rutas de todo el mundo; el panel lo confirma antes y deja reabrirla (D-17).
+      if (!id) throw new Fallo(400, 'Falta la obra.')
+      const { data: obra } = await db.from('obras').select('id, estado').eq('id', id).maybeSingle()
+      if (!obra) throw new Fallo(404, 'Esa obra no existe.')
+      let antes: unknown = null
+      if (c.accion === 'reabrir_obra') {
+        const { data: ultima } = await db.from('historial').select('detalle').eq('obra_id', id).eq('accion', 'obra_finalizada').order('creado', { ascending: false }).limit(1).maybeSingle()
+        antes = (ultima?.detalle as any)?.estadoAnterior
+      }
+      const cambio = cambioDeObra(c.accion, obra.estado, antes)
+      if ('error' in cambio) throw new Fallo(409, cambio.error)
+      const { error } = await db.from('obras').update({ estado: cambio.estado }).eq('id', id)
+      if (error) throw new Fallo(400, 'No se pudo guardar la obra.')
+      await anotar(cambio.historial, { obra_id: id }, { ...cambio.detalle, nota: texto(c.nota, 300) }, autor)
+      return { ok: true, estado: cambio.estado }
     }
     case 'inspeccionar_obra': {
       if (!id) throw new Fallo(400, 'Falta la obra.')

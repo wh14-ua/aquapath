@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Cajas, Desconocido, ListaBarreras } from '../comun/FotoAnalizada'
 import { IconoAtras, IconoCamara, IconoCerrar } from '../comun/iconos'
-import { analizarFoto, conReintentos, reportarOGuardar, type ResultadoAnalisis } from '../lib/datos'
+import { analizarFoto, conReintentos, faseEspera, reportarOGuardar, type ResultadoAnalisis } from '../lib/datos'
 import { decir, prepararFoto, seguirBrujula, vibrar, type Posicion } from '../lib/dispositivo'
 import { AFECTA_POR_DEFECTO, NOMBRE_CATEGORIA } from '../lib/obstaculos'
 import { veredicto } from '../lib/veredicto'
@@ -22,11 +22,16 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
   const [segundos, setSegundos] = useState(0)
   const [elegidas, setElegidas] = useState<Set<number>>(new Set())
   const [enviado, setEnviado] = useState<number | null>(null)
+  /** Cuántos de los enviados ya estaban avisados (mismo tipo a 10 m o menos): no se duplican, se anotan otra vez. */
+  const [repetidos, setRepetidos] = useState(0)
   const [enviando, setEnviando] = useState(false)
   const [sinFoto, setSinFoto] = useState(false)
   const [rumbo, setRumbo] = useState<number | null>(null)
   const cancelar = useRef<AbortController | null>(null)
+  /** Cada análisis tiene su número: lo que llegue de uno cancelado o sustituido no pisa al actual. */
+  const ronda = useRef(0)
   const donde: LonLat | null = p.posicionManual ?? p.posicion?.punto ?? null
+  const fase = faseEspera(segundos)
 
   useEffect(() => titulo.current?.focus(), [])
   useEffect(() => seguirBrujula(setRumbo), [])
@@ -35,6 +40,10 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
     const t = window.setInterval(() => setSegundos((s) => s + 1), 1000)
     return () => window.clearInterval(t)
   }, [analizando])
+  // Si la IA va lenta, se dice también en voz (la pantalla lo dice en una región que el lector anuncia).
+  useEffect(() => {
+    if (analizando && fase.lenta && p.perfil.voz) void decir(fase.texto)
+  }, [analizando && fase.texto])
 
   async function elegirFoto(archivo: File | undefined) {
     if (!archivo) return
@@ -46,6 +55,8 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
   }
 
   async function analizarFotoPreparada(f: { base64: string; url: string }) {
+    const mia = ++ronda.current
+    cancelar.current?.abort()
     setError(null)
     setResultado(null)
     setEnviado(null)
@@ -58,22 +69,36 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
       const r = await conReintentos(() =>
         analizarFoto({ imagen: f.base64, posicion: donde, rumbo, necesidades: p.perfil.necesidades, nota: p.modo === 'pasar' ? 'La persona quiere saber si puede pasar por aquí.' : undefined }, senal),
       )
+      if (mia !== ronda.current) return
       setResultado(r)
       setElegidas(new Set(r.analisis.barreras.map((b, i) => (b.confianza >= 0.5 ? i : -1)).filter((i) => i >= 0)))
       const v = veredicto(r.analisis, p.perfil)
       void vibrar(v.clase === 'alerta' ? 'peligro' : v.clase === 'duda' ? 'aviso' : 'toque')
       if (p.perfil.voz) void decir(p.modo === 'pasar' ? `${v.titulo}. ${v.detalle}` : `${r.analisis.barreras.length} barreras detectadas. ${r.analisis.escena}`)
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setError((e as Error).message || 'No se pudo analizar la foto.')
+      if (mia === ronda.current && (e as Error).name !== 'AbortError') setError((e as Error).message || 'No se pudo analizar la foto.')
     } finally {
-      setAnalizando(false)
+      if (mia === ronda.current) setAnalizando(false)
     }
+  }
+
+  /** La IA tarda: la persona deja de esperar y vuelve al principio, avisa sin foto o busca otro camino. */
+  function dejarDeEsperar(despues: 'inicio' | 'sin_foto' | 'otro_camino') {
+    ronda.current++
+    cancelar.current?.abort()
+    setAnalizando(false)
+    if (despues === 'otro_camino') return p.buscarOtro()
+    setFoto(null)
+    setError(null)
+    setSinFoto(despues === 'sin_foto')
+    titulo.current?.focus() // el botón pulsado desaparece: el foco no se pierde
   }
 
   async function enviar(barreras: Partial<BarreraDetectada>[]) {
     if (!donde) return setError('Necesitamos saber dónde está. Activa la ubicación o toca en el mapa el sitio exacto.')
     setEnviando(true)
     setError(null)
+    setRepetidos(0)
     try {
       const r = await reportarOGuardar({ posicion: donde, barreras, inspeccionId: resultado?.inspeccionId ?? null, origen: 'ciudadano' })
       void vibrar('toque')
@@ -83,7 +108,8 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
         return
       }
       setEnviado(r.ids.length)
-      if (p.perfil.voz) void decir('Aviso enviado. El personal de la obra lo revisará.')
+      setRepetidos(r.reutilizados?.length ?? 0)
+      if (p.perfil.voz) void decir(r.reutilizados?.length ? 'Aviso enviado. Ya nos habían avisado de esto aquí: lo anotamos otra vez para el personal de la obra.' : 'Aviso enviado. El personal de la obra lo revisará.')
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -104,7 +130,19 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
         </button>
       </div>
 
-      <input ref={entrada} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void elegirFoto(e.target.files?.[0])} />
+      <input
+        ref={entrada}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          const archivo = e.target.files?.[0]
+          // Se vacía para que elegir otra vez la misma foto (tras cancelar o un error) vuelva a analizarla.
+          e.target.value = ''
+          void elegirFoto(archivo)
+        }}
+      />
 
       {!foto && !sinFoto && (
         <div className="columna">
@@ -126,10 +164,29 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
         <div className="columna">
           <Cajas url={resultado?.fotoUrl ?? foto.url} barreras={resultado?.analisis.barreras ?? []} alt={resultado ? `Foto analizada: ${resultado.analisis.escena}` : 'Tu foto'} />
           {analizando && (
-            <div className="analizando" role="status" aria-live="polite">
-              <strong>Analizando la foto con IA… {segundos} s</strong>
-              <span className="nota">Suele tardar entre 4 y 15 segundos.</span>
-              <button className="boton" onClick={() => cancelar.current?.abort()}>
+            <div className="analizando">
+              {/* El lector anuncia cada fase una sola vez; el contador de segundos es solo visual. */}
+              <div role="status" aria-live="polite" className="analizando-fase">
+                <strong>Analizando la foto con IA…</strong>
+                <span className={fase.lenta ? 'duda' : 'nota'}>{fase.texto}</span>
+              </div>
+              <span className="nota" aria-hidden="true">
+                {segundos} s
+              </span>
+              {fase.lenta && (
+                <div className="columna analizando-salidas">
+                  {p.modo === 'pasar' && (
+                    <button className="boton ancho" onClick={() => dejarDeEsperar('otro_camino')}>
+                      Buscar otro camino
+                    </button>
+                  )}
+                  <button className="boton ancho" onClick={() => dejarDeEsperar('sin_foto')}>
+                    Avisar sin foto
+                  </button>
+                </div>
+              )}
+              {/* Cancelar vuelve al principio (hacer otra foto o avisar), nunca a una pantalla sin salida. */}
+              <button className="boton" onClick={() => dejarDeEsperar('inicio')}>
                 Cancelar
               </button>
             </div>
@@ -166,7 +223,9 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
                 <p className={enviado < 0 ? 'duda' : 'bien'} role="status">
                   {enviado < 0
                     ? 'Sin conexión: el aviso queda guardado en tu móvil y se enviará solo cuando vuelva la cobertura.'
-                    : `Aviso enviado (${enviado}). Ya aparece como «sin confirmar» para quien pase por aquí. El personal de la obra lo revisará.`}
+                    : repetidos
+                      ? `Aviso enviado (${enviado}). ${repetidos === enviado ? 'Ya nos habían avisado de esto aquí' : `${repetidos} ya estaban avisados aquí`}: lo anotamos otra vez para el personal de la obra. Sigue como «sin confirmar» hasta que lo revise.`
+                      : `Aviso enviado (${enviado}). Ya aparece como «sin confirmar» para quien pase por aquí. El personal de la obra lo revisará.`}
                 </p>
               )}
             </>
@@ -174,7 +233,7 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
         </div>
       )}
 
-      {sinFoto && <SinFoto enviar={(b) => void enviar(b)} enviando={enviando} enviado={enviado} volver={() => setSinFoto(false)} />}
+      {sinFoto && <SinFoto enviar={(b) => void enviar(b)} enviando={enviando} enviado={enviado} repetido={repetidos > 0} volver={() => setSinFoto(false)} />}
 
       {error && (
         <div className="columna" style={{ marginTop: '0.6rem' }}>
@@ -200,14 +259,18 @@ export function Avisar(p: { modo: Modo; perfil: Perfil; posicion: Posicion | nul
   )
 }
 
-function SinFoto(p: { enviar: (b: Partial<BarreraDetectada>[]) => void; enviando: boolean; enviado: number | null; volver: () => void }) {
+function SinFoto(p: { enviar: (b: Partial<BarreraDetectada>[]) => void; enviando: boolean; enviado: number | null; repetido: boolean; volver: () => void }) {
   const [categoria, setCategoria] = useState<CategoriaBarrera | null>(null)
   const [gravedad, setGravedad] = useState<Gravedad>('bloquea')
   const [nota, setNota] = useState('')
   if (p.enviado != null)
     return (
       <p className={p.enviado < 0 ? 'duda' : 'bien'} role="status">
-        {p.enviado < 0 ? 'Sin conexión: el aviso queda guardado y se enviará al volver la cobertura.' : 'Aviso enviado. El personal de la obra lo revisará.'}
+        {p.enviado < 0
+          ? 'Sin conexión: el aviso queda guardado y se enviará al volver la cobertura.'
+          : p.repetido
+            ? 'Aviso enviado. Ya nos habían avisado de esto aquí: lo anotamos otra vez para el personal de la obra.'
+            : 'Aviso enviado. El personal de la obra lo revisará.'}
       </p>
     )
   return (
