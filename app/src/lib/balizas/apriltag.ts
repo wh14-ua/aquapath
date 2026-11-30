@@ -39,7 +39,8 @@ export interface Detector {
 export { camaraTipica } from './camara'
 
 export async function crearDetector(bitsCorregidos = 2): Promise<Detector> {
-  const m: ModuloAprilTag = await crearAprilTag()
+  // AprilTag escribe avisos internos de la pose («more than one new minimum found») por stderr: no son errores de la app.
+  const m: ModuloAprilTag = await crearAprilTag({ printErr: () => {}, print: () => {} })
   m._ap_iniciar(bitsCorregidos)
   const campos = m._ap_campos()
   const ajustar = (a: AjustesDetector) => m._ap_ajustes(a.diezmado ?? 2, a.sigma ?? 0, a.refinar === false ? 0 : 1, a.nitidez ?? 0.25, 0, 0)

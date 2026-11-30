@@ -263,13 +263,14 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .panel-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: max(0.6rem, env(safe-area-inset-top)) 0.75rem 0.6rem; background: var(--mar-oscuro); color: #fff; }
 .panel-cabecera .marca { flex: 1 1 auto; min-width: 0; margin: 0; color: #fff; font-size: 1.05em; overflow-wrap: anywhere; }
 .panel-cabecera .marca svg { width: 30px; height: 30px; flex: none; }
-.panel-cabecera .boton { min-height: 44px; padding: 0.5rem 0.85rem; color: #fff; border-color: rgb(255 255 255 / 0.6); background: transparent; }
+.panel-cabecera .boton { min-height: 48px; padding: 0.5rem 0.85rem; color: #fff; border-color: rgb(255 255 255 / 0.6); background: transparent; }
+.panel-cabecera .mas[aria-expanded='true'] { color: var(--mar-oscuro); background: #fff; }
 /* Filas que se recolocan según el ancho REAL del texto (flex-wrap con base «auto»), no según umbrales en em:
    con la letra del sistema de Android al 200 % el WebView agranda el texto pero no los em de la maquetación. */
 .panel-acciones { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .panel-acciones .boton { flex: 1 1 auto; min-width: 0; max-width: 100%; justify-content: center; text-align: center; overflow-wrap: break-word; }
 .vistas-panel { position: sticky; top: 0; z-index: 8; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.5rem 0.75rem; background: var(--papel); border-bottom: 1px solid var(--borde); box-shadow: 0 2px 6px rgb(16 42 67 / 0.1); }
-.vistas-panel button { flex: 1 1 auto; min-width: 0; max-width: 100%; min-height: 44px; padding: 0.3rem 0.7rem; font: inherit; font-weight: 700; line-height: 1.15; color: var(--tinta); background: var(--papel); border: 2px solid var(--borde); border-radius: 12px; cursor: pointer; overflow-wrap: break-word; }
+.vistas-panel button { flex: 1 1 auto; min-width: 0; max-width: 100%; min-height: 48px; padding: 0.3rem 0.7rem; font: inherit; font-weight: 700; line-height: 1.15; color: var(--tinta); background: var(--papel); border: 2px solid var(--borde); border-radius: 12px; cursor: pointer; overflow-wrap: break-word; }
 .vistas-panel button[aria-pressed='true'] { color: #fff; background: var(--mar); border-color: var(--mar); }
 .panel-cuerpo { display: block; min-width: 0; }
 .panel-columna { min-width: 0; padding: 0.9rem 0.75rem 5rem; background: var(--papel); }
@@ -277,6 +278,11 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .panel[data-modo] .panel-mapa { height: 52dvh; min-height: 260px; }
 .panel[data-modo] .panel-detalle { border-top: 1px solid var(--borde); }
 .volver-lista { margin-bottom: 0.8rem; }
+.volver-lista .boton { flex: 1 1 auto; }
+/* D1: las acciones principales (confirmar, descartar, guardar…) quedan siempre a mano, pegadas abajo. */
+.acciones-fijas { position: sticky; bottom: 0; z-index: 4; margin: 0.8rem -0.75rem 0; padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--papel); border-top: 1px solid var(--borde); box-shadow: 0 -4px 12px rgb(16 42 67 / 0.1); }
+.acciones-fijas .boton { flex: 1 1 auto; }
+.panel-aviso:empty { padding: 0; box-shadow: none; background: none; }
 /* Resultado de una acción: visible en cualquier vista (antes iba sobre el mapa y en el móvil no se veía). */
 .panel-aviso { position: fixed; z-index: 30; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 0.65rem 1rem; border-radius: 14px; background: var(--mar); color: #fff; font-weight: 700; text-align: center; box-shadow: var(--sombra); overflow-wrap: anywhere; }
 @media (max-width: 1099px) {
@@ -285,6 +291,17 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
   .panel[data-vista='mapa'] .panel-lista,
   .panel[data-vista='mapa']:not([data-modo]) .panel-detalle { display: none; }
   .pestanas button { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+  /* D3: cabecera de una fila; las acciones secundarias, bajo «Más». */
+  .panel-acciones { display: none; }
+  .panel-cabecera[data-mas] .panel-acciones { display: flex; }
+  /* D4: las mismas cifras ya están en las pestañas y en «Lista (N)» (más específico que la regla general de .cifras). */
+  .panel .cifras { display: none; }
+  /* Cabecera de una sola fila: «Salir» va dentro de «Más». */
+  .panel-cabecera > .salir { display: none; }
+  /* D7: al dibujar, más mapa y la instrucción arriba, sin tapar donde se toca. */
+  .panel[data-modo] .panel-mapa { height: 62dvh; }
+  .panel-mapa .aviso-flotante { top: 8px !important; bottom: auto !important; left: 8px; right: 8px; transform: none; max-width: none; font-size: 0.88em; }
+  .panel[data-vista='detalle'] .panel-aviso { bottom: calc(100px + env(safe-area-inset-bottom)); }
   .cifra strong { font-size: 1.4em; }
 }
 @media (min-width: 1100px) {
@@ -300,6 +317,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
   .panel-detalle { border-left: 1px solid var(--borde); }
   .panel-mapa, .panel[data-modo] .panel-mapa { height: auto; min-height: 320px; }
   .panel-aviso { bottom: 24px; }
+  .acciones-fijas { margin-inline: -1rem; padding-inline: 1rem; }
 }
 .pestanas { display: flex; gap: 0.4rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
 .pestanas button { min-height: 48px; padding: 0.4rem 0.8rem; font: inherit; font-weight: 700; border-radius: 999px; border: 2px solid var(--borde); background: var(--papel); color: var(--tinta); cursor: pointer; }

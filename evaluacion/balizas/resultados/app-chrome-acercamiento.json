@@ -1,0 +1,42 @@
+{
+  "fecha": "2026-11-30T08:19:20.526Z",
+  "base": "https://wh14-ua.github.io/aquapath/",
+  "video": "acercamiento.y4m",
+  "segundosEscaneando": 14,
+  "cargaHastaEmpezarMs": 1393,
+  "primerAnuncioMs": 1307,
+  "anuncios": [
+    {
+      "ms": 1307,
+      "texto": "Abriendo la cámara.",
+      "via": "voz"
+    },
+    {
+      "ms": 1627,
+      "texto": "Buscando balizas. Lleva el móvil a la altura del pecho y gíralo despacio de un lado a otro.",
+      "via": "voz"
+    },
+    {
+      "ms": 2438,
+      "texto": "Hay 2 balizas. Demo · Punto de información AquaPath. A tu izquierda, a unos 7 metros. Hola, soy una baliza AquaPath de demostración. El móvil me lee desde lejos y te dice qué hay y hacia dónde está. Baliza número 311, un poco a la derecha, a una distancia que no conozco. No tiene información registrada.",
+      "via": "voz"
+    },
+    {
+      "ms": 7838,
+      "texto": "Baliza número 42, justo delante, a una distancia que no conozco. No tiene información registrada.",
+      "via": "voz"
+    }
+  ],
+  "numerosEnPantalla": [
+    42,
+    311
+  ],
+  "rendimientoQueEnsenaLaApp": "Lectura en el móvil, sin conexión: 15,2 imágenes/s · 57 ms por imagen (67 ms con la copia) · 1280×720",
+  "erroresConsola": [
+    "error: apriltag_pose.c:440:fix_pose_ambiguities(): Error, more than one new minimum found.",
+    "error: apriltag_pose.c:440:fix_pose_ambiguities(): Error, more than one new minimum found.",
+    "error: apriltag_pose.c:440:fix_pose_ambiguities(): Error, more than one new minimum found.",
+    "error: apriltag_pose.c:440:fix_pose_ambiguities(): Error, more than one new minimum found.",
+    "error: apriltag_pose.c:440:fix_pose_ambiguities(): Error, more than one new minimum found."
+  ]
+}

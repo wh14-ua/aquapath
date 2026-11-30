@@ -17,6 +17,8 @@ const { VITE_SUPABASE_URL: SUPA, VITE_SUPABASE_ANON_KEY: ANON, AQUAPATH_CODIGO_G
 if (!CODIGO) throw new Error('Falta AQUAPATH_CODIGO_GESTION en app/.env.local')
 fs.mkdirSync(SALIDA, { recursive: true })
 const MARCA = '[PRUEBA AUTOMÁTICA]'
+/** Identifica lo creado por esta ejecución: la prueba solo abre y cambia sus propios datos. */
+const EJECUCION = `ejecución ${Date.now()}`
 const cab = { apikey: ANON, Authorization: `Bearer ${ANON}`, 'Content-Type': 'application/json' }
 const rest = async (ruta) => (await fetch(`${SUPA}/rest/v1/${ruta}`, { headers: cab })).json()
 const control = async (accion, datos) => {
@@ -31,12 +33,9 @@ const comprobar = (que, ok, detalle = '') => {
   console.log(`${ok ? 'OK ' : 'FALLO'} ${que}${detalle ? ` (${detalle})` : ''}`)
 }
 
-// ---- Limpieza de pruebas anteriores (solo datos con la marca) ----
-const restos = await rest(`obstaculos_mapa?descripcion=like.*${encodeURIComponent('PRUEBA AUTOMÁTICA')}*&estado=neq.rechazado&select=id`)
-for (const r of restos) await control('rechazar', { id: r.id, nota: MARCA })
 // ---- Preparación: un obstáculo de prueba «por revisar» (creado por gestión y reabierto) ----
 const { id: obstaculoId } = await control('crear_obstaculo', {
-  obstaculo: { categoria: 'senalizacion_insuficiente', gravedad: 'aviso', posicion: [-0.4795, 38.3502], radioM: 3, descripcion: `${MARCA} obstáculo de la prueba del panel móvil` },
+  obstaculo: { categoria: 'senalizacion_insuficiente', gravedad: 'aviso', posicion: [-0.4795, 38.3502], radioM: 3, descripcion: `${MARCA} obstáculo de la prueba del panel móvil, ${EJECUCION}` },
 })
 await control('reabrir', { id: obstaculoId, nota: MARCA })
 const estadoObstaculo = async () => (await rest(`obstaculos_mapa?id=eq.${obstaculoId}&select=estado,recomendacion`))[0]
@@ -75,10 +74,22 @@ const aviso = async (re) => {
     return false
   }
 }
+/** Abre el obstáculo de ESTA ejecución (puede haber otros de prueba con la misma categoría). */
 const abrirObstaculoDePrueba = async () => {
-  const b = p.locator('.panel-lista .lista-boton').filter({ hasText: /Falta señalización/ }).filter({ hasText: /gestión/ }).first()
-  await b.click()
-  await p.getByText(MARCA).first().waitFor({ timeout: 10_000 })
+  const candidatos = p.locator('.panel-lista .lista-boton').filter({ hasText: /Falta señalización/ }).filter({ hasText: /gestión/ })
+  await candidatos.first().waitFor({ timeout: 20_000 })
+  const n = await candidatos.count()
+  for (let i = 0; i < n; i++) {
+    await candidatos.nth(i).click()
+    try {
+      await p.locator('.panel-detalle').getByText(EJECUCION).first().waitFor({ timeout: 4000 })
+      return
+    } catch {
+      if (process.env.DEPURAR) console.log('detalle:', (await p.locator('.panel-detalle').innerText()).slice(0, 300).replace(/\n/g, ' | '), '| vista', await p.locator('.panel').getAttribute('data-vista'))
+      await vista(/^Lista/)
+    }
+  }
+  throw new Error('No aparece el obstáculo de prueba de esta ejecución')
 }
 
 try {
@@ -182,6 +193,8 @@ try {
   await foto('error').catch(() => {})
 }
 await navegador.close()
+// Lo creado por esta ejecución queda descartado (protocolo de datos de prueba).
+await control('rechazar', { id: obstaculoId, nota: MARCA }).catch(() => {})
 comprobar('sin errores de JavaScript en la página', !errores.length, errores.slice(0, 3).join(' | '))
 fs.writeFileSync(path.join(SALIDA, 'resultados.json'), JSON.stringify({ fecha: new Date().toISOString(), ancho: ANCHO, obstaculoId, resultados }, null, 2))
 const fallos = resultados.filter((r) => !r.ok).length

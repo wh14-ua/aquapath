@@ -14,7 +14,10 @@ const r = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/balizas_mapa?select=nume
   headers: { apikey: env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${env.VITE_SUPABASE_ANON_KEY}` },
 })
 if (!r.ok) throw new Error(`No se pudo leer las balizas: ${r.status}`)
-const balizas: DatosCartel[] = (await r.json()).map((b: any) => ({ numero: b.numero, tipo: b.tipo, titulo: b.titulo, tamanoCm: Number(b.tamano_cm) }))
+// Las balizas de las pruebas automáticas («[PRUEBA AUTOMÁTICA]») no se imprimen nunca.
+const balizas: DatosCartel[] = (await r.json())
+  .filter((b: any) => !String(b.titulo).includes('[PRUEBA AUTOMÁTICA]'))
+  .map((b: any) => ({ numero: b.numero, tipo: b.tipo, titulo: b.titulo, tamanoCm: Number(b.tamano_cm) }))
 fs.mkdirSync(salida, { recursive: true })
 const hayInkscape = (() => {
   try {

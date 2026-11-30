@@ -163,24 +163,53 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const [notaBaliza, setNotaBaliza] = useState<{ id: string; texto: string } | null>(null)
   // Móvil: una sola vista cada vez (lista, mapa o detalle) en vez de tres columnas apiladas; en escritorio se ven las tres.
   const [vista, setVista] = useState<'lista' | 'mapa' | 'detalle'>('lista')
+  const [mas, setMas] = useState(false)
+  const esMovil = () => window.matchMedia('(max-width: 1099px)').matches
+  // Al volver a la lista, se recupera dónde estaba y el foco vuelve al aviso abierto (D2: no se pierde el sitio).
+  const vistaActual = useRef(vista)
+  const posicionLista = useRef(0)
+  const volverA = useRef<HTMLElement | null>(null)
+  const cambiarVista = (v: 'lista' | 'mapa' | 'detalle') => {
+    if (vistaActual.current === 'lista' && v !== 'lista') posicionLista.current = window.scrollY
+    vistaActual.current = v
+    setVista(v)
+  }
   /** Lo que la persona abre desde la lista o el mapa: en el móvil se pasa al detalle (también si ya estaba elegido). */
   const abrir = (s: { tipo: 'obstaculo' | 'obra' | 'baliza'; id: string }) => {
+    if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.panel-lista')) volverA.current = document.activeElement
     setSel(s)
-    setVista('detalle')
+    cambiarVista('detalle')
   }
   useEffect(() => {
-    if (sel) setVista('detalle')
+    if (sel) cambiarVista('detalle')
   }, [sel?.tipo, sel?.id])
   // Dibujar o elegir un punto lleva al mapa (con el formulario debajo); al acabar, se vuelve a lo que se estaba viendo.
   const modoAnterior = useRef<Modo>(null)
   useEffect(() => {
-    if (modo && !modoAnterior.current) setVista('mapa')
-    if (!modo && modoAnterior.current) setVista(sel ? 'detalle' : 'lista')
+    if (modo && !modoAnterior.current) cambiarVista('mapa')
+    if (!modo && modoAnterior.current) cambiarVista(sel ? 'detalle' : 'lista')
     modoAnterior.current = modo
   }, [modo])
   useEffect(() => {
-    if (window.matchMedia('(max-width: 1099px)').matches) window.scrollTo({ top: 0 })
-  }, [vista])
+    if (!esMovil()) return
+    if (vista === 'lista') {
+      window.scrollTo({ top: posicionLista.current })
+      requestAnimationFrame(() => volverA.current?.isConnected && volverA.current.focus({ preventScroll: true }))
+      return
+    }
+    window.scrollTo({ top: 0 })
+    if (vista !== 'detalle') return
+    // El lector de pantalla empieza por el título del detalle (puede tardar un poco si se carga aparte).
+    let intentos = 0
+    const enfocar = () => {
+      const h = document.querySelector<HTMLElement>('.panel-detalle h2')
+      if (h) {
+        h.tabIndex = -1
+        h.focus({ preventScroll: true })
+      } else if (intentos++ < 20) requestAnimationFrame(enfocar)
+    }
+    requestAnimationFrame(enfocar)
+  }, [vista, sel?.id])
   /** Empieza o acaba el modo de elegir un punto de la baliza en el mapa (sin pisar otro modo de dibujo). */
   const elegirEnMapa = (que: QuePunto | null) => {
     setEligiendo(que)
@@ -214,23 +243,25 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const buscarObra = (id: string) =>
     finalizadas.find((x) => x.id === id && x.estado === 'finalizada') ?? datos.obras.find((x) => x.id === id) ?? finalizadas.find((x) => x.id === id)
 
-  // Al elegir algo en la lista, el mapa va a ello.
-  useEffect(() => {
-    if (!sel) return
+  /** Dónde está lo elegido (para centrar el mapa). */
+  const puntoDeSel = (): { punto: LonLat; zoom: number } | null => {
+    if (!sel) return null
     if (sel.tipo === 'obstaculo') {
       const o = datos.obstaculos.find((x) => x.id === sel.id)
-      if (o) setCentrarEn({ punto: o.posicion, zoom: 18.5, clave: Date.now() })
-    } else if (sel.tipo === 'baliza') {
-      const b = balizas.lista.find((x) => x.id === sel.id)
-      if (b?.posicion) setCentrarEn({ punto: b.posicion, zoom: 18.5, clave: Date.now() })
-    } else {
-      const b = buscarObra(sel.id)
-      if (b?.zona.length) {
-        const lon = b.zona.reduce((a, p) => a + p[0], 0) / b.zona.length
-        const lat = b.zona.reduce((a, p) => a + p[1], 0) / b.zona.length
-        setCentrarEn({ punto: [lon, lat], zoom: 18, clave: Date.now() })
-      }
+      return o ? { punto: o.posicion, zoom: 18.5 } : null
     }
+    if (sel.tipo === 'baliza') {
+      const b = balizas.lista.find((x) => x.id === sel.id)
+      return b?.posicion ? { punto: b.posicion, zoom: 18.5 } : null
+    }
+    const b = buscarObra(sel.id)
+    if (!b?.zona.length) return null
+    return { punto: [b.zona.reduce((a, p) => a + p[0], 0) / b.zona.length, b.zona.reduce((a, p) => a + p[1], 0) / b.zona.length], zoom: 18 }
+  }
+  // Al elegir algo en la lista, el mapa va a ello.
+  useEffect(() => {
+    const p = puntoDeSel()
+    if (p) setCentrarEn({ ...p, clave: Date.now() })
   }, [sel?.id])
 
   useEffect(() => {
@@ -305,14 +336,18 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
 
   return (
     <div className="panel" data-vista={vista} data-modo={modo ?? undefined}>
-      <header className="panel-cabecera">
+      <header className="panel-cabecera" data-mas={mas || undefined}>
         <div className="marca">
           <IconoLogo /> AquaPath Control
         </div>
+        <button type="button" className="boton mas solo-movil" aria-expanded={mas} aria-controls="acciones-panel" onClick={() => setMas((v) => !v)}>
+          Más
+        </button>
         <button className="boton salir" onClick={salir}>Salir</button>
-        <nav className="panel-acciones" aria-label="Más acciones">
+        <nav id="acciones-panel" className="panel-acciones" aria-label="Más acciones">
           <a className="boton" href="#/scan">Inspección con IA</a>
           <button className="boton" onClick={exportar}>Exportar GeoJSON</button>
+          <button className="boton solo-movil" onClick={salir}>Salir</button>
         </nav>
       </header>
       <nav className="vistas-panel" aria-label="Qué ver">
@@ -323,16 +358,15 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
             ['detalle', 'Detalle'],
           ] as const
         ).map(([id, t]) => (
-          <button key={id} type="button" aria-pressed={vista === id} onClick={() => setVista(id)}>
+          <button key={id} type="button" aria-pressed={vista === id} onClick={() => cambiarVista(id)}>
             {t}
           </button>
         ))}
       </nav>
-      {aviso && (
-        <div className="panel-aviso" role="status">
-          {aviso}
-        </div>
-      )}
+      {/* Siempre presente (vacío si no hay nada): así el lector de pantalla anuncia cada resultado nuevo. */}
+      <div className="panel-aviso" role="status" aria-live="polite">
+        {aviso ?? ''}
+      </div>
       <div className="panel-cuerpo">
         <section className="panel-columna panel-lista" aria-label="Avisos y obras">
           <div className="cifras">
@@ -498,9 +532,24 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
 
         <section className="panel-columna panel-detalle" aria-label="Detalle">
           {!modo && (
-            <button type="button" className="boton ancho solo-movil volver-lista" onClick={() => setVista('lista')}>
-              ← Volver a la lista
-            </button>
+            <div className="fila solo-movil volver-lista">
+              <button type="button" className="boton" onClick={() => cambiarVista('lista')}>
+                ← Volver a la lista
+              </button>
+              {puntoDeSel() && (
+                <button
+                  type="button"
+                  className="boton"
+                  onClick={() => {
+                    const p = puntoDeSel()
+                    if (p) setCentrarEn({ ...p, clave: Date.now() })
+                    cambiarVista('mapa')
+                  }}
+                >
+                  Ver en el mapa
+                </button>
+              )}
+            </div>
           )}
           {modo === 'obra' && <NuevaObra puntos={dibujo} cancelar={() => { setModo(null); setDibujo([]) }} crear={async (o) => { const r = await accion('crear_obra', { obra: { ...o, zona: dibujo } }, 'Obra registrada'); if (r) { setModo(null); setDibujo([]); setPestana('obras') } }} deshacer={() => setDibujo((d) => d.slice(0, -1))} />}
           {modo === 'obstaculo' && <NuevoObstaculo punto={dibujo[0] ?? null} cancelar={() => { setModo(null); setDibujo([]) }} crear={async (o) => { const r = await accion('crear_obstaculo', { obstaculo: { ...o, posicion: dibujo[0] } }, 'Obstáculo confirmado y aplicado a las rutas'); if (r) { setModo(null); setDibujo([]) } }} />}
@@ -540,7 +589,10 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
                 }}
                 avisar={setAviso}
                 salir={salir}
-                cerrar={() => setSel(null)}
+                cerrar={() => {
+                  setSel(null)
+                  cambiarVista('lista')
+                }}
               />
             </Suspense>
           )}
@@ -645,7 +697,7 @@ function DetalleObstaculo({ o, obras, accion }: { o: Obstaculo; obras: Obra[]; a
         Qué hay que cambiar en la calle
         <textarea value={recomendacion} onChange={(e) => setRecomendacion(e.target.value)} />
       </label>
-      <div className="fila">
+      <div className="fila acciones-fijas">
         {o.estado !== 'confirmado' && <button className="boton verde" onClick={() => void accion('confirmar', { id: o.id, cambios }, 'Confirmado: ya cuenta en las rutas')}>Confirmar</button>}
         {o.estado === 'confirmado' && <button className="boton" onClick={() => void accion('editar_obstaculo', { id: o.id, cambios }, 'Cambios guardados')}>Guardar cambios</button>}
         {o.estado === 'confirmado' && <button className="boton verde" onClick={() => void accion('resolver', { id: o.id }, 'Marcado como resuelto: las rutas vuelven a pasar')}>Resuelto en la calle</button>}
@@ -738,7 +790,7 @@ function DetalleObra({ o, obstaculos, inspeccionar, inspecciones, cambiar }: { o
       </ol>
       <h3>Cambios entre inspecciones</h3>
       <CambiosObra obraId={o.id} inspecciones={inspecciones} />
-      <div className="fila">
+      <div className="fila acciones-fijas">
         {!finalizada && <button className="boton verde" onClick={inspeccionar}>Registrar itinerario comprobado</button>}
         {finalizada ? (
           <button ref={botonEstado} className="boton principal" onClick={() => void hacer('reabrir_obra')}>

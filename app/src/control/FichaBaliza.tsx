@@ -407,9 +407,11 @@ export function FichaBaliza(p: PropsFicha) {
         <p className="nota" role="status" aria-live="polite">
           {estado}
         </p>
-        <button className="boton principal" aria-disabled={Boolean(ocupado)}>
-          {ocupado ?? (b ? (hayCambios ? 'Guardar cambios' : 'Guardar cambios (no hay ninguno)') : 'Crear baliza')}
-        </button>
+        <div className="acciones-fijas">
+          <button className="boton principal ancho centrado" aria-disabled={Boolean(ocupado)}>
+            {ocupado ?? (b ? (hayCambios ? 'Guardar cambios' : 'Guardar cambios (no hay ninguno)') : 'Crear baliza')}
+          </button>
+        </div>
       </form>
     </div>
   )

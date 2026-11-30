@@ -18,6 +18,23 @@
 
 Archivos: `app/src/control/Control.tsx` y `app/src/estilos/app.css` (bloque «panel de gestión (móvil primero)»).
 
+## Segunda ronda: lo que encontró la jueza de UX (6/10) y cómo se ha resuelto
+Una jueza de UX independiente (`evaluacion/salidas/juez-ux-panel-movil.md`) confirmó que no había desbordes, pero encontró problemas de uso:
+- **P1 · validar exigía bajar casi 3 pantallas**: ahora «Confirmar», «Descartar», «Guardar», «Resuelto», «Reabrir», «Finalizar» y «Guardar» o «Crear baliza» van en una **barra fija abajo** (`.acciones-fijas`), visible desde que se abre el detalle.
+- **P1 · se perdían el foco y el sitio**: al abrir un aviso, el foco va al título del detalle. Al volver a la lista, se recupera la posición de desplazamiento y el foco vuelve al aviso abierto (WCAG 2.4.3).
+- **P2 · la cabecera ocupaba demasiado**: en el móvil es una sola fila (marca y «Más»). «Inspección con IA», «Exportar GeoJSON» y «Salir» se despliegan con «Más», y las cifras repetidas se ocultan. A 320 px, el primer aviso se ve sin desplazarse. El selector y los botones de la cabecera miden 48 px.
+- **P2 · no se veía dónde está el aviso**: el detalle tiene «Ver en el mapa», que centra el mapa en el aviso, la obra o la baliza.
+- **P2 · al dibujar, el mapa era pequeño y la instrucción tapaba la zona**: el mapa ocupa el 62 % de la altura y la instrucción queda arriba.
+- **P2 · el resultado de una acción podía no anunciarse**: la región `role="status"` está siempre presente y solo cambia su texto.
+- **P3 · «Cerrar» en la ficha de una baliza llevaba a un detalle vacío**: ahora vuelve a la lista.
+- **Guion de pruebas**: `panel-movil-acciones.mjs` ya solo abre y cambia lo que crea esa misma ejecución.
+
+Verificación de la segunda ronda (11:30–12:10):
+- 73 pantallas autenticadas a 320, 360, 390 y 430 px con el texto al 100, 130 y 200 %: 0 desbordes, 0 cortes, 0 controles pequeños.
+- Acciones reales 13/13 a 360 y a 320 px.
+- APK en el emulador a 393 y 320 px con la letra al 100 y 200 %: 28 capturas reales sin desbordes. La barra de «Confirmar» y «Descartar» se ve nada más abrir el aviso.
+- e2e 38/38.
+
 ## Evidencias (30/11, 09:00–09:20)
 | Prueba | Resultado |
 |---|---|
@@ -29,4 +46,4 @@ Archivos: `app/src/control/Control.tsx` y `app/src/estilos/app.css` (bloque «pa
 
 Las capturas se guardan en `evaluacion/salidas/panel-movil*/`, que no se sube al repositorio. Para repetirlo: servir la compilación en :4173 y ejecutar los tres scripts. El de Android necesita el emulador arrancado y el APK de depuración instalado.
 
-**Datos**: no se ha cambiado ningún dato real. Las pruebas crean sus propios datos marcados y después se borran. Al limpiar la primera tanda, el borrado por la marca «[PRUEBA AUTOMÁTICA]» se llevó también 107 obstáculos de prueba de evaluaciones anteriores, que ya estaban descartados. No eran datos reales, pero la norma pide no tocar los de otros agentes. La segunda limpieza se limitó a los últimos 30 minutos, y aun así se llevó 3 obstáculos de prueba de la evaluación e2e que estaba en marcha (la evaluación terminó 38/38).
+**Datos**: no se ha cambiado ningún dato real. Las pruebas crean sus propios datos marcados y después se borran. Al limpiar la primera tanda, el borrado por la marca «[PRUEBA AUTOMÁTICA]» se llevó también 107 obstáculos de prueba de evaluaciones anteriores, que ya estaban descartados. No eran datos reales, pero la norma pide no tocar los de otros agentes. La segunda limpieza se limitó a los últimos 30 minutos, y aun así se llevó 3 obstáculos de prueba de la evaluación e2e que estaba en marcha (la evaluación terminó 38/38). Los datos de las pruebas de la segunda ronda **no se han borrado** (borrar necesita permiso de la persona responsable). Siguen marcados «[PRUEBA AUTOMÁTICA]» y en el estado que pide el protocolo: obstáculos descartados, obras finalizadas y balizas desactivadas. El generador de carteles los excluye.
