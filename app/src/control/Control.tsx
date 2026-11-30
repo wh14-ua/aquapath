@@ -1,8 +1,9 @@
 // AquaPath Control: el panel de Aguas de Alicante y del personal de obra. Detectar → validar → actuar → comprobar.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
 import { Mapa } from '../comun/Mapa'
+import type { Baliza } from '../lib/balizas/datos'
 import { comparar, visitas } from '../lib/cambios'
 import { CLAVE_CODIGO, control, leerHistorial, leerHistorialObra, leerInspecciones, leerObrasFinalizadas } from '../lib/datos'
 import { cortesDeAgua, type CorteAgua } from '../lib/fuentes'
@@ -10,10 +11,15 @@ import { useDatos } from '../lib/ganchos'
 import { deLaObra, NOMBRE_CATEGORIA, prioridad, textoEstado, textoGravedad } from '../lib/obstaculos'
 import { NECESIDADES } from '../lib/perfil'
 import type { CategoriaBarrera, Gravedad, LonLat, Necesidad, Obra, Obstaculo } from '../lib/tipos'
+import { ListaDeBalizas, useBalizas, type QuePunto } from './Balizas'
+
+/** La ficha de una baliza trae el generador de carteles y el QR: se carga solo al abrirla. */
+const FichaBaliza = lazy(() => import('./FichaBaliza').then((m) => ({ default: m.FichaBaliza })))
 
 const CLAVE = CLAVE_CODIGO
-type Pestana = 'revisar' | 'confirmados' | 'obras' | 'resueltos'
-type Modo = null | 'obra' | 'obstaculo' | 'itinerario'
+type Pestana = 'revisar' | 'confirmados' | 'obras' | 'resueltos' | 'balizas'
+/** 'baliza': el siguiente toque en el mapa marca la posición o el destino de la baliza abierta. */
+type Modo = null | 'obra' | 'obstaculo' | 'itinerario' | 'baliza'
 
 const fecha = (s?: string | null) => (s ? new Date(s).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—')
 
@@ -137,7 +143,8 @@ export function Control() {
 function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const datos = useDatos(true)
   const [pestana, setPestana] = useState<Pestana>('revisar')
-  const [sel, setSel] = useState<{ tipo: 'obstaculo' | 'obra'; id: string } | null>(null)
+  // En las balizas, id 'nueva' es la ficha para crear una.
+  const [sel, setSel] = useState<{ tipo: 'obstaculo' | 'obra' | 'baliza'; id: string } | null>(null)
   const [modo, setModo] = useState<Modo>(null)
   const [dibujo, setDibujo] = useState<LonLat[]>([])
   const [aviso, setAviso] = useState<string | null>(null)
@@ -149,6 +156,52 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   // Las finalizadas no cuentan en las rutas, pero se pueden consultar y reabrir (D-17).
   const [finalizadas, setFinalizadas] = useState<Obra[]>([])
   const [verFinalizadas, setVerFinalizadas] = useState(false)
+  const balizas = useBalizas()
+  const [eligiendo, setEligiendo] = useState<QuePunto | null>(null)
+  const [puntoElegido, setPuntoElegido] = useState<{ que: QuePunto; punto: LonLat; clave: number } | null>(null)
+  const [marcasBaliza, setMarcasBaliza] = useState<LonLat[]>([])
+  const [notaBaliza, setNotaBaliza] = useState<{ id: string; texto: string } | null>(null)
+  // Móvil: una sola vista cada vez (lista, mapa o detalle) en vez de tres columnas apiladas; en escritorio se ven las tres.
+  const [vista, setVista] = useState<'lista' | 'mapa' | 'detalle'>('lista')
+  /** Lo que la persona abre desde la lista o el mapa: en el móvil se pasa al detalle (también si ya estaba elegido). */
+  const abrir = (s: { tipo: 'obstaculo' | 'obra' | 'baliza'; id: string }) => {
+    setSel(s)
+    setVista('detalle')
+  }
+  useEffect(() => {
+    if (sel) setVista('detalle')
+  }, [sel?.tipo, sel?.id])
+  // Dibujar o elegir un punto lleva al mapa (con el formulario debajo); al acabar, se vuelve a lo que se estaba viendo.
+  const modoAnterior = useRef<Modo>(null)
+  useEffect(() => {
+    if (modo && !modoAnterior.current) setVista('mapa')
+    if (!modo && modoAnterior.current) setVista(sel ? 'detalle' : 'lista')
+    modoAnterior.current = modo
+  }, [modo])
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 1099px)').matches) window.scrollTo({ top: 0 })
+  }, [vista])
+  /** Empieza o acaba el modo de elegir un punto de la baliza en el mapa (sin pisar otro modo de dibujo). */
+  const elegirEnMapa = (que: QuePunto | null) => {
+    setEligiendo(que)
+    setModo((m) => (que ? 'baliza' : m === 'baliza' ? null : m))
+  }
+  // El aviso «creada con el número N» es solo para el momento de crearla.
+  useEffect(() => {
+    if (notaBaliza && sel?.id !== notaBaliza.id) setNotaBaliza(null)
+  }, [sel?.id])
+  // Escape cancela el modo de elegir un punto de la baliza en el mapa.
+  useEffect(() => {
+    if (modo !== 'baliza') return
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && elegirEnMapa(null)
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [modo])
+  function tocarParaBaliza(pt: LonLat) {
+    if (!eligiendo) return
+    setPuntoElegido({ que: eligiendo, punto: pt, clave: Date.now() })
+    elegirEnMapa(null)
+  }
   useEffect(() => {
     void cortesDeAgua()
       .then(setCortes)
@@ -167,6 +220,9 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
     if (sel.tipo === 'obstaculo') {
       const o = datos.obstaculos.find((x) => x.id === sel.id)
       if (o) setCentrarEn({ punto: o.posicion, zoom: 18.5, clave: Date.now() })
+    } else if (sel.tipo === 'baliza') {
+      const b = balizas.lista.find((x) => x.id === sel.id)
+      if (b?.posicion) setCentrarEn({ punto: b.posicion, zoom: 18.5, clave: Date.now() })
     } else {
       const b = buscarObra(sel.id)
       if (b?.zona.length) {
@@ -180,8 +236,10 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   useEffect(() => {
     void leerInspecciones(200).then(setInspecciones).catch(() => {})
   }, [datos.recibido])
+  // El aviso de cambios de otro aparato no tapa el resultado de lo que se acaba de hacer aquí (llega por tiempo real).
+  const ultimaAccion = useRef(0)
   useEffect(() => {
-    if (datos.novedad === 'obstaculos') setAviso('Nuevo cambio en los avisos (otro aparato)')
+    if (datos.novedad === 'obstaculos' && Date.now() - ultimaAccion.current > 6000) setAviso('Nuevo cambio en los avisos (otro aparato)')
   }, [datos.novedad])
   useEffect(() => {
     if (!aviso) return
@@ -194,9 +252,15 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const resueltos = datos.obstaculos.filter((o) => o.estado === 'resuelto')
   const obstaculo = sel?.tipo === 'obstaculo' ? datos.obstaculos.find((o) => o.id === sel.id) : undefined
   const obra = sel?.tipo === 'obra' ? buscarObra(sel.id) : undefined
+  const balizasEnMapa = useMemo(
+    () => balizas.lista.flatMap((b) => (b.posicion ? [{ id: b.id, numero: b.numero, activa: b.activa, punto: b.posicion, seleccionada: sel?.tipo === 'baliza' && sel.id === b.id }] : [])),
+    [balizas.lista, sel],
+  )
+  const baliza: Baliza | null | undefined = sel?.tipo === 'baliza' ? (sel.id === 'nueva' ? null : balizas.lista.find((x) => x.id === sel.id)) : undefined
   const visibles = datos.obstaculos.filter((o) => o.estado === 'detectado' || o.estado === 'confirmado' || o.id === sel?.id)
 
   async function accion(nombre: string, extra: Record<string, unknown>, ok: string) {
+    ultimaAccion.current = Date.now()
     try {
       if (autor) localStorage.setItem('aquapath.autor', autor)
       const r = await control<any>(codigo, nombre, { autor: autor || undefined, ...extra })
@@ -240,18 +304,37 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const lista = pestana === 'revisar' ? porRevisar : pestana === 'confirmados' ? confirmados : pestana === 'resueltos' ? resueltos : []
 
   return (
-    <div className="panel">
+    <div className="panel" data-vista={vista} data-modo={modo ?? undefined}>
       <header className="panel-cabecera">
         <div className="marca">
           <IconoLogo /> AquaPath Control
         </div>
-        <span style={{ flex: 1 }} />
-        <a className="boton" href="#/scan">Inspección con IA</a>
-        <button className="boton" onClick={exportar}>Exportar GeoJSON</button>
-        <button className="boton" onClick={salir}>Salir</button>
+        <button className="boton salir" onClick={salir}>Salir</button>
+        <nav className="panel-acciones" aria-label="Más acciones">
+          <a className="boton" href="#/scan">Inspección con IA</a>
+          <button className="boton" onClick={exportar}>Exportar GeoJSON</button>
+        </nav>
       </header>
+      <nav className="vistas-panel" aria-label="Qué ver">
+        {(
+          [
+            ['lista', `Lista (${datos.cargando ? '…' : porRevisar.length})`],
+            ['mapa', 'Mapa'],
+            ['detalle', 'Detalle'],
+          ] as const
+        ).map(([id, t]) => (
+          <button key={id} type="button" aria-pressed={vista === id} onClick={() => setVista(id)}>
+            {t}
+          </button>
+        ))}
+      </nav>
+      {aviso && (
+        <div className="panel-aviso" role="status">
+          {aviso}
+        </div>
+      )}
       <div className="panel-cuerpo">
-        <section className="panel-columna" aria-label="Avisos y obras">
+        <section className="panel-columna panel-lista" aria-label="Avisos y obras">
           <div className="cifras">
             <div className="cifra"><strong>{porRevisar.length}</strong><span>por revisar</span></div>
             <div className="cifra"><strong>{confirmados.length}</strong><span>confirmados</span></div>
@@ -269,18 +352,39 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
                 ['confirmados', `Confirmados (${datos.cargando ? '…' : confirmados.length})`],
                 ['obras', `Obras (${datos.cargando ? '…' : datos.obras.length})`],
                 ['resueltos', `Resueltos (${datos.cargando ? '…' : resueltos.length})`],
+                ['balizas', `Balizas (${balizas.cargando ? '…' : balizas.lista.length})`],
               ] as const
             ).map(([id, t]) => (
-              <button key={id} role="tab" aria-selected={pestana === id} onClick={() => setPestana(id)}>
+              <button
+                key={id}
+                role="tab"
+                aria-selected={pestana === id}
+                onClick={() => {
+                  setPestana(id)
+                  // Al abrir las balizas, la lista se pide de nuevo (otro aparato puede haberlas cambiado).
+                  if (id === 'balizas' && !balizas.recargando) balizas.recargar()
+                }}
+              >
                 {t}
               </button>
             ))}
           </div>
-          {pestana !== 'obras' ? (
+          {pestana === 'balizas' ? (
+            <ListaDeBalizas
+              estado={balizas}
+              nombreObra={(id) => buscarObra(id)?.nombre}
+              seleccionada={sel?.tipo === 'baliza' ? sel.id : null}
+              elegir={(id) => abrir({ tipo: 'baliza', id })}
+              nueva={() => {
+                if (modo && modo !== 'baliza') setModo(null)
+                abrir({ tipo: 'baliza', id: 'nueva' })
+              }}
+            />
+          ) : pestana !== 'obras' ? (
             <ul className="lista">
               {lista.map((o) => (
                 <li key={o.id}>
-                  <button className="lista-boton" onClick={() => setSel({ tipo: 'obstaculo', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
+                  <button className="lista-boton" onClick={() => abrir({ tipo: 'obstaculo', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
                     <strong>
                       {NOMBRE_CATEGORIA[o.categoria]} <span className={`etiqueta ${o.gravedad}`}>{textoGravedad(o)}</span>
                     </strong>
@@ -300,7 +404,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
               <ul className="lista" style={{ marginTop: '0.6rem' }}>
                 {datos.obras.map((o) => (
                   <li key={o.id}>
-                    <button className="lista-boton" onClick={() => setSel({ tipo: 'obra', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
+                    <button className="lista-boton" onClick={() => abrir({ tipo: 'obra', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
                       <strong>{o.nombre}</strong>
                       <span className="sub">
                         {o.entidad} · {o.estado} · {deLaObra(o, datos.obstaculos.filter((x) => x.estado !== 'rechazado')).length} obstáculos · {o.inspeccionadaEn ? `inspeccionada ${fecha(o.inspeccionadaEn)}` : 'sin inspeccionar'}
@@ -318,7 +422,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
                     .filter((o) => o.estado === 'finalizada')
                     .map((o) => (
                       <li key={o.id}>
-                        <button className="lista-boton" onClick={() => setSel({ tipo: 'obra', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
+                        <button className="lista-boton" onClick={() => abrir({ tipo: 'obra', id: o.id })} style={sel?.id === o.id ? { borderColor: 'var(--mar)' } : undefined}>
                           <strong>{o.nombre}</strong>
                           <span className="sub">{o.entidad} · finalizada</span>
                         </button>
@@ -359,25 +463,45 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
             cortes={cortes}
             seleccionado={sel?.tipo === 'obstaculo' ? sel.id : null}
             centrarEn={centrarEn}
-            dibujo={modo ? dibujo : undefined}
-            resumen={`${datos.obras.length} obras y ${visibles.length} obstáculos.`}
-            alElegirObstaculo={(id) => !modo && setSel({ tipo: 'obstaculo', id })}
-            alElegirObra={(id) => !modo && setSel({ tipo: 'obra', id })}
-            alTocar={(pt) => modo && setDibujo((d) => (modo === 'obstaculo' ? [pt] : [...d, pt]))}
+            dibujo={modo && modo !== 'baliza' ? dibujo : sel?.tipo === 'baliza' ? marcasBaliza : undefined}
+            balizas={balizasEnMapa}
+            alElegirBaliza={(id, pt) => {
+              if (modo === 'baliza') return tocarParaBaliza(pt)
+              if (modo) return setDibujo((d) => (modo === 'obstaculo' ? [pt] : [...d, pt]))
+              setPestana('balizas')
+              abrir({ tipo: 'baliza', id })
+            }}
+            resumen={`${datos.obras.length} obras, ${visibles.length} obstáculos y ${balizasEnMapa.length === 1 ? 'una baliza' : `${balizasEnMapa.length} balizas`} con posición.${sel?.tipo === 'baliza' && marcasBaliza.length ? ' Marcada la posición de la baliza abierta.' : ''}`}
+            alElegirObstaculo={(id) => {
+              // Al elegir el punto de una baliza, tocar un obstáculo pone la baliza en él.
+              const o = datos.obstaculos.find((x) => x.id === id)
+              if (modo === 'baliza') return o && tocarParaBaliza(o.posicion)
+              if (!modo) abrir({ tipo: 'obstaculo', id })
+            }}
+            alElegirObra={(id) => !modo && abrir({ tipo: 'obra', id })}
+            alTocar={(pt) => (modo === 'baliza' ? tocarParaBaliza(pt) : modo && setDibujo((d) => (modo === 'obstaculo' ? [pt] : [...d, pt])))}
           />
-          {aviso && (
-            <div className="aviso-flotante info" role="status" style={{ top: 12 }}>
-              {aviso}
-            </div>
-          )}
           {modo && (
             <div className="aviso-flotante" role="status" style={{ top: 'auto', bottom: 16 }}>
-              {modo === 'obra' ? `Toca el contorno de la zona vallada (${dibujo.length} puntos)` : modo === 'obstaculo' ? 'Toca dónde está el obstáculo' : `Toca el itinerario comprobado (${dibujo.length} puntos)`}
+              {modo === 'baliza'
+                ? eligiendo === 'destino'
+                  ? 'Toca adónde lleva la baliza'
+                  : 'Toca dónde está el cartel de la baliza'
+                : modo === 'obra'
+                  ? `Toca el contorno de la zona vallada (${dibujo.length} puntos)`
+                  : modo === 'obstaculo'
+                    ? 'Toca dónde está el obstáculo'
+                    : `Toca el itinerario comprobado (${dibujo.length} puntos)`}
             </div>
           )}
         </section>
 
-        <section className="panel-columna" aria-label="Detalle">
+        <section className="panel-columna panel-detalle" aria-label="Detalle">
+          {!modo && (
+            <button type="button" className="boton ancho solo-movil volver-lista" onClick={() => setVista('lista')}>
+              ← Volver a la lista
+            </button>
+          )}
           {modo === 'obra' && <NuevaObra puntos={dibujo} cancelar={() => { setModo(null); setDibujo([]) }} crear={async (o) => { const r = await accion('crear_obra', { obra: { ...o, zona: dibujo } }, 'Obra registrada'); if (r) { setModo(null); setDibujo([]); setPestana('obras') } }} deshacer={() => setDibujo((d) => d.slice(0, -1))} />}
           {modo === 'obstaculo' && <NuevoObstaculo punto={dibujo[0] ?? null} cancelar={() => { setModo(null); setDibujo([]) }} crear={async (o) => { const r = await accion('crear_obstaculo', { obstaculo: { ...o, posicion: dibujo[0] } }, 'Obstáculo confirmado y aplicado a las rutas'); if (r) { setModo(null); setDibujo([]) } }} />}
           {modo === 'itinerario' && obra && (
@@ -393,7 +517,48 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
           )}
           {!modo && obstaculo && <DetalleObstaculo key={obstaculo.id} o={obstaculo} obras={datos.obras} accion={accion} />}
           {!modo && obra && <DetalleObra key={obra.id} o={obra} obstaculos={datos.obstaculos} inspecciones={inspecciones} inspeccionar={() => { setModo('itinerario'); setDibujo([]) }} cambiar={(que) => cambiarObra(obra, que)} />}
-          {!modo && !sel && (
+          {sel?.tipo === 'baliza' && baliza !== undefined && (!modo || modo === 'baliza') && (
+            <Suspense fallback={<p className="nota" role="status">Abriendo la ficha de la baliza…</p>}>
+              <FichaBaliza
+                key={sel.id}
+                baliza={baliza}
+                obras={datos.obras}
+                obraDe={buscarObra}
+                obstaculos={datos.obstaculos}
+                codigo={codigo}
+                autor={autor}
+                nota={notaBaliza && notaBaliza.id === sel.id ? notaBaliza.texto : null}
+                eligiendo={eligiendo}
+                puntoElegido={puntoElegido}
+                elegirEnMapa={elegirEnMapa}
+                mostrarEnMapa={setMarcasBaliza}
+                guardada={(b, nota) => {
+                  balizas.anotar(b)
+                  balizas.recargar()
+                  if (nota) setNotaBaliza({ id: b.id, texto: nota })
+                  setSel({ tipo: 'baliza', id: b.id })
+                }}
+                avisar={setAviso}
+                salir={salir}
+                cerrar={() => setSel(null)}
+              />
+            </Suspense>
+          )}
+          {sel?.tipo === 'baliza' && baliza === undefined && !modo && (
+            <div className="columna">
+              <p className="nota" role="status">{balizas.cargando || balizas.recargando ? 'Cargando la baliza…' : 'Esa baliza ya no está en la lista.'}</p>
+              <button className="boton" onClick={() => setSel(null)}>Cerrar</button>
+            </div>
+          )}
+          {!modo && !sel && pestana === 'balizas' && (
+            <div className="columna">
+              <h2>Balizas</h2>
+              <p>Elige una baliza de la lista para cambiar lo que dice, activarla o desactivarla y descargar su cartel, o crea una nueva.</p>
+              <button className="boton principal ancho" onClick={() => abrir({ tipo: 'baliza', id: 'nueva' })}>Nueva baliza</button>
+              <p className="nota">El cartel impreso solo lleva el número: el mensaje vive en el servidor y se cambia sin reimprimir.</p>
+            </div>
+          )}
+          {!modo && !sel && pestana !== 'balizas' && (
             <div className="columna">
               <h2>Qué hacer ahora</h2>
               <p>{porRevisar.length ? `Hay ${porRevisar.length} avisos por revisar. Empieza por el primero: están ordenados por prioridad.` : 'No hay avisos pendientes.'}</p>

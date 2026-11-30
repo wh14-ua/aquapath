@@ -1,4 +1,4 @@
-// Función «control» de AquaPath: acciones del personal (validar, rechazar, resolver, registrar obras, inspecciones).
+// Función «control» de AquaPath: acciones del personal (validar, rechazar, resolver, registrar obras, inspecciones, balizas).
 // Cada petición lleva el código de gestión; solo se guarda su huella en la base de datos.
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2'
 import { cambioDeObra, ESTADOS_OBRA, ipDe as ipDeCabeceras } from './reglas.ts'
@@ -11,6 +11,10 @@ const CORS = {
 const CATEGORIAS = ['acera_cortada', 'valla', 'zanja', 'escalon', 'bordillo_sin_rebaje', 'rampa_pronunciada', 'pavimento_irregular', 'estrechamiento', 'obstaculo_en_itinerario', 'elemento_sobresaliente', 'senalizacion_insuficiente', 'maquinaria', 'sin_paso_alternativo', 'otro']
 const NECESIDADES = ['silla_ruedas', 'sin_escaleras', 'paso_lento', 'paso_ancho', 'vision', 'audicion', 'lectura_facil', 'evitar_ruido']
 const GRAVEDADES = ['bloquea', 'dificulta', 'aviso']
+const TIPOS_BALIZA = ['obra', 'obstaculo', 'entrada', 'salida', 'desvio', 'ruta_accesible', 'informacion']
+/** Familia AprilTag tag36h11: 587 marcadores (0–586). */
+const NUMERO_MAXIMO_BALIZA = 586
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
 
@@ -69,7 +73,7 @@ async function comprobarCodigo(req: Request, codigo: unknown) {
   }
 }
 
-async function anotar(accion: string, ids: { obstaculo_id?: string; obra_id?: string }, detalle: unknown, autor: string) {
+async function anotar(accion: string, ids: { obstaculo_id?: string; obra_id?: string; baliza_id?: string }, detalle: unknown, autor: string) {
   await db.from('historial').insert({ ...ids, accion, detalle, autor })
 }
 
@@ -88,6 +92,41 @@ function cambiosObstaculo(c: any) {
   }
   if (c?.obraId !== undefined) f.obra_id = c.obraId || null
   return f
+}
+
+/** Campos de una baliza que se pueden fijar al crearla o editarla. El número no se cambia: va impreso. */
+function camposBaliza(b: any) {
+  const f: Record<string, unknown> = {}
+  if (b?.tipo !== undefined) {
+    if (!TIPOS_BALIZA.includes(b.tipo)) throw new Fallo(400, 'Tipo de baliza no válido.')
+    f.tipo = b.tipo
+  }
+  if (b?.titulo !== undefined) {
+    const t = texto(b.titulo, 90)
+    if (!t || t.length < 3) throw new Fallo(400, 'La baliza necesita un título de al menos 3 letras.')
+    f.titulo = t
+  }
+  if (b?.mensaje !== undefined) f.mensaje = texto(b.mensaje, 500) ?? ''
+  if (b?.indicaciones !== undefined) f.indicaciones = texto(b.indicaciones, 500) ?? ''
+  for (const [clave, columna] of [['obraId', 'obra_id'], ['obstaculoId', 'obstaculo_id']] as const) {
+    if (b?.[clave] === undefined) continue
+    if (b[clave] && !UUID.test(String(b[clave]))) throw new Fallo(400, 'La obra o el obstáculo asociado no es válido.')
+    f[columna] = b[clave] || null
+  }
+  if (b?.posicion !== undefined) f.posicion = b.posicion ? punto(b.posicion) : null
+  if (b?.destino !== undefined) f.destino = b.destino ? punto(b.destino) : null
+  if (b?.tamanoCm !== undefined) f.tamano_cm = num(b.tamanoCm, 3, 200) ?? 16
+  if (b?.activa !== undefined) f.activa = b.activa !== false
+  return f
+}
+
+/** El número libre más bajo (el 0 se deja sin usar: «baliza 0» se confunde con «ninguna»). */
+async function numeroLibre(): Promise<number | null> {
+  const { data, error } = await db.from('balizas').select('numero')
+  if (error) throw new Fallo(500, 'No se pudo leer las balizas.')
+  const usados = new Set((data ?? []).map((b) => b.numero))
+  for (let n = 1; n <= NUMERO_MAXIMO_BALIZA; n++) if (!usados.has(n)) return n
+  return usados.has(0) ? null : 0
 }
 
 async function actuar(req: Request, c: any) {
@@ -200,6 +239,50 @@ async function actuar(req: Request, c: any) {
       if (error) throw new Fallo(400, 'No se pudo registrar la inspección.')
       await anotar('obra_inspeccionada', { obra_id: id }, { itinerarios: Array.isArray(c.pasosVerificados) ? c.pasosVerificados.length : 0 }, autor)
       return { ok: true }
+    }
+    case 'crear_baliza': {
+      const b = c.baliza ?? {}
+      const f = camposBaliza(b)
+      if (!f.tipo) throw new Fallo(400, 'Falta el tipo de baliza.')
+      if (!f.titulo) throw new Fallo(400, 'La baliza necesita un título.')
+      const pedido = b.numero == null || b.numero === '' ? null : Number(b.numero)
+      if (pedido != null && !(Number.isInteger(pedido) && pedido >= 0 && pedido <= NUMERO_MAXIMO_BALIZA)) throw new Fallo(400, `El número de baliza va de 0 a ${NUMERO_MAXIMO_BALIZA}.`)
+      for (let intento = 0; intento < 3; intento++) {
+        const numero = pedido ?? (await numeroLibre())
+        if (numero == null) throw new Fallo(409, 'Ya están en uso los 587 números de baliza.')
+        const { data, error } = await db.from('balizas').insert({ ...f, numero }).select('id, numero').single()
+        if (!error) {
+          await anotar('baliza_creada', { baliza_id: data.id, ...(f.obra_id ? { obra_id: f.obra_id as string } : {}) }, { numero, titulo: f.titulo }, autor)
+          return { id: data.id, numero: data.numero }
+        }
+        if (error.code === '23505') {
+          if (pedido != null) throw new Fallo(409, `La baliza ${pedido} ya existe.`)
+          continue
+        }
+        if (error.code === '23503') throw new Fallo(400, 'La obra o el obstáculo asociado no existe.')
+        throw new Fallo(400, 'No se pudo crear la baliza.')
+      }
+      throw new Fallo(409, 'No se pudo reservar un número libre. Inténtalo de nuevo.')
+    }
+    case 'editar_baliza': {
+      if (!UUID.test(id)) throw new Fallo(400, 'Falta la baliza.')
+      const f = camposBaliza(c.cambios ?? {})
+      if (!Object.keys(f).length) throw new Fallo(400, 'No hay cambios que guardar.')
+      const { data, error } = await db.from('balizas').update(f).eq('id', id).select('id').maybeSingle()
+      if (error) throw new Fallo(400, error.code === '23503' ? 'La obra o el obstáculo asociado no existe.' : 'No se pudo guardar la baliza.')
+      if (!data) throw new Fallo(404, 'Esa baliza no existe.')
+      await anotar('baliza_editada', { baliza_id: id }, c.cambios ?? null, autor)
+      return { ok: true }
+    }
+    case 'activar_baliza':
+    case 'desactivar_baliza': {
+      if (!UUID.test(id)) throw new Fallo(400, 'Falta la baliza.')
+      const activa = c.accion === 'activar_baliza'
+      const { data, error } = await db.from('balizas').update({ activa }).eq('id', id).select('id').maybeSingle()
+      if (error) throw new Fallo(400, 'No se pudo guardar la baliza.')
+      if (!data) throw new Fallo(404, 'Esa baliza no existe.')
+      await anotar(activa ? 'baliza_activada' : 'baliza_desactivada', { baliza_id: id }, { nota: texto(c.nota, 300) }, autor)
+      return { ok: true, activa }
     }
     default:
       throw new Fallo(400, 'Acción desconocida.')

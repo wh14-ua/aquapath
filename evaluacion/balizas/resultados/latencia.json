@@ -1,0 +1,144 @@
+{
+ "entorno": {
+  "node": "v22.22.2",
+  "cpu": "AMD Ryzen 5 5500U with Radeon Graphics",
+  "nucleos": 12,
+  "plataforma": "linux 7.0.0-43-generic"
+ },
+ "notas": "REAL (detector y WebAssembly de la app) en Node, un solo hilo, sin otra carga. Imágenes en gris; msMedianaRgba incluye la conversión RGBA→gris. Las imágenes «con balizas» son escenas SIMULADAS.",
+ "filas": [
+  {
+   "res": "1920x1080",
+   "escena": "fondo real sin balizas",
+   "diezmado": 1,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 106.5,
+   "msP95": 123.9,
+   "msMin": 71,
+   "msMedianaRgba": 107.4,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1920x1080",
+   "escena": "fondo real sin balizas",
+   "diezmado": 2,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 33.2,
+   "msP95": 37.8,
+   "msMin": 25.6,
+   "msMedianaRgba": 37,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1920x1080",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 1,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 202.8,
+   "msP95": 243.8,
+   "msMin": 120.7,
+   "msMedianaRgba": 209.4,
+   "deteccionesPorImagen": 4.81
+  },
+  {
+   "res": "1920x1080",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 2,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 55,
+   "msP95": 65.5,
+   "msMin": 39.5,
+   "msMedianaRgba": 58.4,
+   "deteccionesPorImagen": 4.75
+  },
+  {
+   "res": "1280x720",
+   "escena": "fondo real sin balizas",
+   "diezmado": 1,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 49.9,
+   "msP95": 56.1,
+   "msMin": 35.3,
+   "msMedianaRgba": 51.1,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1280x720",
+   "escena": "fondo real sin balizas",
+   "diezmado": 2,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 14.9,
+   "msP95": 17,
+   "msMin": 12.8,
+   "msMedianaRgba": 16.1,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1280x720",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 1,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 88.3,
+   "msP95": 103.9,
+   "msMin": 57.2,
+   "msMedianaRgba": 89.8,
+   "deteccionesPorImagen": 4.81
+  },
+  {
+   "res": "1280x720",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 2,
+   "imagenes": 16,
+   "medidas": 48,
+   "msMediana": 23.6,
+   "msP95": 28.4,
+   "msMin": 19.9,
+   "msMedianaRgba": 24.8,
+   "deteccionesPorImagen": 4.63
+  }
+ ],
+ "carga": {
+  "segundos": 38.7,
+  "nucleosOcupadosMedia": 2.18,
+  "deEsteProceso": 0.96,
+  "deOtrosProcesos": 1.21,
+  "cargaMedia1minAntes": 3.08,
+  "cargaMedia1minDespues": 2.91,
+  "nucleos": 12
+ },
+ "memoria": {
+  "antes": {
+   "rssMB": 54,
+   "heapUsadoMB": 5,
+   "externaMB": 9.8,
+   "arrayBuffersMB": 7.9
+  },
+  "creado": {
+   "rssMB": 96.5,
+   "heapUsadoMB": 8.8,
+   "externaMB": 48.3,
+   "arrayBuffersMB": 8.1
+  },
+  "tras1080pGrisYRgba": {
+   "rssMB": 137.2,
+   "heapUsadoMB": 8.9,
+   "externaMB": 56.2,
+   "arrayBuffersMB": 16
+  },
+  "memoriaWasmTras1080pMB": 38.4
+ },
+ "tamanos": {
+  "mjsBytes": 170857,
+  "mjsGzipBytes": 75423,
+  "wasmBytes": 144249,
+  "wasmGzipBytes": 68044,
+  "wasmEsValido": true
+ }
+}

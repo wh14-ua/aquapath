@@ -79,7 +79,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .boton svg { flex: none; width: 1.5em; height: 1.5em; }
 .boton .sub { display: block; font-weight: 400; font-size: 0.86em; color: inherit; opacity: 0.9; }
 .fila { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-.columna { display: grid; gap: 0.6rem; }
+.columna { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 
 /* Acción grande de la portada: icono, verbo y para qué sirve. */
 .accion {
@@ -255,28 +255,62 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .interruptor { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--objetivo); padding: 0.4rem 0; border-bottom: 1px solid var(--asfalto); cursor: pointer; }
 .interruptor input { width: 26px; height: 26px; accent-color: var(--mar); }
 
-/* ---------- panel de gestión ---------- */
-.panel { display: grid; grid-template-rows: auto 1fr; height: 100%; background: var(--asfalto); }
-.panel-cabecera { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1rem; background: var(--mar-oscuro); color: #fff; }
-.panel-cabecera .marca { color: #fff; margin: 0; }
-.panel-cabecera .boton { color: #fff; border-color: rgb(255 255 255 / 0.6); background: transparent; min-height: 44px; }
-.panel-cuerpo { display: grid; grid-template-columns: 380px 1fr 420px; min-height: 0; }
-.panel-columna { overflow-y: auto; padding: 1rem; background: var(--papel); }
-.panel-columna + .panel-columna { border-left: 1px solid var(--borde); }
-.panel-mapa { position: relative; min-height: 320px; }
-@media (max-width: 1100px) {
-  .panel-cuerpo { grid-template-columns: 1fr; grid-auto-rows: auto; overflow-y: auto; }
-  .panel-mapa { height: 46vh; }
-  .panel-columna + .panel-columna { border-left: 0; border-top: 1px solid var(--borde); }
+/* ---------- panel de gestión (móvil primero) ----------
+   Móvil y tableta: cabecera en dos filas, un selector «Lista · Mapa · Detalle» fijo arriba y una sola vista cada vez,
+   con el desplazamiento normal de la página (sin cajas con scroll propio ni nada más ancho que la pantalla).
+   Escritorio (≥ 1100 px): las tres columnas de siempre. */
+.panel { display: flex; flex-direction: column; min-height: 100%; min-width: 0; background: var(--asfalto); }
+.panel-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: max(0.6rem, env(safe-area-inset-top)) 0.75rem 0.6rem; background: var(--mar-oscuro); color: #fff; }
+.panel-cabecera .marca { flex: 1 1 auto; min-width: 0; margin: 0; color: #fff; font-size: 1.05em; overflow-wrap: anywhere; }
+.panel-cabecera .marca svg { width: 30px; height: 30px; flex: none; }
+.panel-cabecera .boton { min-height: 44px; padding: 0.5rem 0.85rem; color: #fff; border-color: rgb(255 255 255 / 0.6); background: transparent; }
+/* Filas que se recolocan según el ancho REAL del texto (flex-wrap con base «auto»), no según umbrales en em:
+   con la letra del sistema de Android al 200 % el WebView agranda el texto pero no los em de la maquetación. */
+.panel-acciones { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.panel-acciones .boton { flex: 1 1 auto; min-width: 0; max-width: 100%; justify-content: center; text-align: center; overflow-wrap: break-word; }
+.vistas-panel { position: sticky; top: 0; z-index: 8; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.5rem 0.75rem; background: var(--papel); border-bottom: 1px solid var(--borde); box-shadow: 0 2px 6px rgb(16 42 67 / 0.1); }
+.vistas-panel button { flex: 1 1 auto; min-width: 0; max-width: 100%; min-height: 44px; padding: 0.3rem 0.7rem; font: inherit; font-weight: 700; line-height: 1.15; color: var(--tinta); background: var(--papel); border: 2px solid var(--borde); border-radius: 12px; cursor: pointer; overflow-wrap: break-word; }
+.vistas-panel button[aria-pressed='true'] { color: #fff; background: var(--mar); border-color: var(--mar); }
+.panel-cuerpo { display: block; min-width: 0; }
+.panel-columna { min-width: 0; padding: 0.9rem 0.75rem 5rem; background: var(--papel); }
+.panel-mapa { position: relative; height: calc(100dvh - 10rem); min-height: 300px; }
+.panel[data-modo] .panel-mapa { height: 52dvh; min-height: 260px; }
+.panel[data-modo] .panel-detalle { border-top: 1px solid var(--borde); }
+.volver-lista { margin-bottom: 0.8rem; }
+/* Resultado de una acción: visible en cualquier vista (antes iba sobre el mapa y en el móvil no se veía). */
+.panel-aviso { position: fixed; z-index: 30; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 0.65rem 1rem; border-radius: 14px; background: var(--mar); color: #fff; font-weight: 700; text-align: center; box-shadow: var(--sombra); overflow-wrap: anywhere; }
+@media (max-width: 1099px) {
+  .panel[data-vista='lista'] :is(.panel-mapa, .panel-detalle),
+  .panel[data-vista='detalle'] :is(.panel-lista, .panel-mapa),
+  .panel[data-vista='mapa'] .panel-lista,
+  .panel[data-vista='mapa']:not([data-modo]) .panel-detalle { display: none; }
+  .pestanas button { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+  .cifra strong { font-size: 1.4em; }
+}
+@media (min-width: 1100px) {
+  .panel { display: grid; grid-template-rows: auto 1fr; height: 100%; min-height: 0; }
+  .panel-cabecera { flex-wrap: nowrap; gap: 1rem; padding: 0.7rem 1rem; }
+  .panel-cabecera .marca { font-size: 1.15em; }
+  .panel-acciones { order: 1; flex: 0 0 auto; display: flex; }
+  .panel-cabecera .salir { order: 2; }
+  .vistas-panel, .solo-movil { display: none; }
+  .panel-cuerpo { display: grid; grid-template-columns: 380px minmax(0, 1fr) 420px; min-height: 0; }
+  .panel-columna { overflow-y: auto; padding: 1rem; }
+  .panel-lista { border-right: 1px solid var(--borde); }
+  .panel-detalle { border-left: 1px solid var(--borde); }
+  .panel-mapa, .panel[data-modo] .panel-mapa { height: auto; min-height: 320px; }
+  .panel-aviso { bottom: 24px; }
 }
 .pestanas { display: flex; gap: 0.4rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
 .pestanas button { min-height: 48px; padding: 0.4rem 0.8rem; font: inherit; font-weight: 700; border-radius: 999px; border: 2px solid var(--borde); background: var(--papel); color: var(--tinta); cursor: pointer; }
 .pestanas button[aria-selected='true'] { background: var(--mar); border-color: var(--mar); color: #fff; }
-.cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
-.cifra { padding: 0.6rem; border-radius: 12px; background: var(--asfalto); }
+/* Tres cifras por fila si caben; con el texto ampliado bajan solas a dos o a una (nunca se salen ni se cortan). */
+.cifras { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.cifra { flex: 1 1 auto; min-width: 0; max-width: 100%; padding: 0.6rem; border-radius: 12px; background: var(--asfalto); overflow-wrap: break-word; }
 .cifra strong { display: block; font-size: 1.6em; line-height: 1.1; }
 .cifra span { font-size: 0.85em; color: var(--tinta-suave); }
-.campo { display: grid; gap: 0.3rem; margin-bottom: 0.8rem; font-weight: 700; }
+.campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; margin-bottom: 0.8rem; font-weight: 700; }
+.campo > :is(input, select, textarea) { width: 100%; min-width: 0; }
 .campo input, .campo select, .campo textarea { min-height: 48px; padding: 0.55rem 0.7rem; font: inherit; font-weight: 400; color: var(--tinta); border: 2px solid var(--borde); border-radius: 12px; background: var(--papel); }
 .campo textarea { min-height: 84px; }
 .prioridad { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; padding: 0.8rem 0; border-top: 1px solid var(--borde); }

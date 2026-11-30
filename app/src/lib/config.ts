@@ -1,5 +1,6 @@
 // Configuración pública (acaba en el APK y en la web): nunca claves privadas.
-const env = import.meta.env
+// Fuera de Vite (scripts con tsx) no hay import.meta.env: se usa un objeto vacío.
+const env = import.meta.env ?? {}
 
 export const config = {
   supabaseUrl: (env.VITE_SUPABASE_URL as string | undefined) ?? '',

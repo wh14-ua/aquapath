@@ -1,0 +1,25 @@
+/* Panel del personal · pestaña «Balizas»: lista, ficha y cartel para imprimir. Usa los colores de app.css. */
+.baliza-fila[aria-current='true'] { border-color: var(--mar); box-shadow: inset 0 0 0 1px var(--mar); }
+.baliza-fila .etiqueta { justify-self: start; margin-top: 0.2rem; }
+.numero-baliza { display: inline-block; margin-right: 0.3rem; padding: 0 0.45rem; border-radius: 8px; background: var(--obra); color: var(--obra-tinta); font-weight: 800; white-space: nowrap; }
+
+.ficha-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.ficha-cabecera h2 { margin: 0; }
+.ficha-cabecera .boton { min-height: 44px; }
+.ficha-baliza .boton { min-height: 44px; }
+.ficha-baliza .boton[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+
+.punto-baliza { display: grid; gap: 0.4rem; margin: 0 0 0.8rem; padding: 0.6rem 0.8rem 0.8rem; border: 2px solid var(--borde); border-radius: 14px; }
+.punto-baliza legend { padding: 0 0.3rem; font-weight: 700; }
+.punto-baliza p { margin: 0; }
+
+.cartel-baliza { display: grid; gap: 0.5rem; padding: 0.8rem; border: 2px solid var(--borde); border-radius: 16px; background: var(--asfalto); }
+.cartel-baliza h3, .cartel-baliza p { margin: 0; }
+.cartel-cuerpo { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+.cartel-previa { display: block; width: 100%; height: auto; border: 1px solid var(--borde); border-radius: 6px; background: #fff; box-shadow: 0 2px 8px rgb(16 42 67 / 0.15); }
+.cartel-botones { display: grid; gap: 0.5rem; }
+.cartel-botones .boton { width: 100%; justify-content: center; }
+@media (max-width: 420px) {
+  .cartel-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .cartel-previa { max-width: 240px; margin: 0 auto; }
+}

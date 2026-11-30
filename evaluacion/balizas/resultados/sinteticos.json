@@ -1,0 +1,6868 @@
+{
+ "semillasPorCaso": 6,
+ "notas": "SIMULADO: renderizador estenopeico 66° sobre fotogramas reales escalados; desenfoque óptico σ=0,7 px; ruido σ=2 (σ=6 con poca luz); detector y regla de validez REALES de la app (2 bits corregidos; válida = margen ≥ 20 y, si corrige 2 bits, margen ≥ 40).",
+ "rejilla": [
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 796
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 485
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.2,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 487
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.7,
+    "errorDistP90AbsPct": 1.3,
+    "sesgoDistMedianoPct": -0.7,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 1.4,
+    "sesgoDistMedianoPct": -0.5,
+    "escenas": 6
+   },
+   "msRenderMediano": 589
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 495
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 531
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 618
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 495
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 476
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 490
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1,
+    "errorDistP90AbsPct": 1.4,
+    "sesgoDistMedianoPct": -1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.9,
+    "escenas": 6
+   },
+   "msRenderMediano": 504
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.8,
+    "errorDistP90AbsPct": 1.8,
+    "sesgoDistMedianoPct": -1.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 478
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 689
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 584
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 541
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.2,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 542
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.5,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.5,
+    "escenas": 6
+   },
+   "msRenderMediano": 539
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.3,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.6,
+    "errorDistP90AbsPct": 1.4,
+    "sesgoDistMedianoPct": -0.6,
+    "escenas": 6
+   },
+   "msRenderMediano": 522
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 989
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 594
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 550
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 520
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 546
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 518
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 279
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.2,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 320
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.5,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.5,
+    "escenas": 6
+   },
+   "msRenderMediano": 333
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 367
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 245
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 260
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 363
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 286
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 270
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 301
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 256
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 362
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 458
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 325
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 249
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.5,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.6,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.6,
+    "escenas": 6
+   },
+   "msRenderMediano": 307
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.7,
+    "errorDistP90AbsPct": 2.1,
+    "sesgoDistMedianoPct": -1.7,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.7,
+    "errorDistP90AbsPct": 2.4,
+    "sesgoDistMedianoPct": -1.7,
+    "escenas": 6
+   },
+   "msRenderMediano": 279
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 282
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 1,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 463
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 314
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 310
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 270
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.5,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 239
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 20,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 222
+  }
+ ],
+ "rejillaQrMismoLado": [
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 5.61,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 5.61,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 760
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 1.87,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 4,
+    "pctLectura": 67,
+    "pxModulo": 1.87,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 541
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.12,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.12,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 576
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.56,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.56,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 590
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 506
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.28,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.28,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 455
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 8.16,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 8.16,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 656
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.72,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.72,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 482
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.63,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.63,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 479
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.82,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.82,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 432
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.54,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.54,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 474
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.41,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.41,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 455
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 11.21,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 11.21,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 703
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.74,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.74,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 551
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.24,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 5,
+    "pctLectura": 83,
+    "pxModulo": 2.24,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 528
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.12,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.12,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 495
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.75,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.75,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 534
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.56,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.56,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 474
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 16.31,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 16.31,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 839
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 5.44,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 5.44,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 564
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.26,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.26,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 526
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.63,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.63,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 545
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.09,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.09,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 539
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.82,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.82,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 531
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.74,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.74,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 264
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.25,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.25,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 261
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.75,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.75,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 258
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 236
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.25,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.25,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 303
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.19,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.19,
+    "modulos": 29,
+    "ladoQrMm": 110
+   },
+   "msRenderMediano": 268
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 5.44,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 5.44,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 360
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 1.81,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 1,
+    "pctLectura": 17,
+    "pxModulo": 1.81,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 295
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.09,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.09,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 325
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.54,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.54,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 313
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.36,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.36,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 288
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.27,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.27,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 225
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 7.48,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 7.48,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 426
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.49,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.49,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 237
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.5,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.5,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 278
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.75,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.75,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 277
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.5,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.5,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 350
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 220
+   },
+   "msRenderMediano": 301
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 10.87,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 10.87,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 471
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.62,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.62,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 300
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.17,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.17,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 310
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.09,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.09,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 265
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.72,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.72,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 235
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.54,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.54,
+    "modulos": 29,
+    "ladoQrMm": 320
+   },
+   "msRenderMediano": 233
+  }
+ ],
+ "rejillaQrCartel": [
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.29,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.29,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 720
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.43,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.43,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 535
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.26,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.26,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 683
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.13,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.13,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 538
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 493
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A5",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.06,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.06,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 478
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 1.84,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 3,
+    "pctLectura": 50,
+    "pxModulo": 1.84,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 622
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.61,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.61,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 508
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 495
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.18,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.18,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 459
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 455
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A4",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 481
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.6,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.6,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 724
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.87,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.87,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 596
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.52,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.52,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 558
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.26,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.26,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 574
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.17,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.17,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 516
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A3",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.13,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.13,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 530
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.67,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 3.67,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 745
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.22,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.22,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 558
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.73,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.73,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 526
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.37,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 519
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.24,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.24,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 557
+  },
+  {
+   "res": "1920x1080",
+   "formato": "A2",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.18,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.18,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 502
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.86,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.86,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 283
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.29,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.29,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 245
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.17,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.17,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 219
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 291
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.06,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.06,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 257
+  },
+  {
+   "res": "1280x720",
+   "formato": "A5",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.04,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.04,
+    "modulos": 29,
+    "ladoQrMm": 25.4
+   },
+   "msRenderMediano": 250
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.22,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.22,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 382
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.41,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.41,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 264
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.24,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.24,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 251
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 266
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.08,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.08,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 251
+  },
+  {
+   "res": "1280x720",
+   "formato": "A4",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.06,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.06,
+    "modulos": 29,
+    "ladoQrMm": 36
+   },
+   "msRenderMediano": 230
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 3,
+    "pctLectura": 50,
+    "pxModulo": 1.73,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 1.73,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 455
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.58,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.58,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 270
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.35,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.35,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 254
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.17,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.17,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 277
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 275
+  },
+  {
+   "res": "1280x720",
+   "formato": "A3",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.09,
+    "modulos": 29,
+    "ladoQrMm": 50.9
+   },
+   "msRenderMediano": 351
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 1,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.45,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 2.45,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 583
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 3,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.82,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.82,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 297
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 5,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.49,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.49,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 234
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 10,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.24,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.24,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 245
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 15,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.16,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.16,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 233
+  },
+  {
+   "res": "1280x720",
+   "formato": "A2",
+   "distancia": 20,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "jsqr": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 0.12,
+    "modulos": 29,
+    "ladoQrMm": 72
+   },
+   "msRenderMediano": 210
+  }
+ ],
+ "angulo": [
+  {
+   "res": "1920x1080",
+   "yaw": 0,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 620
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 0,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 561
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 0,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 515
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 0,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1,
+    "errorDistP90AbsPct": 1.4,
+    "sesgoDistMedianoPct": -1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.9,
+    "escenas": 6
+   },
+   "msRenderMediano": 509
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 30,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 554
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 30,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 499
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 30,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "msRenderMediano": 516
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 30,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1,
+    "errorDistP90AbsPct": 1.2,
+    "sesgoDistMedianoPct": -1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 4,
+    "pctDeteccion": 67,
+    "pctValidasApp": 67,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 1.3,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 527
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 45,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 565
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 45,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 631
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 45,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "msRenderMediano": 672
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 45,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 1.1,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 619
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 60,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 579
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 60,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 609
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 60,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "msRenderMediano": 594
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 60,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 1.1,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 609
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 70,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 655
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 70,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 5,
+    "pctDeteccion": 83,
+    "pctValidasApp": 83,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 584
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 70,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 502
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 70,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 605
+  },
+  {
+   "res": "1280x720",
+   "yaw": 0,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 247
+  },
+  {
+   "res": "1280x720",
+   "yaw": 0,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 239
+  },
+  {
+   "res": "1280x720",
+   "yaw": 0,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 238
+  },
+  {
+   "res": "1280x720",
+   "yaw": 0,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 221
+  },
+  {
+   "res": "1280x720",
+   "yaw": 30,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 242
+  },
+  {
+   "res": "1280x720",
+   "yaw": 30,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 206
+  },
+  {
+   "res": "1280x720",
+   "yaw": 30,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 1.2,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 4,
+    "pctDeteccion": 67,
+    "pctValidasApp": 67,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.9,
+    "escenas": 6
+   },
+   "msRenderMediano": 215
+  },
+  {
+   "res": "1280x720",
+   "yaw": 30,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 218
+  },
+  {
+   "res": "1280x720",
+   "yaw": 45,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 252
+  },
+  {
+   "res": "1280x720",
+   "yaw": 45,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 199
+  },
+  {
+   "res": "1280x720",
+   "yaw": 45,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 4,
+    "pctDeteccion": 67,
+    "pctValidasApp": 50,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.2,
+    "errorDistP90AbsPct": 1.2,
+    "sesgoDistMedianoPct": -1.2,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.7,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.7,
+    "escenas": 6
+   },
+   "msRenderMediano": 194
+  },
+  {
+   "res": "1280x720",
+   "yaw": 45,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 193
+  },
+  {
+   "res": "1280x720",
+   "yaw": 60,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 202
+  },
+  {
+   "res": "1280x720",
+   "yaw": 60,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 5,
+    "pctDeteccion": 83,
+    "pctValidasApp": 83,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 197
+  },
+  {
+   "res": "1280x720",
+   "yaw": 60,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 1.1,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 188
+  },
+  {
+   "res": "1280x720",
+   "yaw": 60,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 204
+  },
+  {
+   "res": "1280x720",
+   "yaw": 70,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 205
+  },
+  {
+   "res": "1280x720",
+   "yaw": 70,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 4,
+    "pctDeteccion": 67,
+    "pctValidasApp": 50,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 226
+  },
+  {
+   "res": "1280x720",
+   "yaw": 70,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 217
+  },
+  {
+   "res": "1280x720",
+   "yaw": 70,
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 215
+  }
+ ],
+ "movimiento": [
+  {
+   "res": "1920x1080",
+   "movimiento": 0,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 658
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 0,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 554
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 0,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 566
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 5,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 872
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 5,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.2,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.2,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 794
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 5,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.2,
+    "errorDistP90AbsPct": 2,
+    "sesgoDistMedianoPct": -1.2,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 820
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 10,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.7,
+    "errorDistP90AbsPct": 1.2,
+    "sesgoDistMedianoPct": -0.7,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.2,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 1064
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 10,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.2,
+    "errorDistP90AbsPct": 0.2,
+    "sesgoDistMedianoPct": 0.2,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 5,
+    "pctDeteccion": 83,
+    "pctValidasApp": 83,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.3,
+    "errorDistP90AbsPct": 2.6,
+    "sesgoDistMedianoPct": -1.3,
+    "escenas": 6
+   },
+   "msRenderMediano": 1061
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 10,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 1001
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 20,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "msRenderMediano": 1328
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 20,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 1233
+  },
+  {
+   "res": "1920x1080",
+   "movimiento": 20,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 1178
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 0,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 243
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 0,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 205
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 0,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 209
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 5,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.2,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.2,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 312
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 5,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 1.7,
+    "sesgoDistMedianoPct": -0.9,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.2,
+    "errorDistP90AbsPct": 2.3,
+    "sesgoDistMedianoPct": -1.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 345
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 5,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 303
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 10,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 5,
+    "pctDeteccion": 83,
+    "pctValidasApp": 83,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 2.1,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 5,
+    "pctDeteccion": 83,
+    "pctValidasApp": 83,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.4,
+    "errorDistP90AbsPct": 2.2,
+    "sesgoDistMedianoPct": -1.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 538
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 10,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 450
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 10,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 428
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 20,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 594
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 20,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 696
+  },
+  {
+   "res": "1280x720",
+   "movimiento": 20,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 667
+  }
+ ],
+ "pocaLuz": [
+  {
+   "res": "1920x1080",
+   "exposicion": 1,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 505
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 1,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 458
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 1,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 515
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 0.25,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.7,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.2,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 906
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 0.25,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 866
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 0.25,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 1.4,
+    "sesgoDistMedianoPct": -0.6,
+    "escenas": 6
+   },
+   "msRenderMediano": 935
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 0.1,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1,
+    "errorDistP90AbsPct": 1.1,
+    "sesgoDistMedianoPct": -1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 3,
+    "pctDeteccion": 50,
+    "pctValidasApp": 50,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.6,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.6,
+    "escenas": 6
+   },
+   "msRenderMediano": 916
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 0.1,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.1,
+    "errorDistP90AbsPct": 1.1,
+    "sesgoDistMedianoPct": -1.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.5,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -1.5,
+    "escenas": 6
+   },
+   "msRenderMediano": 883
+  },
+  {
+   "res": "1920x1080",
+   "exposicion": 0.1,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.8,
+    "errorDistP90AbsPct": 1.8,
+    "sesgoDistMedianoPct": -1.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 915
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 1,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 364
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 1,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 255
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 1,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 233
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 0.25,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.6,
+    "errorDistP90AbsPct": 0.8,
+    "sesgoDistMedianoPct": -0.6,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 5,
+    "pctDeteccion": 83,
+    "pctValidasApp": 83,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 559
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 0.25,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 1.7,
+    "sesgoDistMedianoPct": -0.9,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 3,
+    "pctDeteccion": 50,
+    "pctValidasApp": 50,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.2,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 497
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 0.25,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.6,
+    "errorDistP90AbsPct": 0.6,
+    "sesgoDistMedianoPct": -0.6,
+    "escenas": 6
+   },
+   "msRenderMediano": 447
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 0.1,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 3,
+    "pctDeteccion": 50,
+    "pctValidasApp": 50,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.1,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.2,
+    "errorDistP90AbsPct": 1.2,
+    "sesgoDistMedianoPct": -1.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 432
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 0.1,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 4,
+    "pctDeteccion": 67,
+    "pctValidasApp": 67,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.6,
+    "errorDistP90AbsPct": 2.2,
+    "sesgoDistMedianoPct": -1.6,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 460
+  },
+  {
+   "res": "1280x720",
+   "exposicion": 0.1,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 435
+  }
+ ],
+ "fueraCentro": [
+  {
+   "res": "1920x1080",
+   "posicion": "centro",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 520
+  },
+  {
+   "res": "1920x1080",
+   "posicion": "centro",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 507
+  },
+  {
+   "res": "1920x1080",
+   "posicion": "centro",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 0.9,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 6
+   },
+   "msRenderMediano": 470
+  },
+  {
+   "res": "1920x1080",
+   "posicion": "centro",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1,
+    "errorDistP90AbsPct": 1.4,
+    "sesgoDistMedianoPct": -1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.9,
+    "escenas": 6
+   },
+   "msRenderMediano": 490
+  },
+  {
+   "res": "1920x1080",
+   "posicion": "esquina",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 557
+  },
+  {
+   "res": "1920x1080",
+   "posicion": "esquina",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 490
+  },
+  {
+   "res": "1920x1080",
+   "posicion": "esquina",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.2,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 547
+  },
+  {
+   "res": "1920x1080",
+   "posicion": "esquina",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.9,
+    "errorDistP90AbsPct": 1,
+    "sesgoDistMedianoPct": -0.9,
+    "escenas": 6
+   },
+   "msRenderMediano": 591
+  },
+  {
+   "res": "1280x720",
+   "posicion": "centro",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 230
+  },
+  {
+   "res": "1280x720",
+   "posicion": "centro",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.4,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 311
+  },
+  {
+   "res": "1280x720",
+   "posicion": "centro",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "msRenderMediano": 226
+  },
+  {
+   "res": "1280x720",
+   "posicion": "centro",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 0,
+    "pctDeteccion": 0,
+    "pctValidasApp": 0,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": null,
+    "errorDistP90AbsPct": null,
+    "sesgoDistMedianoPct": null,
+    "escenas": 6
+   },
+   "msRenderMediano": 264
+  },
+  {
+   "res": "1280x720",
+   "posicion": "esquina",
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 242
+  },
+  {
+   "res": "1280x720",
+   "posicion": "esquina",
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.2,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.3,
+    "sesgoDistMedianoPct": -0.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 238
+  },
+  {
+   "res": "1280x720",
+   "posicion": "esquina",
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.8,
+    "errorDistP90AbsPct": 1.6,
+    "sesgoDistMedianoPct": -0.8,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.2,
+    "errorDistP90AbsPct": 1.8,
+    "sesgoDistMedianoPct": -1.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 235
+  },
+  {
+   "res": "1280x720",
+   "posicion": "esquina",
+   "distancia": 15,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 2,
+    "pctDeteccion": 33,
+    "pctValidasApp": 33,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 1.9,
+    "errorDistP90AbsPct": 2,
+    "sesgoDistMedianoPct": -1.9,
+    "escenas": 6
+   },
+   "d2": {
+    "balizas": 6,
+    "detectadas": 1,
+    "pctDeteccion": 17,
+    "pctValidasApp": 17,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 3.3,
+    "errorDistP90AbsPct": 3.3,
+    "sesgoDistMedianoPct": -3.3,
+    "escenas": 6
+   },
+   "msRenderMediano": 230
+  }
+ ],
+ "simultaneas": [
+  {
+   "res": "1920x1080",
+   "dMin": 2,
+   "dMax": 6,
+   "d1": {
+    "balizas": 60,
+    "detectadas": 60,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 12
+   },
+   "d2": {
+    "balizas": 60,
+    "detectadas": 60,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 12
+   },
+   "msRenderMediano": 755
+  },
+  {
+   "res": "1920x1080",
+   "dMin": 6,
+   "dMax": 12,
+   "d1": {
+    "balizas": 60,
+    "detectadas": 60,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 12
+   },
+   "d2": {
+    "balizas": 60,
+    "detectadas": 60,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.1,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 12
+   },
+   "msRenderMediano": 653
+  },
+  {
+   "res": "1280x720",
+   "dMin": 2,
+   "dMax": 6,
+   "d1": {
+    "balizas": 60,
+    "detectadas": 60,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 12
+   },
+   "d2": {
+    "balizas": 60,
+    "detectadas": 60,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 12
+   },
+   "msRenderMediano": 279
+  },
+  {
+   "res": "1280x720",
+   "dMin": 6,
+   "dMax": 12,
+   "d1": {
+    "balizas": 60,
+    "detectadas": 56,
+    "pctDeteccion": 93,
+    "pctValidasApp": 93,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.5,
+    "errorDistP90AbsPct": 1.7,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 12
+   },
+   "d2": {
+    "balizas": 60,
+    "detectadas": 52,
+    "pctDeteccion": 87,
+    "pctValidasApp": 87,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.4,
+    "errorDistP90AbsPct": 1.5,
+    "sesgoDistMedianoPct": -0.4,
+    "escenas": 12
+   },
+   "msRenderMediano": 314
+  }
+ ],
+ "campoReal": [
+  {
+   "res": "1920x1080",
+   "campo": 60,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 11.1,
+    "errorDistP90AbsPct": 11.1,
+    "sesgoDistMedianoPct": -11.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 639
+  },
+  {
+   "res": "1920x1080",
+   "campo": 60,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 11.1,
+    "errorDistP90AbsPct": 11.1,
+    "sesgoDistMedianoPct": -11.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 591
+  },
+  {
+   "res": "1920x1080",
+   "campo": 60,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 11.2,
+    "errorDistP90AbsPct": 11.3,
+    "sesgoDistMedianoPct": -11.2,
+    "escenas": 6
+   },
+   "msRenderMediano": 548
+  },
+  {
+   "res": "1920x1080",
+   "campo": 66,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 514
+  },
+  {
+   "res": "1920x1080",
+   "campo": 66,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0,
+    "errorDistP90AbsPct": 0.1,
+    "sesgoDistMedianoPct": 0,
+    "escenas": 6
+   },
+   "msRenderMediano": 594
+  },
+  {
+   "res": "1920x1080",
+   "campo": 66,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 0.3,
+    "errorDistP90AbsPct": 0.5,
+    "sesgoDistMedianoPct": -0.3,
+    "escenas": 6
+   },
+   "msRenderMediano": 610
+  },
+  {
+   "res": "1920x1080",
+   "campo": 75,
+   "distancia": 3,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 18.1,
+    "errorDistP90AbsPct": 18.2,
+    "sesgoDistMedianoPct": 18.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 470
+  },
+  {
+   "res": "1920x1080",
+   "campo": 75,
+   "distancia": 5,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 18.1,
+    "errorDistP90AbsPct": 18.2,
+    "sesgoDistMedianoPct": 18.1,
+    "escenas": 6
+   },
+   "msRenderMediano": 484
+  },
+  {
+   "res": "1920x1080",
+   "campo": 75,
+   "distancia": 10,
+   "d1": {
+    "balizas": 6,
+    "detectadas": 6,
+    "pctDeteccion": 100,
+    "pctValidasApp": 100,
+    "escenasConNumeroAjeno": 0,
+    "ajenasValidas": 0,
+    "errorDistMedianaAbsPct": 17.7,
+    "errorDistP90AbsPct": 17.9,
+    "sesgoDistMedianoPct": 17.7,
+    "escenas": 6
+   },
+   "msRenderMediano": 486
+  }
+ ],
+ "anguloQrMismoLado": [
+  {
+   "res": "1920x1080",
+   "yaw": 0,
+   "distancia": 2,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 4.08,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 536
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 30,
+   "distancia": 2,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 4.08,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 518
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 45,
+   "distancia": 2,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 4.08,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 552
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 60,
+   "distancia": 2,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 6,
+    "pctLectura": 100,
+    "pxModulo": 4.08,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 508
+  },
+  {
+   "res": "1920x1080",
+   "yaw": 70,
+   "distancia": 2,
+   "zxing": {
+    "escenas": 6,
+    "leidos": 0,
+    "pctLectura": 0,
+    "pxModulo": 4.08,
+    "modulos": 29,
+    "ladoQrMm": 160
+   },
+   "msRenderMediano": 515
+  }
+ ]
+}

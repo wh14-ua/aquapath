@@ -1,0 +1,20 @@
+{
+  "name": "aquapath-balizas-experimentos",
+  "private": true,
+  "type": "module",
+  "description": "Experimentos reproducibles de las balizas AprilTag (tag36h11) de AquaPath 2 frente al QR de respaldo",
+  "scripts": {
+    "experimentos": "node --experimental-transform-types --no-warnings experimentos.mjs && npm run video && npm run navegador && npm run informe",
+    "sinteticos": "node --experimental-transform-types --no-warnings experimentos.mjs --solo=sinteticos",
+    "falsos-positivos": "node --experimental-transform-types --no-warnings experimentos.mjs --solo=fp",
+    "latencia": "node --experimental-transform-types --no-warnings experimentos.mjs --solo=latencia",
+    "navegador": "node --experimental-transform-types --no-warnings latencia-navegador.mjs",
+    "video": "node --experimental-transform-types --no-warnings video-acercamiento.mjs",
+    "informe": "node informe.mjs",
+    "alcance": "node --experimental-transform-types --no-warnings experimentos.mjs --solo=alcance"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "zxing-wasm": "^3.1.8"
+  }
+}

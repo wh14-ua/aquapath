@@ -15,16 +15,19 @@ app/                    AquaPath 2 (lo que se entrega): React 19 + Vite, Capacit
   src/lib/escaneo.ts    cuándo enviar un fotograma, consolidación sin duplicados, cobertura (con pruebas)
   src/lib/vision.ts     MediaPipe (EfficientDet-Lite0, local, sin GMS): detección, seguimiento, métricas de imagen
   src/lib/compat.ts     funciones web de reserva para iOS 15–17.3
+  src/lib/balizas/      balizas accesibles: AprilTag 3 en WebAssembly (detector, Worker), geometría, guía por voz, datos con copia, carteles SVG/PDF/PNG
+  src/ciudadano/Balizas.tsx  escáner de balizas (#/balizas) y ficha (#/b/N); src/control/Balizas.tsx pestaña del panel
+  scripts/apriltag/     compilación de AprilTag a WebAssembly (docker emscripten/emsdk); scripts/carteles-demo.ts genera entregables/balizas/
   public/descargar/     página pública de descarga (APK + TestFlight); el APK lo copia el flujo de Pages
   src/lib/              rutas.ts (Valhalla), buscar.ts (Photon), datos.ts (Supabase), obstaculos.ts, perfil.ts, dispositivo.ts
   pruebas/              vitest (nucleo.test.ts)
   android/              proyecto Capacitor
 supabase/functions/ia       analizar (Gemini visión → barreras, privacidad) y reportar (crea obstáculos «detectado»)
-supabase/functions/control  acciones del personal con código de gestión (confirmar, rechazar, resolver, obras…)
+supabase/functions/control  acciones del personal con código de gestión (confirmar, rechazar, resolver, obras, balizas…)
 supabase/functions/voz      hablar (texto → WAV) y transcribir (audio → texto) para móviles sin voz ni reconocimiento
 app/ios/ + .github/workflows/ios.yml  iPhone: compila, firma con certificado temporal (API de App Store Connect) y sube a TestFlight
-supabase/migrations/        esquema: obras, obstaculos, inspecciones, historial; privado.ajustes y privado.uso
-evaluacion/             juicio independiente: criterios.md, e2e.mjs, ia/, salidas/ (no se sube), ultima-evaluacion.md
+supabase/migrations/        esquema: obras, obstaculos, inspecciones, historial, balizas; privado.ajustes y privado.uso
+evaluacion/             juicio independiente: criterios.md, e2e.mjs, ia/, balizas/ (experimentos de detección), salidas/ (no se sube), ultima-evaluacion.md
 raíz (src/, servidor/…) app heredada (AquaPath 1). No se toca.
 ```
 Servicios externos: mapa MapLibre + OpenFreeMap, rutas Valhalla público (`valhalla1.openstreetmap.de`), búsqueda Photon (`photon.komoot.io`), backend Supabase.

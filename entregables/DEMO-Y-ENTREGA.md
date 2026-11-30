@@ -81,7 +81,7 @@ Registro por persona: necesidades, tiempos, errores, ayudas, citas. Con lector d
 
 **Fuente externa real**: cortes de agua programados de Aguas de Alicante (su servicio ArcGIS público, no es una integración oficial) en el mapa, en «Cerca de ti» y en el panel.
 
-**No implementado**: NaviLens oficial, integración con los sistemas de Aguas o del Ayuntamiento (las obras se registran a mano o desde el listado público), mapas sin conexión, reconstrucción 3D en el servidor tras el escaneo (el experimento con COLMAP funciona aparte, en un ordenador), enlace público de TestFlight (necesita la revisión beta de Apple).
+**No implementado**: integración oficial con NaviLens (en su lugar, balizas AquaPath abiertas: sección 11), integración con los sistemas de Aguas o del Ayuntamiento (las obras se registran a mano o desde el listado público), mapas sin conexión, reconstrucción 3D en el servidor tras el escaneo (el experimento con COLMAP funciona aparte, en un ordenador), enlace público de TestFlight (necesita la revisión beta de Apple).
 
 ## 6. Coste (estimación)
 
@@ -161,3 +161,12 @@ En ese ordenador sin GPU la visión local fue a ≈2 fps (CPU emulada); en un m�
 - **3D comercial**: KIRI Engine API, 1 $ por captura (mínimo 500 créditos); Niantic Spatial, 50 $/mes por 105.000 créditos (≈58 min de escaneo); Polycam no tiene API pública; Luma cerró la captura 3D. Para AquaPath, el 3D iría en servidor con modelos abiertos (MapAnything o Depth Anything 3, Apache-2.0) cuando haga falta medir.
 
 Capturas reales en `entregables/capturas/` (APK en el emulador Android 15, Chrome real y el panel).
+
+## 11. Balizas AquaPath (alternativa abierta a NaviLens)
+
+Carteles con un marcador AprilTag 3 (BSD) que el móvil lee de lejos, sin apuntar, varios a la vez y sin conexión; la app dice qué es, hacia dónde está y a cuántos metros, y guía con pitidos hasta la baliza. Detalles, pruebas y límites: [`docs/v2/balizas.md`](../docs/v2/balizas.md); cifras medidas: [`docs/v2/balizas-resultados.md`](../docs/v2/balizas-resultados.md).
+
+- **Imprimir**: [`entregables/balizas/balizas-todas.pdf`](balizas/balizas-todas.pdf) (8 páginas A4) **al 100 %**; el cuadrado negro debe medir 16 cm. Balizas 1–7 de demostración; la 8 está desactivada a propósito.
+- **Demo (1 minuto)**: pegar 2–3 carteles en la pared. Abrir «Buscar balizas con la cámara», empezar a 6–8 m y caminar sin apuntar. La app anuncia las balizas, de la más cercana a la más lejana. Con «Guíame hasta aquí» en la 7 se llega con los pitidos. Después, en el panel (pestaña «Balizas»), cambiar el mensaje de la 7 y volver a escanear: dice el texto nuevo sin reimprimir. La 8 dice que está desactivada.
+- **Sin la app**: el QR pequeño de cada cartel abre su ficha en `https://wh14-ua.github.io/aquapath/#/b/<n>`.
+

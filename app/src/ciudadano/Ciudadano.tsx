@@ -35,6 +35,14 @@ import { Avisar } from './Avisar'
 
 type Estado = 'inicio' | 'resultados' | 'ruta' | 'navegando' | 'avisar' | 'pasar' | 'asistente'
 
+/** Cartel de baliza (cuadro con celdas, como un AprilTag). Decorativo: el texto del botón dice qué hace. */
+const IconoBaliza = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="3" y="3" width="18" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+    <path d="M7 7h4v4H7zM13 13h4v4h-4zM13 7h4v2.5h-4zM7 14.5h2.5V17H7z" fill="currentColor" />
+  </svg>
+)
+
 /** Con red lenta, cuánto se espera a las obras y obstáculos antes de calcular una ruta sin ellos. */
 const ESPERA_DATOS_MS = 10_000
 /** Un cálculo que se ha quedado viejo (la persona ha pedido otra cosa) no se muestra. */
@@ -118,6 +126,42 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
 
   const origen: LonLat | null = origenManual ?? gps.posicion?.punto ?? null
   const ruta: Ruta | undefined = resultado?.rutas[elegida]
+
+  // Destino que llega en el enlace: «#/?ir=lon,lat&nombre=…» (el botón «Ruta alternativa» de una baliza) o «#/?buscar=1».
+  // La ruta se calcula igual que si la persona lo hubiera buscado; si aún no hay GPS, en cuanto llegue la posición.
+  const irPendiente = useRef<Lugar | null>(null)
+  useEffect(() => {
+    const leer = () => {
+      const consulta = location.hash.split('?')[1]
+      if (!consulta) return
+      const q = new URLSearchParams(consulta)
+      history.replaceState(null, '', `${location.pathname}${location.search}#/`)
+      const ir = q.get('ir') ?? ''
+      const [lon, lat] = ir.split(',').map(Number)
+      if (/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(ir) && Math.abs(lon) <= 180 && Math.abs(lat) <= 90) {
+        const lugar: Lugar = {
+          nombre: (q.get('nombre') || 'Destino indicado por la baliza').slice(0, 120),
+          detalle: 'Destino indicado por una baliza AquaPath',
+          posicion: [lon, lat],
+        }
+        irPendiente.current = gpsRef.current.posicion ? null : lugar
+        void irA(lugar)
+      } else if (q.has('buscar')) {
+        focoEnBuscador.current = true
+        setEstado('resultados')
+        setTimeout(() => document.getElementById('destino')?.focus(), 0)
+      }
+    }
+    leer()
+    addEventListener('hashchange', leer)
+    return () => removeEventListener('hashchange', leer)
+  }, [])
+  useEffect(() => {
+    const lugar = irPendiente.current
+    if (!origen || !lugar) return
+    irPendiente.current = null
+    if (destino === lugar) void irA(lugar)
+  }, [origen])
 
   // El foco va al título de cada pantalla nueva (para el lector de pantalla), salvo al cargar —así la primera
   // tabulación es «Ir a la búsqueda»— y salvo cuando la persona acaba de entrar en el buscador: ahí se queda.
@@ -574,6 +618,15 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
             ? 'Buscando tu ubicación…'
             : null
 
+  // Balizas: carteles AprilTag que el móvil lee de lejos. Para quien ve poco, la primera acción de la portada.
+  const botonBalizas = (
+    <button className="accion" onClick={() => { location.hash = '/balizas' }}>
+      <span className="icono"><IconoBaliza /></span>
+      <strong>Buscar balizas con la cámara</strong>
+      <span className="sub">Carteles que el móvil lee desde lejos y te dice en voz alta</span>
+    </button>
+  )
+
   return (
     <>
       <button type="button" className="saltar" onClick={() => document.getElementById('destino')?.focus()}>
@@ -699,6 +752,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
               AquaPath
             </h1>
             <div className="columna">
+              {tiene(perfil, 'vision') && botonBalizas}
               <button className="accion" onClick={() => { focoEnBuscador.current = true; setEstado('resultados'); document.getElementById('destino')?.focus() }}>
                 <span className="icono"><IconoRuta /></span>
                 <strong>Llévame a un sitio</strong>
@@ -714,6 +768,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
                 <strong>Avisar de un obstáculo</strong>
                 <span className="sub">Llega al personal de la obra</span>
               </button>
+              {!tiene(perfil, 'vision') && botonBalizas}
             </div>
             <p className="nota" style={{ marginTop: '0.8rem' }}>
               Tus rutas: {resumenPerfil(perfil)}. <button className="boton fantasma" style={{ padding: '0 0.5rem' }} onClick={p.abrirPerfil}>Cambiar</button>

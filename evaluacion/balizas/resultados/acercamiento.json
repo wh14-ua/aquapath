@@ -1,0 +1,96 @@
+{
+ "notas": "Vídeo SIMULADO (renderizador sobre fotogramas reales de desarrollo_hof_bismarckstrasse), medido con el detector REAL de la app en Node. Baliza principal nº 42 (A4, 16 cm); laterales nº 7 (A4, girada 50°, 2,2 m a la izquierda) y nº 311 (A3, girada 45°, 2,6 m a la derecha).",
+ "archivo": "/home/wentaohu/Descargas/aquapath-senales-build/acercamiento.y4m",
+ "W": 1280,
+ "H": 720,
+ "fps": 15,
+ "fotogramas": 180,
+ "primeraDeteccionM": {
+  "d1": 11.424,
+  "d2": 9.48
+ },
+ "primeraValidaM": {
+  "d1": 8.701,
+  "d2": 8.701
+ },
+ "primerAnuncioM": {
+  "d1": 8.157,
+  "d2": 8.39,
+  "alterno": 8.157
+ },
+ "lateralesAnunciadas": {
+  "alterno": [
+   {
+    "numero": 7,
+    "anunciadaEnFotograma": 6,
+    "distanciaVerdad": 7.883
+   },
+   {
+    "numero": 311,
+    "anunciadaEnFotograma": 7,
+    "distanciaVerdad": 10.763
+   }
+  ]
+ },
+ "fotogramasConLateralD1": 73,
+ "numerosAjenos": {
+  "d1": 0,
+  "d2": 0
+ },
+ "tramos": [
+  {
+   "tramo": "15–12 m",
+   "fotogramas": 39,
+   "pctD1": 0,
+   "pctD2": 0,
+   "pctValidaD1": 0,
+   "pctValidaD2": 0,
+   "errorDistMedianoPctD1": null,
+   "desenfoqueMedianoPx": 3
+  },
+  {
+   "tramo": "12–9 m",
+   "fotogramas": 39,
+   "pctD1": 5,
+   "pctD2": 3,
+   "pctValidaD1": 0,
+   "pctValidaD2": 0,
+   "errorDistMedianoPctD1": 3.8,
+   "desenfoqueMedianoPx": 2.9
+  },
+  {
+   "tramo": "9–6 m",
+   "fotogramas": 38,
+   "pctD1": 50,
+   "pctD2": 58,
+   "pctValidaD1": 50,
+   "pctValidaD2": 55,
+   "errorDistMedianoPctD1": 2.2,
+   "desenfoqueMedianoPx": 3.3
+  },
+  {
+   "tramo": "6–3 m",
+   "fotogramas": 39,
+   "pctD1": 100,
+   "pctD2": 100,
+   "pctValidaD1": 100,
+   "pctValidaD2": 100,
+   "errorDistMedianoPctD1": 0.6,
+   "desenfoqueMedianoPx": 3.3
+  },
+  {
+   "tramo": "3–1 m",
+   "fotogramas": 25,
+   "pctD1": 96,
+   "pctD2": 100,
+   "pctValidaD1": 96,
+   "pctValidaD2": 100,
+   "errorDistMedianoPctD1": 0.1,
+   "desenfoqueMedianoPx": 4.7
+  }
+ ],
+ "msMediano": {
+  "d1": 90.8,
+  "d2": 23
+ }
+}

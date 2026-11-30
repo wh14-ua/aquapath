@@ -1,0 +1,97 @@
+{
+ "notas": "REAL: el mismo apriltag-wasm.mjs de la app en Chrome sin cabeza (hilo principal de la página, sin Worker), mismo ordenador que la medida en Node. Escenas «con balizas» SIMULADAS.",
+ "chrome": "158.0.8127.88",
+ "agente": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "carga": {
+  "segundos": 25.1,
+  "nucleosOcupadosMedia": 2.05,
+  "deEsteProceso": 0.01,
+  "deOtrosProcesos": 2.03,
+  "cargaMedia1minAntes": 2.64,
+  "cargaMedia1minDespues": 2.48,
+  "nucleos": 12
+ },
+ "memoriaWasmMB": 55.4,
+ "filas": [
+  {
+   "res": "1280x720",
+   "escena": "fondo real sin balizas",
+   "diezmado": 1,
+   "medidas": 48,
+   "msMediana": 46.6,
+   "msP95": 51.7,
+   "msMin": 32.7,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1280x720",
+   "escena": "fondo real sin balizas",
+   "diezmado": 2,
+   "medidas": 48,
+   "msMediana": 13.6,
+   "msP95": 15.7,
+   "msMin": 11.4,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1280x720",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 1,
+   "medidas": 48,
+   "msMediana": 79.4,
+   "msP95": 93,
+   "msMin": 50.7,
+   "deteccionesPorImagen": 4.81
+  },
+  {
+   "res": "1280x720",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 2,
+   "medidas": 48,
+   "msMediana": 21.5,
+   "msP95": 26,
+   "msMin": 18,
+   "deteccionesPorImagen": 4.63
+  },
+  {
+   "res": "1920x1080",
+   "escena": "fondo real sin balizas",
+   "diezmado": 1,
+   "medidas": 48,
+   "msMediana": 96.7,
+   "msP95": 112.4,
+   "msMin": 68,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1920x1080",
+   "escena": "fondo real sin balizas",
+   "diezmado": 2,
+   "medidas": 48,
+   "msMediana": 30.4,
+   "msP95": 34.8,
+   "msMin": 23.8,
+   "deteccionesPorImagen": 0
+  },
+  {
+   "res": "1920x1080",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 1,
+   "medidas": 48,
+   "msMediana": 186.5,
+   "msP95": 222.1,
+   "msMin": 110.5,
+   "deteccionesPorImagen": 4.81
+  },
+  {
+   "res": "1920x1080",
+   "escena": "fondo real con 4–6 balizas",
+   "diezmado": 2,
+   "medidas": 48,
+   "msMediana": 47.8,
+   "msP95": 55.5,
+   "msMin": 35.2,
+   "deteccionesPorImagen": 4.75
+  }
+ ]
+}
