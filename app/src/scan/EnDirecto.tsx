@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Cajas } from '../comun/FotoAnalizada'
 import { IconoLogo } from '../comun/iconos'
-import { analizarFotograma, control, pendientes, reportarOGuardar, ultimoReenvio } from '../lib/datos'
+import { analizarFotograma, control, pendientes, reintentable, reportarOGuardar, ultimoReenvio } from '../lib/datos'
 import { decir, seguirBrujula, vibrar } from '../lib/dispositivo'
 import { agruparParaEnviar, centroDe, consolidar, costeMinuto, decidirEnvio, faltan, listoParaEnviar, SECTORES, sectorDe, textoAfecta, type Hallazgo } from '../lib/escaneo'
 import { useDatos, useGps } from '../lib/ganchos'
@@ -260,8 +260,10 @@ export function EnDirecto() {
         marcar(() => ({ sync: 'enviando' }))
         const h0 = grupo[0]
         const nombres = grupo.map((h) => NOMBRE_CATEGORIA[h.categoria]).join(', ')
+        const idCola = crypto.randomUUID()
         try {
           const r = await reportarOGuardar({
+            idCola,
             posicion: h0.posicion!,
             inspeccionId: h0.evidencia.inspeccionId,
             origen: 'inspeccion',
@@ -279,7 +281,7 @@ export function EnDirecto() {
           })
           if (r === 'en_cola') {
             encoladoEn.current = Date.now()
-            marcar(() => ({ sync: 'en_cola', backendId: 'en_cola' }))
+            marcar(() => ({ sync: 'en_cola', backendId: 'en_cola', idCola }))
             avisar(`${nombres}: guardado en el móvil; se enviará al panel al volver la conexión.`)
           } else {
             const reutilizados = new Set(r.reutilizados ?? [])
@@ -293,11 +295,16 @@ export function EnDirecto() {
                 : `${nombres}: enviado al panel${h0.aproximado ? ' (situado en la obra, sin GPS)' : ''}.`,
             )
           }
-        } catch {
+        } catch (e) {
+          // Rechazado por el servidor por sus datos: no se reintenta y se dice. Sin conexión o saturado: más tarde.
+          if (!reintentable(e)) {
+            marcar(() => ({ sync: 'error', rechazado: true }))
+            avisar(`${nombres}: el servidor lo ha rechazado y no se enviará.`)
+            continue
+          }
           marcar(() => ({ sync: 'error' }))
-          // Se reintenta más tarde, con el siguiente análisis.
           window.setTimeout(() => {
-            lista.current = lista.current.map((x) => (ids.includes(x.id) && x.sync === 'error' ? { ...x, sync: 'local' } : x))
+            lista.current = lista.current.map((x) => (ids.includes(x.id) && x.sync === 'error' && !x.rechazado ? { ...x, sync: 'local' } : x))
           }, 20000)
         }
       }
@@ -314,10 +321,23 @@ export function EnDirecto() {
       const u = ultimoReenvio()
       if (!u || u.hora <= encoladoEn.current || pendientes() > 0) return
       encoladoEn.current = u.hora
-      const nuevo: Hallazgo['sync'] = u.descartados ? 'error' : 'enviado'
-      lista.current = lista.current.map((h) => (h.sync === 'en_cola' ? { ...h, sync: nuevo, backendId: u.descartados ? null : 'enviado' } : h))
+      let rechazados = 0
+      let llegados = 0
+      lista.current = lista.current.map((h) => {
+        if (h.sync !== 'en_cola' || !h.idCola) return h
+        if (u.descartadosIds.includes(h.idCola)) {
+          rechazados++
+          return { ...h, sync: 'error', rechazado: true, backendId: null }
+        }
+        if (u.enviadosIds.includes(h.idCola)) {
+          llegados++
+          return { ...h, sync: 'enviado', backendId: 'enviado' }
+        }
+        return h
+      })
       setHallazgos(lista.current)
-      avisar(u.descartados ? 'El servidor ha rechazado algo de lo guardado en el móvil: se volverá a intentar.' : 'Conexión recuperada: lo guardado en el móvil ya está en el panel.')
+      if (rechazados) avisar(`${plural(rechazados, 'hallazgo guardado', 'hallazgos guardados')} en el móvil ${rechazados === 1 ? 'ha sido rechazado' : 'han sido rechazados'} por el servidor y no se ${rechazados === 1 ? 'enviará' : 'enviarán'}.`)
+      else if (llegados) avisar('Conexión recuperada: lo guardado en el móvil ya está en el panel.')
     }, 4000)
     return () => window.clearInterval(t)
   }, [avisar])
@@ -718,7 +738,7 @@ export function EnDirecto() {
               <p>{h.descripcion}</p>
               <p><strong>Afecta a:</strong> {textoAfecta(h.necesidades)}</p>
               {h.recomendacion && <p className="nota">Qué hacer: {h.recomendacion}</p>}
-              <p className="nota">Visto {h.vistas} {h.vistas === 1 ? 'vez' : 'veces'} · confianza de la IA {textoConfianza(h.confianza)} · {TEXTO_SYNC[h.sync]}</p>
+              <p className="nota">Visto {h.vistas} {h.vistas === 1 ? 'vez' : 'veces'} · confianza de la IA {textoConfianza(h.confianza)} · {h.rechazado ? 'El servidor lo ha rechazado: no se enviará' : TEXTO_SYNC[h.sync]}</p>
               {h.evidencia.fotoUrl && <Vista25D url={h.evidencia.fotoUrl} barreras={[{ caja: h.evidencia.caja, categoria: h.categoria }]} />}
               {codigo && h.backendId && h.backendId !== 'en_cola' && h.backendId !== 'enviado' && !confirmados.has(h.id) && (
                 <button
@@ -808,7 +828,7 @@ export function EnDirecto() {
                     <br />
                     <span>Afecta a: {textoAfecta(h.necesidades)}</span>
                     <br />
-                    <span>{h.vistas}× · confianza {textoConfianza(h.confianza)} · {TEXTO_SYNC[h.sync]}</span>
+                    <span>{h.vistas}× · confianza {textoConfianza(h.confianza)} · {h.rechazado ? 'El servidor lo ha rechazado: no se enviará' : TEXTO_SYNC[h.sync]}</span>
                   </li>
                 ))}
               </ul>

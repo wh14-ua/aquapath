@@ -87,6 +87,10 @@ export interface Hallazgo {
   ultimoRumbo: number | null
   /** Sin GPS, situado en el centro de la obra elegida (se envía con un radio mayor y se dice). */
   aproximado?: boolean
+  /** Aviso de la cola sin conexión que lo lleva. */
+  idCola?: string
+  /** El servidor lo rechazó por sus datos: no se reintenta. */
+  rechazado?: boolean
   vistas: number
   primera: number
   ultima: number

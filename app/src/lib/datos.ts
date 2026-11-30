@@ -205,6 +205,8 @@ export async function analizarFotograma(
 }
 
 export interface Reporte {
+  /** Identificador en la cola sin conexión: así quien lo guardó sabe después si llegó o se rechazó. */
+  idCola?: string
   posicion: LonLat
   barreras: Partial<BarreraDetectada>[]
   inspeccionId?: string | null
@@ -250,8 +252,10 @@ const leerCola = (): Reporte[] => {
 }
 /** Guarda la cola; false si el móvil no tiene sitio (y entonces nada se da por guardado). */
 const escribirCola = (c: Reporte[]): boolean => {
+  // Nunca se recorta en silencio: con más de 100 avisos pendientes, no se guarda y se dice.
+  if (c.length > 100) return false
   try {
-    localStorage.setItem(COLA, JSON.stringify(c.slice(-30)))
+    localStorage.setItem(COLA, JSON.stringify(c))
     return true
   } catch {
     return false
@@ -266,7 +270,7 @@ export async function reportarOGuardar(p: Reporte): Promise<ResultadoReporte | '
   } catch (e) {
     if (!reintentable(e)) throw e
     // Sin sitio en el móvil no se puede guardar: se dice, en vez de darlo por guardado.
-    if (!escribirCola([...leerCola(), p])) throw new Error('No se ha podido enviar ni guardar el aviso en el móvil (no queda espacio). Inténtalo de nuevo con conexión.')
+    if (!escribirCola([...leerCola(), { ...p, idCola: p.idCola ?? crypto.randomUUID() }])) throw new Error('No se ha podido enviar ni guardar el aviso en el móvil (no queda espacio). Inténtalo de nuevo con conexión.')
     return 'en_cola'
   }
 }
@@ -288,6 +292,8 @@ export interface Reenvio {
   descartados: number
   quedan: number
   hora: number
+  enviadosIds: string[]
+  descartadosIds: string[]
 }
 let ultimo: Reenvio | null = null
 export const ultimoReenvio = () => ultimo
@@ -300,22 +306,28 @@ export function enviarPendientes(): Promise<number> {
     const cola = leerCola()
     if (!cola.length) return 0
     const quedan: Reporte[] = []
+    const enviadosIds: string[] = []
+    const descartadosIds: string[] = []
     let enviados = 0
     let descartados = 0
     for (const r of cola) {
       try {
         await reportar(r)
         enviados++
+        if (r.idCola) enviadosIds.push(r.idCola)
       } catch (e) {
         // Sin conexión, saturado o caído: se queda para el próximo intento. Rechazado por sus datos: no se reintenta.
         if (reintentable(e)) quedan.push(r)
-        else descartados++
+        else {
+          descartados++
+          if (r.idCola) descartadosIds.push(r.idCola)
+        }
       }
     }
     // Lo que se haya guardado mientras se reenviaba no se pierde.
     const resto = [...quedan, ...leerCola().slice(cola.length)]
     escribirCola(resto)
-    ultimo = { enviados, descartados, quedan: resto.length, hora: Date.now() }
+    ultimo = { enviados, descartados, quedan: resto.length, hora: Date.now(), enviadosIds, descartadosIds }
     return enviados
   })().finally(() => (enCurso = null))
   return enCurso

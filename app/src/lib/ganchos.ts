@@ -20,7 +20,7 @@ export interface Datos {
   /** El tiempo real ha anunciado un cambio que aún no ha llegado: los datos de ahora ya se sabe que están viejos. */
   actualizando: boolean
   /** Algún aviso guardado sin conexión no se ha podido enviar después (el servidor lo rechazó): hay que decirlo. */
-  avisoCola: string | null
+  avisoCola: { texto: string; n: number } | null
   recargar: () => void
 }
 
@@ -32,7 +32,7 @@ export function useDatos(incluirResueltos = false): Datos {
   const [error, setError] = useState<string | null>(null)
   const [recibido, setRecibido] = useState<number | null>(null)
   const [novedad, setNovedad] = useState<string | null>(null)
-  const [avisoCola, setAvisoCola] = useState<string | null>(null)
+  const [avisoCola, setAvisoCola] = useState<{ texto: string; n: number } | null>(null)
   const [guardadosDe, setGuardadosDe] = useState<number | null>(null)
   const pendiente = useRef<number | null>(null)
   // Cambios anunciados por el tiempo real y hasta cuál están ya en los datos: una recarga que empieza después de un
@@ -104,7 +104,7 @@ export function useDatos(incluirResueltos = false): Datos {
         if (n) setNovedad('obstaculos')
         const u = ultimoReenvio()
         if (u?.descartados && Date.now() - u.hora < 5000)
-          setAvisoCola(`${u.descartados === 1 ? 'Un aviso guardado no se ha podido enviar' : `${u.descartados} avisos guardados no se han podido enviar`}: el servidor lo ha rechazado. Si el obstáculo sigue ahí, vuelve a avisar.`)
+          setAvisoCola({ texto: `${u.descartados === 1 ? 'Un aviso guardado no se ha podido enviar' : `${u.descartados} avisos guardados no se han podido enviar`}: el servidor lo ha rechazado. Si el obstáculo sigue ahí, vuelve a avisar.`, n: u.hora })
       })
     reenviar()
     addEventListener('online', reenviar)

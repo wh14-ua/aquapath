@@ -78,7 +78,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const [mensaje, setMensaje] = useState<{ texto: string; tipo: 'info' | 'alerta' } | null>(null)
   // Un aviso guardado sin conexión que el servidor rechazó después: se dice, no se pierde en silencio.
   useEffect(() => {
-    if (datos.avisoCola) setMensaje({ texto: datos.avisoCola, tipo: 'alerta' })
+    if (datos.avisoCola) setMensaje({ texto: datos.avisoCola.texto, tipo: 'alerta' })
   }, [datos.avisoCola])
   const [pasoActual, setPasoActual] = useState(0)
   const [centrarEn, setCentrarEn] = useState<{ punto: LonLat; zoom?: number; clave: number } | null>(null)
@@ -119,7 +119,19 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
   const origen: LonLat | null = origenManual ?? gps.posicion?.punto ?? null
   const ruta: Ruta | undefined = resultado?.rutas[elegida]
 
+  // El foco va al título de cada pantalla nueva (para el lector de pantalla), salvo al cargar —así la primera
+  // tabulación es «Ir a la búsqueda»— y salvo cuando la persona acaba de entrar en el buscador: ahí se queda.
+  const primeraVez = useRef(true)
+  const focoEnBuscador = useRef(false)
   useEffect(() => {
+    if (primeraVez.current) {
+      primeraVez.current = false
+      return
+    }
+    if (focoEnBuscador.current) {
+      focoEnBuscador.current = false
+      return
+    }
     tituloHoja.current?.focus()
   }, [estado])
 
@@ -634,7 +646,11 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
               placeholder="¿A dónde vas?"
               autoComplete="off"
               value={consulta}
-              onFocus={() => estado === 'inicio' && setEstado('resultados')}
+              onFocus={() => {
+                if (estado !== 'inicio') return
+                focoEnBuscador.current = true
+                setEstado('resultados')
+              }}
               onChange={(e) => {
                 setConsulta(e.target.value)
                 setEstado('resultados')
@@ -683,7 +699,7 @@ export function Ciudadano(p: { perfil: Perfil; abrirPerfil: () => void }) {
               AquaPath
             </h1>
             <div className="columna">
-              <button className="accion" onClick={() => { setEstado('resultados'); document.getElementById('destino')?.focus() }}>
+              <button className="accion" onClick={() => { focoEnBuscador.current = true; setEstado('resultados'); document.getElementById('destino')?.focus() }}>
                 <span className="icono"><IconoRuta /></span>
                 <strong>Llévame a un sitio</strong>
                 <span className="sub">Ruta por calles reales, evitando obras</span>
