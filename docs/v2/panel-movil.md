@@ -47,3 +47,15 @@ Verificación de la segunda ronda (11:30–12:10):
 Las capturas se guardan en `evaluacion/salidas/panel-movil*/`, que no se sube al repositorio. Para repetirlo: servir la compilación en :4173 y ejecutar los tres scripts. El de Android necesita el emulador arrancado y el APK de depuración instalado.
 
 **Datos**: no se ha cambiado ningún dato real. Las pruebas crean sus propios datos marcados y después se borran. Al limpiar la primera tanda, el borrado por la marca «[PRUEBA AUTOMÁTICA]» se llevó también 107 obstáculos de prueba de evaluaciones anteriores, que ya estaban descartados. No eran datos reales, pero la norma pide no tocar los de otros agentes. La segunda limpieza se limitó a los últimos 30 minutos, y aun así se llevó 3 obstáculos de prueba de la evaluación e2e que estaba en marcha (la evaluación terminó 38/38). Los datos de las pruebas de la segunda ronda **no se han borrado** (borrar necesita permiso de la persona responsable). Siguen marcados «[PRUEBA AUTOMÁTICA]» y en el estado que pide el protocolo: obstáculos descartados, obras finalizadas y balizas desactivadas. El generador de carteles los excluye.
+
+## Tercera ronda: reevaluación de la jueza (7/10) y correcciones
+La jueza volvió a evaluar (`evaluacion/salidas/juez-ux-panel-movil-2.md`): nota **7/10**. Dio por cerrados D1, D2, D3, D8, D9 y D13 y encontró tres problemas nuevos, ya corregidos:
+- **N2 · el aviso de resultado se quedaba con los toques** y tapaba lo de debajo. Ahora lleva `pointer-events: none`, y el mensaje de otro aparato dice «Otra persona ha cambiado un aviso: la lista ya está al día».
+- **N3 · a 390 px, tocar la obra recién registrada no abría su detalle**: era N2, porque el aviso «Obra registrada» estaba encima de la tarjeta. Con N2 corregido, las acciones reales a 390 px pasan 13/13.
+- **N1 · con la letra al 200 % «Descartar» quedaba fuera de la pantalla**: la barra fija es siempre una fila de dos botones iguales. Con la letra del sistema al 150 % o más (detectada en la página), el selector deja de ir fijo y la marca de la cabecera se reduce. Comprobado en el APK del emulador con la letra al 200 %: «Confirmar» y «Descartar» se ven en una fila, abajo.
+- **P3 · foco**: al abrir el mapa, el foco va al mapa.
+
+Verificación (11:55–12:10): 72 pantallas sin desbordes ni cortes; acciones reales 13/13 a 390 y 320 px; APK con la letra al 100 y 200 %: 14 capturas sin desbordes; e2e 38/38; 124 pruebas unitarias.
+
+Sigue abierto (P2 y P3, no bloqueante): «Tu nombre» va antes de las pestañas (D4); el detalle no dice la calle, solo tiene «Ver en el mapa» (D5); el selector va arriba, lejos del pulgar (D6); «Guardar obra» no está en la barra fija al registrar una obra (D7).
+

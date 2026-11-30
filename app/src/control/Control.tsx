@@ -164,6 +164,14 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   // Móvil: una sola vista cada vez (lista, mapa o detalle) en vez de tres columnas apiladas; en escritorio se ven las tres.
   const [vista, setVista] = useState<'lista' | 'mapa' | 'detalle'>('lista')
   const [mas, setMas] = useState(false)
+  // Letra del sistema al 150 % o más (Android la aplica al WebView): el selector deja de ir fijo arriba (N1).
+  const [letraGrande, setLetraGrande] = useState(false)
+  useEffect(() => {
+    const medir = () => setLetraGrande(parseFloat(getComputedStyle(document.body).fontSize) >= 26)
+    medir()
+    addEventListener('resize', medir)
+    return () => removeEventListener('resize', medir)
+  }, [])
   const esMovil = () => window.matchMedia('(max-width: 1099px)').matches
   // Al volver a la lista, se recupera dónde estaba y el foco vuelve al aviso abierto (D2: no se pierde el sitio).
   const vistaActual = useRef(vista)
@@ -198,7 +206,14 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
       return
     }
     window.scrollTo({ top: 0 })
-    if (vista !== 'detalle') return
+    if (vista === 'mapa') {
+      const m = document.querySelector<HTMLElement>('.panel-mapa')
+      if (m) {
+        m.tabIndex = -1
+        m.focus({ preventScroll: true })
+      }
+      return
+    }
     // El lector de pantalla empieza por el título del detalle (puede tardar un poco si se carga aparte).
     let intentos = 0
     const enfocar = () => {
@@ -270,7 +285,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   // El aviso de cambios de otro aparato no tapa el resultado de lo que se acaba de hacer aquí (llega por tiempo real).
   const ultimaAccion = useRef(0)
   useEffect(() => {
-    if (datos.novedad === 'obstaculos' && Date.now() - ultimaAccion.current > 6000) setAviso('Nuevo cambio en los avisos (otro aparato)')
+    if (datos.novedad === 'obstaculos' && Date.now() - ultimaAccion.current > 6000) setAviso('Otra persona ha cambiado un aviso: la lista ya está al día.')
   }, [datos.novedad])
   useEffect(() => {
     if (!aviso) return
@@ -335,7 +350,7 @@ function Panel({ codigo, salir }: { codigo: string; salir: () => void }) {
   const lista = pestana === 'revisar' ? porRevisar : pestana === 'confirmados' ? confirmados : pestana === 'resueltos' ? resueltos : []
 
   return (
-    <div className="panel" data-vista={vista} data-modo={modo ?? undefined}>
+    <div className="panel" data-vista={vista} data-modo={modo ?? undefined} data-letra-grande={letraGrande || undefined}>
       <header className="panel-cabecera" data-mas={mas || undefined}>
         <div className="marca">
           <IconoLogo /> AquaPath Control

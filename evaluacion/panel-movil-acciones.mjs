@@ -193,8 +193,10 @@ try {
   await foto('error').catch(() => {})
 }
 await navegador.close()
-// Lo creado por esta ejecución queda descartado (protocolo de datos de prueba).
+// Lo creado por esta ejecución queda descartado (protocolo de datos de prueba), también si la prueba falló a medias.
 await control('rechazar', { id: obstaculoId, nota: MARCA }).catch(() => {})
+for (const o of await rest(`obras_mapa?nombre=eq.${encodeURIComponent(`${MARCA} Obra de la prueba del panel móvil`)}&estado=neq.finalizada&select=id`)) await control('finalizar_obra', { id: o.id, nota: MARCA }).catch(() => {})
+for (const b of await rest(`balizas_mapa?titulo=eq.${encodeURIComponent(`${MARCA} Baliza móvil`)}&activa=eq.true&select=id`)) await control('desactivar_baliza', { id: b.id }).catch(() => {})
 comprobar('sin errores de JavaScript en la página', !errores.length, errores.slice(0, 3).join(' | '))
 fs.writeFileSync(path.join(SALIDA, 'resultados.json'), JSON.stringify({ fecha: new Date().toISOString(), ancho: ANCHO, obstaculoId, resultados }, null, 2))
 const fallos = resultados.filter((r) => !r.ok).length

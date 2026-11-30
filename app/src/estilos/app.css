@@ -261,7 +261,7 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
    Escritorio (≥ 1100 px): las tres columnas de siempre. */
 .panel { display: flex; flex-direction: column; min-height: 100%; min-width: 0; background: var(--asfalto); }
 .panel-cabecera { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: max(0.6rem, env(safe-area-inset-top)) 0.75rem 0.6rem; background: var(--mar-oscuro); color: #fff; }
-.panel-cabecera .marca { flex: 1 1 auto; min-width: 0; margin: 0; color: #fff; font-size: 1.05em; overflow-wrap: anywhere; }
+.panel-cabecera .marca { flex: 1 1 0; min-width: 0; margin: 0; color: #fff; font-size: 1.05em; overflow-wrap: break-word; }
 .panel-cabecera .marca svg { width: 30px; height: 30px; flex: none; }
 .panel-cabecera .boton { min-height: 48px; padding: 0.5rem 0.85rem; color: #fff; border-color: rgb(255 255 255 / 0.6); background: transparent; }
 .panel-cabecera .mas[aria-expanded='true'] { color: var(--mar-oscuro); background: #fff; }
@@ -281,8 +281,15 @@ h1[tabindex='-1']:focus, h2[tabindex='-1']:focus { outline: none; }
 .volver-lista .boton { flex: 1 1 auto; }
 /* D1: las acciones principales (confirmar, descartar, guardar…) quedan siempre a mano, pegadas abajo. */
 .acciones-fijas { position: sticky; bottom: 0; z-index: 4; margin: 0.8rem -0.75rem 0; padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--papel); border-top: 1px solid var(--borde); box-shadow: 0 -4px 12px rgb(16 42 67 / 0.1); }
-.acciones-fijas .boton { flex: 1 1 auto; }
+/* N1: siempre una fila (dos botones a partes iguales), también con la letra grande: el texto se ajusta dentro. */
+.acciones-fijas { flex-wrap: nowrap; }
+.acciones-fijas .boton { flex: 1 1 0; min-width: 0; justify-content: center; text-align: center; font-size: min(1em, 5vw); overflow-wrap: break-word; }
 .panel-aviso:empty { padding: 0; box-shadow: none; background: none; }
+/* N2: el aviso no se queda con los toques (debajo puede estar justo lo que se quiere tocar). */
+.panel-aviso { pointer-events: none; }
+/* N1: con la letra del sistema muy grande, el selector no va fijo (dejaba menos de media pantalla). */
+.panel[data-letra-grande] .vistas-panel { position: static; }
+.panel[data-letra-grande] .panel-cabecera .marca { font-size: 0.85em; }
 /* Resultado de una acción: visible en cualquier vista (antes iba sobre el mapa y en el móvil no se veía). */
 .panel-aviso { position: fixed; z-index: 30; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 0.65rem 1rem; border-radius: 14px; background: var(--mar); color: #fff; font-weight: 700; text-align: center; box-shadow: var(--sombra); overflow-wrap: anywhere; }
 @media (max-width: 1099px) {
