@@ -4,7 +4,7 @@ Entrega online: **lunes 30/11 a las 13:00**. Pitch: martes 1/12, 10:00, Parque C
 
 ## 1. Instalar la app (2 minutos)
 
-**Página pública de descarga (cualquier móvil, sin acceso al repositorio): https://wh14-ua.github.io/aquapath/descargar/** (con QR, tamaño y huella SHA-256 del APK). Versión publicada el 30/11 a las 00:55: **AquaPath 2.0.0 (código 2), 27,8 MB, SHA-256 `4a2178af7a48f95e4247703ee395bfe66df067c7f54138295a1d75915bb035f1`** (lleva las correcciones de la ronda 4 del juez; e2e 38/38) (descargada desde la página y comprobada: misma huella, firma v2 válida).
+**Página pública de descarga (cualquier móvil, sin acceso al repositorio): https://wh14-ua.github.io/aquapath/descargar/** (con QR, tamaño y huella SHA-256 del APK). Versión publicada el 30/11 a las 01:45: **AquaPath 2.0.0 (código 2), SHA-256 `c5d06f82ae5329020e26ffce6e668472883dc4ac4d1f450f5e7e2ab694acb3bd`** (lleva las correcciones de las rondas 4 y 5 del juez; e2e 38/38) (descargada desde la página y comprobada: misma huella, firma v2 válida).
 
 **Android** (7 o posterior; también móviles sin servicios de Google, como la ROM china de Xiaomi):
 1. En la página de descarga, «Descargar AquaPath.apk» (o pasa `entregables/AquaPath.apk` por cable, Drive o Telegram).
